@@ -202,8 +202,13 @@ export function Header({
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm dark:bg-sky-500 sm:h-9 sm:w-9">
               <Atom className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={2} aria-hidden="true" />
             </span>
-            <span className="font-display truncate whitespace-nowrap text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-lg">
-              HSC বিজ্ঞান লাইভ ল্যাব
+            <span className="flex min-w-0 flex-col">
+              <span className="font-display truncate whitespace-nowrap text-[15px] font-bold leading-tight tracking-tight text-slate-900 dark:text-slate-50 sm:text-lg">
+                HSC বিজ্ঞান লাইভ ল্যাব
+              </span>
+              <span className="hidden truncate whitespace-nowrap text-[10.5px] font-medium leading-tight tracking-wide text-slate-500 dark:text-slate-400 sm:block">
+                Afia Science Lab
+              </span>
             </span>
           </button>
         </div>

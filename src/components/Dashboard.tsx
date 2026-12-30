@@ -350,7 +350,7 @@ export function Dashboard({
         <div className="grid items-stretch lg:grid-cols-12">
           <div className="relative z-10 flex flex-col justify-center px-6 py-8 sm:px-9 sm:py-10 lg:col-span-7 lg:py-12">
             <p className="text-xs font-medium text-sky-300">
-              পদার্থবিজ্ঞান ও রসায়ন · {toBengaliNumber(totals.chapterCount)}টি অধ্যায় ·{' '}
+              Afia Science Lab · পদার্থবিজ্ঞান ও রসায়ন · {toBengaliNumber(totals.chapterCount)}টি অধ্যায় ·{' '}
               {toBengaliNumber(totals.topicCount)}টি টপিক
             </p>
             <h1 className="font-display mt-3 max-w-xl text-balance text-[1.85rem] font-bold leading-[1.2] tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">

@@ -1,0 +1,1046 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Gauge,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Trash2,
+  Wind,
+} from 'lucide-react';
+import { FormulaRenderer } from '../components/FormulaRenderer';
+import { toBengaliNumber } from '../data/subjects';
+
+const R_ATM = 0.0821; // L·atm/(mol·K)
+const N_MOLES = 1.0;
+const MOLECULE_COUNT = 40;
+
+function formatBn(val, digits = 2) {
+  return toBengaliNumber(Number(val).toFixed(digits));
+}
+
+function useIsDarkMode() {
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setIsDark(root.classList.contains('dark'));
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+  return isDark;
+}
+
+function makeMolecules(count = MOLECULE_COUNT) {
+  return Array.from({ length: count }, () => {
+    const ang = Math.random() * Math.PI * 2;
+    const baseSpeed = 0.72 + Math.random() * 0.45;
+    return {
+      x: 0.08 + Math.random() * 0.84,
+      y: 0.1 + Math.random() * 0.8,
+      vx: Math.cos(ang) * baseSpeed,
+      vy: Math.sin(ang) * baseSpeed,
+    };
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tab 1: Synchronized Cylinder + Gauge + P-V / V-T Canvas                    */
+/* -------------------------------------------------------------------------- */
+
+function GasLawsCanvas({ mode, P, T, V, isPlaying, isDark }) {
+  const wrapperRef = useRef(null);
+  const canvasRef = useRef(null);
+  const stateRef = useRef({
+    mode,
+    P,
+    T,
+    V,
+    displayV: V,
+    isPlaying,
+    isDark,
+    molecules: makeMolecules(MOLECULE_COUNT),
+    phase: 0,
+  });
+
+  useEffect(() => {
+    stateRef.current.mode = mode;
+    stateRef.current.P = P;
+    stateRef.current.T = T;
+    stateRef.current.V = V;
+    stateRef.current.isPlaying = isPlaying;
+    stateRef.current.isDark = isDark;
+  }, [mode, P, T, V, isPlaying, isDark]);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    const canvas = canvasRef.current;
+    if (!wrapper || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const resize = () => {
+      const rect = wrapper.getBoundingClientRect();
+      const nextWidth = Math.max(280, Math.floor(rect.width));
+      const nextHeight = nextWidth < 620 ? 490 : 340;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
+      width = nextWidth;
+      height = nextHeight;
+      dpr = nextDpr;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = '100%';
+      canvas.style.height = `${height}px`;
+    };
+
+    resize();
+    let resizeRaf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(resize);
+    });
+    ro.observe(wrapper);
+
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const drawGauge = (cx, cy, r, pVal, dark) => {
+      ctx.save();
+      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+      ctx.strokeStyle = dark ? '#64748b' : '#475569';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Arc ticks 1..5 atm
+      for (let i = 0; i <= 4; i++) {
+        const ang = Math.PI * 0.75 + (i / 4) * Math.PI * 1.5;
+        ctx.strokeStyle = i >= 3 ? '#ef4444' : dark ? '#94a3b8' : '#334155';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * (r - 6), cy + Math.sin(ang) * (r - 6));
+        ctx.lineTo(cx + Math.cos(ang) * (r - 2), cy + Math.sin(ang) * (r - 2));
+        ctx.stroke();
+      }
+
+      // Needle
+      const pNorm = Math.max(0, Math.min(1, (pVal - 1) / 4));
+      const needleAng = Math.PI * 0.75 + pNorm * Math.PI * 1.5;
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(needleAng) * (r - 8), cy + Math.sin(needleAng) * (r - 8));
+      ctx.stroke();
+
+      ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '700 8.5px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+      ctx.fillText(`${pVal.toFixed(1)}`, cx, cy + r * 0.56);
+      ctx.restore();
+    };
+
+    const draw = (ts) => {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      const st = stateRef.current;
+      const dark = st.isDark;
+
+      st.displayV += (st.V - st.displayV) * Math.min(1, dt * 8);
+      if (st.isPlaying) {
+        st.phase += dt;
+        // Speed scales strictly with sqrt(T)
+        const speedFactor = Math.sqrt(Math.max(150, st.T) / 300) * 1.05;
+        for (const m of st.molecules) {
+          m.x += m.vx * speedFactor * dt;
+          m.y += m.vy * speedFactor * dt;
+          if (m.x < 0.05) {
+            m.x = 0.05;
+            m.vx = Math.abs(m.vx);
+          } else if (m.x > 0.95) {
+            m.x = 0.95;
+            m.vx = -Math.abs(m.vx);
+          }
+          if (m.y < 0.06) {
+            m.y = 0.06;
+            m.vy = Math.abs(m.vy);
+          } else if (m.y > 0.94) {
+            m.y = 0.94;
+            m.vy = -Math.abs(m.vy);
+          }
+        }
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = dark ? '#0b1220' : '#f8fafc';
+      ctx.fillRect(0, 0, width, height);
+
+      const stacked = width < 620;
+      const pad = 16;
+      const leftAreaW = stacked ? width - pad * 2 : (width - pad * 3) * 0.48;
+      const cylW = Math.min(176, leftAreaW * 0.62);
+      const cylX = stacked ? width * 0.5 - cylW * 0.5 - 12 : pad + leftAreaW * 0.42 - cylW * 0.5;
+      const cylTop = 62;
+      const cylMaxH = stacked ? 168 : height - 118;
+      const cylBottom = cylTop + cylMaxH;
+
+      // Volume fraction mapped visually (max ref ~ 49.3 L at 600K, 1 atm)
+      const vFrac = Math.max(0.16, Math.min(0.96, st.displayV / 49.5));
+      const gasH = cylMaxH * vFrac;
+      const pistonY = cylBottom - gasH;
+
+      // Title
+      ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
+      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('গ্যাস সিলিন্ডার ও ৪০টি অণু', pad, 20);
+
+      // Heat (flame) or Cold (ice) base glow
+      const heatNorm = Math.max(-1, Math.min(1, (st.T - 300) / 260));
+      if (heatNorm > 0.12) {
+        const flicker = Math.sin(st.phase * 18) * 3;
+        const glow = ctx.createRadialGradient(
+          cylX + cylW * 0.5,
+          cylBottom + 12,
+          4,
+          cylX + cylW * 0.5,
+          cylBottom + 12,
+          cylW * 0.65
+        );
+        glow.addColorStop(0, `rgba(249,115,22,${0.32 + heatNorm * 0.4})`);
+        glow.addColorStop(1, 'rgba(249,115,22,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(cylX - 24, cylBottom - 16, cylW + 48, 48);
+
+        // Mini flame tongues
+        for (let i = 0; i < 4; i++) {
+          const fx = cylX + cylW * (0.2 + i * 0.2);
+          const fh = (10 + heatNorm * 14) + Math.sin(st.phase * 14 + i) * 3 + flicker * 0.3;
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(fx - 7, cylBottom + 16);
+          ctx.quadraticCurveTo(fx, cylBottom + 16 - fh, fx + 7, cylBottom + 16);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (heatNorm < -0.1) {
+        const iceGlow = ctx.createRadialGradient(
+          cylX + cylW * 0.5,
+          cylBottom + 10,
+          4,
+          cylX + cylW * 0.5,
+          cylBottom + 10,
+          cylW * 0.6
+        );
+        iceGlow.addColorStop(0, `rgba(56,189,248,${0.25 + Math.abs(heatNorm) * 0.45})`);
+        iceGlow.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.fillStyle = iceGlow;
+        ctx.fillRect(cylX - 20, cylBottom - 10, cylW + 40, 36);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cylX + 2, cylBottom + 3, cylW - 4, 8);
+      }
+
+      // Cylinder chamber background
+      ctx.fillStyle = dark ? '#0f172a' : '#e2e8f0';
+      ctx.fillRect(cylX, cylTop, cylW, cylMaxH);
+
+      // Gas tint shifts cool-blue -> neutral -> warm-amber with T
+      const gasColor =
+        st.T > 380
+          ? `rgba(251,146,60,${0.12 + Math.min(0.24, (st.T - 380) / 1000)})`
+          : st.T < 260
+            ? 'rgba(56,189,248,0.2)'
+            : 'rgba(56,189,248,0.08)';
+      ctx.fillStyle = gasColor;
+      ctx.fillRect(cylX + 2, pistonY, cylW - 4, cylBottom - pistonY - 1);
+
+      // Draw 40 bouncing molecules
+      const molColor = st.T > 420 ? '#f97316' : st.T < 260 ? '#0ea5e9' : '#38bdf8';
+      for (const m of st.molecules) {
+        const mx = cylX + 6 + m.x * (cylW - 12);
+        const my = pistonY + 6 + m.y * Math.max(12, gasH - 12);
+        ctx.fillStyle = molColor;
+        ctx.beginPath();
+        ctx.arc(mx, my, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cylinder outer glass walls
+      ctx.strokeStyle = dark ? '#94a3b8' : '#334155';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cylX, cylTop);
+      ctx.lineTo(cylX, cylBottom);
+      ctx.lineTo(cylX + cylW, cylBottom);
+      ctx.lineTo(cylX + cylW, cylTop);
+      ctx.stroke();
+
+      // Movable piston
+      const pGrad = ctx.createLinearGradient(0, pistonY - 12, 0, pistonY);
+      pGrad.addColorStop(0, '#cbd5e1');
+      pGrad.addColorStop(1, '#475569');
+      ctx.fillStyle = pGrad;
+      ctx.fillRect(cylX + 2, pistonY - 12, cylW - 4, 12);
+
+      // Piston rod
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(cylX + cylW * 0.5 - 5, cylTop - 22, 10, Math.max(6, pistonY - 12 - (cylTop - 22)));
+
+      // Pressure weights stacked on piston (proportional to P)
+      const weightCount = Math.max(1, Math.round(st.P));
+      for (let w = 0; w < weightCount; w++) {
+        const ww = 22;
+        const wh = 10;
+        const wx = cylX + 14 + (w % 3) * (ww + 4);
+        const wy = pistonY - 12 - (Math.floor(w / 3) + 1) * (wh + 2);
+        ctx.fillStyle = dark ? '#f59e0b' : '#b45309';
+        ctx.beginPath();
+        ctx.roundRect(wx, wy, ww, wh, 2);
+        ctx.fill();
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Pressure gauge side pipe + dial
+      const pipeY = cylBottom - 26;
+      ctx.strokeStyle = dark ? '#64748b' : '#475569';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cylX + cylW, pipeY);
+      ctx.lineTo(cylX + cylW + 20, pipeY);
+      ctx.stroke();
+      drawGauge(cylX + cylW + 42, pipeY, 24, st.P, dark);
+      ctx.fillStyle = dark ? '#94a3b8' : '#475569';
+      ctx.font = '600 9px "IBM Plex Mono", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('atm', cylX + cylW + 42, pipeY + 34);
+
+      // Live V label under cylinder
+      ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+      ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `V = ${st.displayV.toFixed(1)} L  |  T = ${Math.round(st.T)} K`,
+        cylX + cylW * 0.5,
+        cylBottom + 34
+      );
+
+      // Right/Bottom Live Graph
+      const chartX = stacked ? pad : pad * 2 + leftAreaW;
+      const chartY = stacked ? cylBottom + 66 : 36;
+      const chartW = stacked ? width - pad * 2 : width - chartX - pad;
+      const chartH = stacked ? height - chartY - 14 : height - 54;
+
+      ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
+      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        st.mode === 'charles'
+          ? 'V বনাম T (°C) — পরম শূন্য (−২৭৩.১৫°C)'
+          : 'P বনাম V সমোষ্ণ বক্ররেখা (Isotherm)',
+        chartX,
+        chartY - 8
+      );
+
+      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+      ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(chartX, chartY, chartW, chartH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      const pL = 36;
+      const pR = 14;
+      const pT = 16;
+      const pB = 26;
+      const gW = Math.max(40, chartW - pL - pR);
+      const gH = Math.max(40, chartH - pT - pB);
+
+      // Grid
+      ctx.strokeStyle = dark ? 'rgba(148,163,184,0.16)' : 'rgba(100,116,139,0.18)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = chartY + pT + (g / 4) * gH;
+        ctx.beginPath();
+        ctx.moveTo(chartX + pL, gy);
+        ctx.lineTo(chartX + chartW - pR, gy);
+        ctx.stroke();
+      }
+
+      if (st.mode === 'charles') {
+        // V vs T (°C) from -273.15°C to 340°C
+        const tMinC = -280;
+        const tMaxC = 340;
+        const vMaxPlot = 40;
+        const toX = (tc) => chartX + pL + ((tc - tMinC) / (tMaxC - tMinC)) * gW;
+        const toY = (v) => chartY + pT + gH - (v / vMaxPlot) * gH;
+
+        // Extrapolated dashed segment (-273.15°C to -73.15°C)
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(toX(-273.15), toY(0));
+        ctx.lineTo(toX(-73.15), toY((N_MOLES * R_ATM * 200) / st.P));
+        ctx.stroke();
+        ctx.restore();
+
+        // Active solid Charles segment (200K to 600K)
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(toX(-73.15), toY((N_MOLES * R_ATM * 200) / st.P));
+        ctx.lineTo(toX(326.85), toY((N_MOLES * R_ATM * 600) / st.P));
+        ctx.stroke();
+
+        // Absolute zero marker
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(toX(-273.15), toY(0), 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '700 8.5px "IBM Plex Mono", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('−273°C', toX(-273.15) + 4, toY(0) - 6);
+
+        // Live state dot
+        const curC = st.T - 273.15;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(toX(curC), toY(Math.min(vMaxPlot, st.displayV)), 5.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+        ctx.font = '600 9.5px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('তাপমাত্রা T (°C)', chartX + pL + gW * 0.5, chartY + chartH - 7);
+      } else {
+        // P vs V hyperbola isotherm curve
+        const vMinP = 4;
+        const vMaxP = 52;
+        const pMaxP = 5.4;
+        const toX = (v) => chartX + pL + ((v - vMinP) / (vMaxP - vMinP)) * gW;
+        const toY = (p) => chartY + pT + gH - (p / pMaxP) * gH;
+
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let started = false;
+        for (let pv = 0.85; pv <= 5.2; pv += 0.08) {
+          const vv = (N_MOLES * R_ATM * st.T) / pv;
+          if (vv >= vMinP && vv <= vMaxP) {
+            const x = toX(vv);
+            const y = toY(pv);
+            if (!started) {
+              ctx.moveTo(x, y);
+              started = true;
+            } else ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+
+        // Live dot
+        const dotX = toX(Math.max(vMinP, Math.min(vMaxP, st.displayV)));
+        const dotY = toY(Math.max(0.2, Math.min(pMaxP, st.P)));
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+        ctx.font = '600 9.5px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('আয়তন V (L)', chartX + pL + gW * 0.5, chartY + chartH - 7);
+        ctx.save();
+        ctx.translate(chartX + 13, chartY + pT + gH * 0.5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('চাপ P (atm)', 0, 0);
+        ctx.restore();
+      }
+
+      rafId = requestAnimationFrame(draw);
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(rafId);
+      cancelAnimationFrame(resizeRaf);
+      ro.disconnect();
+    };
+  }, []);
+
+  return (
+    <div
+      ref={wrapperRef}
+      className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-xs dark:border-slate-700 dark:bg-slate-900"
+    >
+      <canvas ref={canvasRef} className="block w-full" aria-label="বয়েল ও চার্লসের সূত্র সিমুলেশন" />
+    </div>
+  );
+}
+
+function SimulationTab() {
+  const isDark = useIsDarkMode();
+  const [mode, setMode] = useState('boyle'); // 'boyle' | 'charles' | 'combined'
+  const [P, setP] = useState(1.5);
+  const [T, setT] = useState(300);
+  const [isPlaying, setIsPlaying] = useState(true);
+
+  const V = (N_MOLES * R_ATM * T) / P;
+  const PV = P * V;
+  const tempC = T - 273.15;
+
+  const handleMode = (nextMode) => {
+    setMode(nextMode);
+    if (nextMode === 'boyle') {
+      setT(300);
+      setP(1.5);
+    } else if (nextMode === 'charles') {
+      setP(1.5);
+      setT(300);
+    }
+  };
+
+  const handleReset = () => {
+    setP(1.5);
+    setT(300);
+    setIsPlaying(true);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Mode selector */}
+      <div className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-200 bg-slate-100 p-1.5 dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-3">
+        {[
+          { id: 'boyle', label: 'বয়েলের সূত্র (T স্থির)' },
+          { id: 'charles', label: 'চার্লসের সূত্র (P স্থির)' },
+          { id: 'combined', label: 'সমন্বিত গ্যাস (PV = nRT)' },
+        ].map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => handleMode(m.id)}
+            className={`min-h-[42px] rounded-xl px-3 text-xs font-bold transition-colors ${
+              mode === m.id
+                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Live digital readouts */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">চাপ (P)</p>
+          <p className="font-mono text-base font-bold tabular-nums text-sky-600 dark:text-sky-400">
+            {formatBn(P, 2)} atm
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">আয়তন (V)</p>
+          <p className="font-mono text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+            {formatBn(V, 2)} L
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">তাপমাত্রা (T)</p>
+          <p className="font-mono text-base font-bold tabular-nums text-orange-600 dark:text-orange-400">
+            {toBengaliNumber(T)} K
+          </p>
+          <p className="text-[10px] text-slate-500 dark:text-slate-400">{formatBn(tempC, 1)} °C</p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">গুণফল (P × V)</p>
+          <p className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
+            {formatBn(PV, 2)} L·atm
+          </p>
+        </div>
+      </div>
+
+      <GasLawsCanvas mode={mode} P={P} T={T} V={V} isPlaying={isPlaying} isDark={isDark} />
+
+      {/* Sliders & Play/Pause/Reset */}
+      <div className="grid gap-3 md:grid-cols-[1fr_auto]">
+        <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80 sm:grid-cols-2">
+          <label className={mode === 'charles' ? 'opacity-50' : ''}>
+            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <span>চাপ P {mode === 'charles' ? '(স্থির)' : ''}</span>
+              <span className="font-mono">{P.toFixed(1)} atm</span>
+            </div>
+            <input
+              type="range"
+              min={1.0}
+              max={5.0}
+              step={0.1}
+              value={P}
+              disabled={mode === 'charles'}
+              onChange={(e) => setP(Number(e.target.value))}
+              className="h-2.5 w-full cursor-pointer accent-sky-600 disabled:cursor-not-allowed"
+            />
+          </label>
+
+          <label className={mode === 'boyle' ? 'opacity-50' : ''}>
+            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <span>তাপমাত্রা T {mode === 'boyle' ? '(স্থির)' : ''}</span>
+              <span className="font-mono">{T} K ({Math.round(tempC)} °C)</span>
+            </div>
+            <input
+              type="range"
+              min={200}
+              max={600}
+              step={5}
+              value={T}
+              disabled={mode === 'boyle'}
+              onChange={(e) => setT(Number(e.target.value))}
+              className="h-2.5 w-full cursor-pointer accent-orange-500 disabled:cursor-not-allowed"
+            />
+          </label>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPlaying((p) => !p)}
+            className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-4 text-xs font-bold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
+          >
+            {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+            <span>{isPlaying ? 'বিরতি' : 'চালান'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <span>রিসেট</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tab 2: 5-Step Derivation                                                   */
+/* -------------------------------------------------------------------------- */
+
+const STEPS = [
+  {
+    step: 1,
+    title: 'বয়েলের সূত্র (Boyle’s Law)',
+    explanation: 'স্থির তাপমাত্রায় (T) নির্দিষ্ট ভরের (n) গ্যাসের আয়তন তার ওপর প্রযুক্ত চাপের ব্যস্তানুপাতিক।',
+    formulaHtml: 'V ∝ 1 / P   (যখন T ও n স্থির)',
+    note: 'অর্থাৎ P × V = K (ধ্রুবক) বা P₁V₁ = P₂V₂।',
+  },
+  {
+    step: 2,
+    title: 'চার্লসের সূত্র (Charles’s Law)',
+    explanation: 'স্থির চাপে (P) নির্দিষ্ট ভরের গ্যাসের আয়তন তার পরম (কেলভিন) তাপমাত্রার সমানুপাতিক।',
+    formulaHtml: 'V ∝ T   (যখন P ও n স্থির)',
+    note: 'এখানে T (K) = t (°C) + 273.15।',
+  },
+  {
+    step: 3,
+    title: 'অ্যাভোগাড্রোর সূত্র (Avogadro’s Law)',
+    explanation: 'স্থির তাপমাত্রা ও চাপে যেকোনো গ্যাসের আয়তন তার মোল সংখ্যার (n) সমানুপাতিক।',
+    formulaHtml: 'V ∝ n   (যখন T ও P স্থির)',
+    note: 'আদর্শ অবস্থায় (STP) ১ মোল যেকোনো গ্যাসের আয়তন ২২.৪ L।',
+  },
+  {
+    step: 4,
+    title: 'তিনটি সূত্রের সমন্বয়',
+    explanation: 'বয়েল, চার্লস ও অ্যাভোগাড্রোর সূত্র একত্রে যুক্ত করলে গ্যাসের আয়তনের সমন্বিত আনুপাতিকতা পাওয়া যায়।',
+    formulaHtml: 'V ∝ (nT) / P',
+    note: 'আনুপাতিক চিহ্ন তুলে দিলে একটি সার্বজনীন ধ্রুবক R যুক্ত হয়।',
+  },
+  {
+    step: 5,
+    title: 'আদর্শ গ্যাস সমীকরণ (Ideal Gas Equation)',
+    explanation: 'সার্বজনীন গ্যাস ধ্রুবক R বসিয়ে উভয় পাশে P গুণ করলে আদর্শ গ্যাস সমীকরণ পাওয়া যায়।',
+    formulaHtml: 'PV = nRT',
+    note: 'R = 0.0821 L·atm·mol⁻¹·K⁻¹ = 8.314 J·mol⁻¹·K⁻¹।',
+  },
+];
+
+function DerivationTab() {
+  const [visible, setVisible] = useState(1);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            বয়েল, চার্লস ও অ্যাভোগাড্রো থেকে PV = nRT প্রতিপাদন
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(STEPS.length)}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={visible <= 1}
+            onClick={() => setVisible((s) => Math.max(1, s - 1))}
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 disabled:opacity-45 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>পূর্ববর্তী</span>
+          </button>
+          <button
+            type="button"
+            disabled={visible >= STEPS.length}
+            onClick={() => setVisible((s) => Math.min(STEPS.length, s + 1))}
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 text-xs font-bold text-white disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950"
+          >
+            <span>পরবর্তী ধাপ</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+        <div
+          className="h-full rounded-full bg-sky-600 transition-all duration-300 dark:bg-sky-400"
+          style={{ width: `${(visible / STEPS.length) * 100}%` }}
+        />
+      </div>
+
+      <div className="space-y-3">
+        {STEPS.slice(0, visible).map((item) => (
+          <div
+            key={item.step}
+            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-800/80"
+          >
+            <div className="mb-2 flex items-center gap-2.5">
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 font-mono text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950">
+                {toBengaliNumber(item.step)}
+              </span>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
+            </div>
+            <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {item.explanation}
+            </p>
+            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tab 3: Why & How Accordions                                                */
+/* -------------------------------------------------------------------------- */
+
+const WHY_ITEMS = [
+  {
+    id: 'pressure-volume',
+    q: 'চাপ বাড়ালে গ্যাসের আয়তন কমে যায় কেন (আণবিক সংঘর্ষের ব্যাখ্যা)?',
+    a: 'গ্যাসের অণুগুলোর মধ্যে প্রচুর ফাঁকা স্থান থাকে। বাইরে থেকে পিস্টনের ওপর চাপ বাড়ালে অণুগুলো কাছাকাছি চলে আসে ও ফাঁকা স্থান সংকুচিত হয়। একই সংখ্যক অণু ছোট আয়তনে আবদ্ধ হওয়ায় প্রতি একক ক্ষেত্রফলে দেয়ালের সাথে সংঘর্ষের হার বাড়ে—ফলে ভেতরের চাপও বেড়ে বাহ্যিক চাপের সমান হয়।',
+  },
+  {
+    id: 'temp-expand',
+    q: 'তাপমাত্রা বাড়ালে পাত্রের ভেতরে গ্যাস প্রসারিত হয় কেন?',
+    a: 'তাপমাত্রা বাড়ালে গ্যাসের অণুগুলোর গড় গতিশক্তি (½mc² = ³⁄₂kT) বৃদ্ধি পায়। অণুগুলো দ্রুত বেগে ছুটতে থাকে এবং পিস্টনে আরও জোরে ও ঘনঘন ধাক্কা দেয়। চাপ স্থির রাখতে হলে পিস্টনকে ওপরের দিকে সরে গিয়ে আয়তন বাড়িয়ে দিতে হয়—এটাই চার্লসের সূত্রের আণবিক কারণ।',
+  },
+  {
+    id: 'absolute-zero',
+    q: 'পরম শূন্য তাপমাত্রা (0 K বা −273.15°C)-এর নিচে তাপমাত্রা নামতে পারে না কেন?',
+    a: 'তাপমাত্রা হলো অণুর গড় গতিশক্তির পরিমাপ। 0 K বা −273.15°C তাপমাত্রায় তাত্ত্বিকভাবে গ্যাসের অণুর সমস্ত তাপীয় গতিশক্তি শূন্য হয়ে যায় এবং আয়তন শূন্যের দিকে যায়। গতিশক্তি কখনো ঋণাত্মক হতে পারে না বলেই 0 K-এর নিচে কোনো তাপমাত্রা বাস্তবে অসম্ভব।',
+  },
+];
+
+function WhyHowTab() {
+  const [openId, setOpenId] = useState(WHY_ITEMS[0].id);
+
+  return (
+    <div className="space-y-3">
+      {WHY_ITEMS.map((item, idx) => {
+        const isOpen = openId === item.id;
+        return (
+          <div
+            key={item.id}
+            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80"
+          >
+            <button
+              type="button"
+              onClick={() => setOpenId(isOpen ? '' : item.id)}
+              aria-expanded={isOpen}
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                  {toBengaliNumber(idx + 1)}
+                </span>
+                <span className="text-sm font-bold text-slate-900 dark:text-white">{item.q}</span>
+              </div>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+                  isOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            {isOpen && (
+              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/40 dark:text-slate-300">
+                {item.a}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tab 4: Virtual Practical — Boyle's Law P vs V Hyperbola                    */
+/* -------------------------------------------------------------------------- */
+
+function PracticalTab() {
+  const fixedT = 300;
+  const kConst = N_MOLES * R_ATM * fixedT; // 24.63 L·atm
+  const [P, setP] = useState(2.0);
+  const V = kConst / P;
+
+  const [readings, setReadings] = useState([
+    { uid: 'b1', P: 1.0, V: kConst / 1.0, pv: kConst, invV: 1.0 / kConst },
+    { uid: 'b2', P: 2.0, V: kConst / 2.0, pv: kConst, invV: 2.0 / kConst },
+    { uid: 'b3', P: 4.0, V: kConst / 4.0, pv: kConst, invV: 4.0 / kConst },
+  ]);
+
+  const addReading = () => {
+    setReadings((prev) => [
+      ...prev,
+      { uid: `${Date.now()}-${Math.random()}`, P, V, pv: P * V, invV: 1 / V },
+    ]);
+  };
+
+  const fillSeries = () => {
+    const pList = [1.0, 1.5, 2.0, 3.0, 4.0, 5.0];
+    setReadings(
+      pList.map((pv) => ({
+        uid: `p-${pv}`,
+        P: pv,
+        V: kConst / pv,
+        pv: kConst,
+        invV: pv / kConst,
+      }))
+    );
+  };
+
+  const sorted = useMemo(() => [...readings].sort((a, b) => a.V - b.V), [readings]);
+
+  const svgW = 540;
+  const svgH = 230;
+  const padL = 50;
+  const padR = 24;
+  const padT = 22;
+  const padB = 40;
+  const toX = (v) => padL + ((v - 3) / 24) * (svgW - padL - padR);
+  const toY = (p) => svgH - padB - (p / 5.5) * (svgH - padT - padB);
+
+  const curvePath = Array.from({ length: 45 }, (_, i) => {
+    const pv = 0.95 + (i / 44) * 4.2;
+    return `${toX(kConst / pv)},${toY(pv)}`;
+  }).join(' ');
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <p className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
+          বয়েলের সূত্র যাচাই (স্থির T = ৩০০ K, n = ১ mol)
+        </p>
+        <label className="block">
+          <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <span>চাপ (P) পরিবর্তন করুন</span>
+            <span className="font-mono">
+              P = {P.toFixed(1)} atm → V = {V.toFixed(2)} L (P×V = {kConst.toFixed(2)})
+            </span>
+          </div>
+          <input
+            type="range"
+            min={1.0}
+            max={5.0}
+            step={0.1}
+            value={P}
+            onChange={(e) => setP(Number(e.target.value))}
+            className="h-2.5 w-full cursor-pointer accent-sky-600"
+          />
+        </label>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={addReading}
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>রিডিং নিন</span>
+          </button>
+          <button
+            type="button"
+            onClick={fillSeries}
+            className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+          >
+            আদর্শ বক্ররেখা তৈরি করুন
+          </button>
+          <button
+            type="button"
+            onClick={() => setReadings([])}
+            className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>মুছুন</span>
+          </button>
+        </div>
+      </div>
+
+      {/* P vs V hyperbola SVG */}
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[380px]">
+          {[1, 2, 3, 4, 5].map((pTick) => (
+            <g key={pTick}>
+              <line x1={padL} y1={toY(pTick)} x2={svgW - padR} y2={toY(pTick)} stroke="#94a3b8" strokeOpacity="0.22" strokeDasharray="3 3" />
+              <text x={padL - 8} y={toY(pTick) + 4} textAnchor="end" fontSize="10" fill="#64748b" fontFamily="IBM Plex Mono, monospace">
+                {pTick}
+              </text>
+            </g>
+          ))}
+          <line x1={padL} y1={padT} x2={padL} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
+          <line x1={padL} y1={svgH - padB} x2={svgW - padR} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
+          <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Hind Siliguri, sans-serif">
+            আয়তন V (L) — P বনাম V আয়তাকার পরাবৃত্ত
+          </text>
+          <polyline fill="none" stroke="#94a3b8" strokeWidth="1.8" strokeDasharray="4 4" points={curvePath} />
+          {sorted.map((r) => (
+            <circle key={r.uid} cx={toX(r.V)} cy={toY(r.P)} r="5.5" fill="#0284c7" stroke="#fff" strokeWidth="2" />
+          ))}
+        </svg>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
+        <table className="w-full min-w-[440px] text-left text-xs">
+          <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-400">
+            <tr>
+              <th className="px-3.5 py-2.5 font-semibold">P (atm)</th>
+              <th className="px-3.5 py-2.5 font-semibold">V (L)</th>
+              <th className="px-3.5 py-2.5 font-semibold">P × V (ধ্রুবক)</th>
+              <th className="px-3.5 py-2.5 font-semibold">1 / V (L⁻¹)</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/70">
+            {sorted.map((row) => (
+              <tr key={row.uid}>
+                <td className="px-3.5 py-2 font-mono font-bold text-slate-900 dark:text-white">{row.P.toFixed(2)}</td>
+                <td className="px-3.5 py-2 font-mono tabular-nums text-slate-700 dark:text-slate-300">{row.V.toFixed(2)}</td>
+                <td className="px-3.5 py-2 font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{row.pv.toFixed(2)}</td>
+                <td className="px-3.5 py-2 font-mono tabular-nums text-slate-600 dark:text-slate-300">{row.invV.toFixed(4)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tab 5: Real-World Applications                                             */
+/* -------------------------------------------------------------------------- */
+
+function ApplicationTab() {
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div className="mb-2 flex items-center gap-2 text-orange-600 dark:text-orange-400">
+          <Flame className="h-5 w-5" aria-hidden="true" />
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white">প্রেশার কুকারে রান্না</h4>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          প্রেশার কুকারের আয়তন স্থির থাকে। তাপ দিলে ভেতরে জলীয় বাষ্পের চাপ বৃদ্ধি পায় (P ∝ T), ফলে পানির স্ফুটনাঙ্ক ১০০°C থেকে বেড়ে প্রায় ১২০°C হয়ে যায়। বেশি তাপমাত্রায় খাবার অনেক দ্রুত সেদ্ধ হয়।
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div className="mb-2 flex items-center gap-2 text-sky-600 dark:text-sky-400">
+          <Gauge className="h-5 w-5" aria-hidden="true" />
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+            সাইকেলের পাম্প ও গাড়ির টায়ারের চাপ
+          </h4>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          পাম্পে হাতল চাপলে ভেতরের বাতাসের আয়তন কমে ও চাপ বেড়ে (বয়েলের সূত্র) টায়ারে প্রবেশ করে। আবার গরম রোদে দীর্ঘ পথ চালালে টায়ারের ভেতরের বাতাস উত্তপ্ত হয়ে চাপ বেড়ে যায় বলে অতিরিক্ত হাওয়া দিলে টায়ার ফেটে যাওয়ার ঝুঁকি থাকে।
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div className="mb-2 flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+          <Wind className="h-5 w-5" aria-hidden="true" />
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+            গরম বাতাসের বেলুন ও স্কুবা ডাইভিং
+          </h4>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          বার্নারে বাতাস গরম করলে চার্লসের সূত্র অনুসারে বেলুনের বাতাস প্রসারিত হয়ে ঘনত্ব কমে এবং বেলুন ওপরে ওঠে। আর স্কুবা ডাইভাররা গভীর পানিতে উচ্চ চাপে শ্বাস নিয়ে দ্রুত উপরে উঠলে ফুসফুসের বাতাস প্রসারিত (বয়েলের সূত্র) হয়ে বিপদ ঘটাতে পারে।
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Main Export                                                                */
+/* -------------------------------------------------------------------------- */
+
+export function GasLawsLab({ topic, activeTab }) {
+  if (activeTab === 'formula') return <DerivationTab />;
+  if (activeTab === 'why') return <WhyHowTab />;
+  if (activeTab === 'practical') return <PracticalTab />;
+  if (activeTab === 'application') return <ApplicationTab />;
+
+  return (
+    <div className="space-y-3">
+      {topic?.title && (
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <Gauge className="h-3.5 w-3.5 text-sky-500" aria-hidden="true" />
+          <span>{topic.title} — আণবিক গ্যাস সিলিন্ডার ও লাইভ লেখচিত্র</span>
+        </div>
+      )}
+      <SimulationTab />
+    </div>
+  );
+}

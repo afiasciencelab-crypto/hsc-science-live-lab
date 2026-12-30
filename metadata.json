@@ -1,0 +1,6 @@
+{
+  "name": "HSC বিজ্ঞান লাইভ ল্যাব",
+  "description": "বাংলাদেশের HSC শিক্ষার্থীদের জন্য ইন্টারেক্টিভ পদার্থবিজ্ঞান ও রসায়ন লাইভ সিমুলেশন ল্যাব।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

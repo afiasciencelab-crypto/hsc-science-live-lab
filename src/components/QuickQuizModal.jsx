@@ -15,8 +15,10 @@ import { FormulaRenderer } from './FormulaRenderer';
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
 const QUIZ_QUESTIONS = [
+  // ── Physics (15) ────────────────────────────────────────────────────────
   {
     id: 'q1',
+    subject: 'physics',
     topicId: 'projectile-motion',
     paperLabel: 'পদার্থবিজ্ঞান ১ম · গতিবিদ্যা',
     question: 'বায়ুর বাধা উপেক্ষা করলে প্রাসের সর্বাধিক অনুভূমিক পাল্লা (R) পাওয়ার জন্য নিক্ষেপণ কোণ কত হতে হবে?',
@@ -27,6 +29,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q2',
+    subject: 'physics',
     topicId: 'parallelogram-law-vectors',
     paperLabel: 'পদার্থবিজ্ঞান ১ম · ভেক্টর',
     question: 'দুটি সমান মানের ভেক্টর (P ও P) কত কোণে ক্রিয়া করলে তাদের লব্ধির মান সর্বোচ্চ হয়?',
@@ -37,6 +40,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q3',
+    subject: 'physics',
     topicId: 'simple-pendulum',
     paperLabel: 'পদার্থবিজ্ঞান ১ম · পর্যায়বৃত্ত গতি',
     question: 'একটি সরল দোলকের কার্যকর দৈর্ঘ্য ৪ গুণ করা হলে তার দোলনকাল (T) কত গুণ হবে?',
@@ -47,6 +51,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q4',
+    subject: 'physics',
     topicId: 'ohms-law',
     paperLabel: 'পদার্থবিজ্ঞান ২য় · চল তড়িৎ',
     question: 'একটি স্থির রোধের (R) মধ্য দিয়ে তড়িৎ প্রবাহ (I) দ্বিগুণ করলে একই সময়ে উৎপন্ন তাপ (H) কত গুণ হবে?',
@@ -57,6 +62,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q5',
+    subject: 'physics',
     topicId: 'carnot-engine-efficiency',
     paperLabel: 'পদার্থবিজ্ঞান ২য় · তাপগতিবিদ্যা',
     question: 'একটি কার্নো ইঞ্জিনের দক্ষতা ১০০% করা বাস্তবে অসম্ভব কেন?',
@@ -72,6 +78,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q6',
+    subject: 'physics',
     topicId: 'youngs-double-slit',
     paperLabel: 'পদার্থবিজ্ঞান ২য় · ভৌত আলোকবিজ্ঞান',
     question: 'ইয়ংয়ের দ্বি-চিড় পরীক্ষায় লাল আলোর পরিবর্তে বেগুনি আলো ব্যবহার করলে ডোরার প্রস্থ (β) কী হবে?',
@@ -82,6 +89,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q7',
+    subject: 'physics',
     topicId: 'einstein-photoelectric-effect',
     paperLabel: 'পদার্থবিজ্ঞান ২য় · আধুনিক পদার্থবিজ্ঞান',
     question: 'আপতিত আলোর কম্পাঙ্ক সূচন কম্পাঙ্কের (f₀) চেয়ে কম হলে আলোর তীব্রতা বহুগুণ বাড়ালে কী ঘটবে?',
@@ -96,7 +104,108 @@ const QUIZ_QUESTIONS = [
     explanation: 'প্রতিটি ফোটনের শক্তি hf যদি ধাতুর কার্য-অপেক্ষক φ-এর চেয়ে কম হয় (f < f₀), তবে তীব্রতা যতই বাড়ানো হোক না কেন একটিও ইলেকট্রন বের হবে না।',
   },
   {
+    id: 'q16',
+    subject: 'physics',
+    topicId: 'vector-resolution-lawn-roller',
+    paperLabel: 'পদার্থবিজ্ঞান ১ম · ভেক্টর',
+    question: 'একটি লন রোলারকে ঠেলার চেয়ে টেনে নেওয়া সহজ কেন?',
+    options: [
+      'টানলে আপাত ওজন (W − F sinθ) কমে যায়',
+      'ঠেললে ঘর্ষণ বল শূন্য হয়ে যায়',
+      'টানলে আনুভূমিক বল থাকে না',
+      'রোলারের প্রকৃত ভর কমে যায়',
+    ],
+    correctIndex: 0,
+    formulaHtml: "W' = W ∓ F sin θ",
+    explanation: 'টানার সময় প্রযুক্ত বলের উল্লম্ব উপাংশ (F sinθ) উপরের দিকে কাজ করে আপাত ওজন কমায়; কিন্তু ঠেলার সময় তা নিচের দিকে কাজ করে ওজন ও ঘর্ষণ উভয়ই বাড়ায়।',
+  },
+  {
+    id: 'q17',
+    subject: 'physics',
+    topicId: 'rain-umbrella-relative-velocity',
+    paperLabel: 'পদার্থবিজ্ঞান ১ম · ভেক্টর',
+    question: 'বৃষ্টি খাড়া নিচে 8 m/s বেগে পড়ছে। একজন ব্যক্তি আনুভূমিকভাবে 8 m/s বেগে দৌড়ালে উল্লম্বের সাথে কত কোণে ছাতা ধরতে হবে?',
+    options: ['৩০°', '৪৫°', '৬০°', '৯০°'],
+    correctIndex: 1,
+    formulaHtml: 'tan θ = v<sub>m</sub> / v<sub>r</sub>',
+    explanation: 'tan θ = vₘ / vᵣ = 8 / 8 = 1 ⇒ θ = 45°। ব্যক্তি যেদিকে দৌড়াচ্ছে সেদিকেই উল্লম্বের সাথে ৪৫° কোণে ছাতা হেলিয়ে ধরতে হবে।',
+  },
+  {
+    id: 'q18',
+    subject: 'physics',
+    topicId: 'vector-cross-product-3d',
+    paperLabel: 'পদার্থবিজ্ঞান ১ম · ভেক্টর',
+    question: 'A এবং B দুটি অশূন্য ভেক্টরের জন্য A × B এবং B × A এর সম্পর্ক কোনটি সঠিক?',
+    options: [
+      'A × B = B × A',
+      'A × B = −(B × A)',
+      'A × B সবসময় শূন্য',
+      'দুটোর মান ভিন্ন হয়',
+    ],
+    correctIndex: 1,
+    formulaHtml: 'B × A = −(A × B)',
+    explanation: 'ডানহাতি স্ক্রু নিয়ম অনুযায়ী ক্রম বদলালে লব্ধি ভেক্টরের মান সমান থাকে কিন্তু দিক ঠিক বিপরীত (১৮০°) হয়ে যায়।',
+  },
+  {
+    id: 'q19',
+    subject: 'physics',
+    topicId: 'vernier-calipers-measurement',
+    paperLabel: 'পদার্থবিজ্ঞান ১ম · ভৌত জগৎ ও পরিমাপ',
+    question: 'একটি স্ক্রু গজের পিচ 1 mm এবং বৃত্তাকার স্কেলের মোট ভাগসংখ্যা 100 হলে লঘিষ্ঠ গণন (LC) কত?',
+    options: ['0.1 mm', '0.01 mm', '0.001 mm', '0.5 mm'],
+    correctIndex: 1,
+    formulaHtml: 'LC = পিচ / মোট ভাগসংখ্যা',
+    explanation: 'LC = 1 mm / 100 = 0.01 mm। লঘিষ্ঠ গণন যত কম হয়, যন্ত্রটি তত বেশি সূক্ষ্মভাবে বেধ বা ব্যাস পরিমাপ করতে পারে।',
+  },
+  {
+    id: 'q20',
+    subject: 'physics',
+    topicId: 'banking-of-roads',
+    paperLabel: 'পদার্থবিজ্ঞান ১ম · নিউটোনিয়ান বলবিদ্যা',
+    question: 'ঘর্ষণ উপেক্ষা করে r ব্যাসার্ধের বাঁকা রাস্তায় v বেগে নিরাপদ গাড়ি চালানোর ব্যাংকিং কোণ θ-এর সূত্র কোনটি?',
+    options: ['tan θ = v² / (rg)', 'tan θ = rg / v²', 'sin θ = v / g', 'cos θ = rg / v'],
+    correctIndex: 0,
+    formulaHtml: 'tan θ = v<sup>2</sup> / (rg)',
+    explanation: 'ব্যাংকিং তলের অভিলম্ব প্রতিক্রিয়ার আনুভূমিক উপাংশ প্রয়োজনীয় কেন্দ্রমুখী বল (mv²/r) সরবরাহ করে, ফলে tan θ = v²/(rg) পাওয়া যায়।',
+  },
+  {
+    id: 'q21',
+    subject: 'physics',
+    topicId: 'prism-minimum-deviation',
+    paperLabel: 'পদার্থবিজ্ঞান ২য় · জ্যামিতিক আলোকবিজ্ঞান',
+    question: 'একটি উত্তল লেন্সের ফোকাস দূরত্ব f = 20 cm। বস্তু 40 cm দূরে (2f) রাখলে প্রতিবিম্ব কোথায় গঠিত হবে?',
+    options: ['20 cm দূরে', '40 cm দূরে (সমান আকারের)', 'অসীমে', 'লেন্সের ঠিক পেছনে 10 cm দূরে'],
+    correctIndex: 1,
+    formulaHtml: '1/v + 1/u = 1/f',
+    explanation: '1/v = 1/20 − 1/40 = 1/40 ⇒ v = 40 cm। উত্তল লেন্সে 2f দূরত্বে বস্তু রাখলে অপর পাশে 2f দূরত্বে বাস্তব, উল্টো ও সমান আকারের প্রতিবিম্ব তৈরি হয়।',
+  },
+  {
+    id: 'q22',
+    subject: 'physics',
+    topicId: 'radioactive-decay-law',
+    paperLabel: 'পদার্থবিজ্ঞান ২য় · পরমাণুর মডেল ও নিউক্লিয়ার',
+    question: 'কোনো তেজস্ক্রিয় মৌলের অর্ধায়ু (T₁/₂) ১০ দিন হলে ৩০ দিন পর মৌলটির কত অংশ অক্ষত থাকবে?',
+    options: ['১/২ অংশ', '১/৪ অংশ', '১/৮ অংশ', '১/১৬ অংশ'],
+    correctIndex: 2,
+    formulaHtml: 'N = N<sub>0</sub> / 2<sup>n</sup>',
+    explanation: '৩০ দিনে মোট অর্ধায়ু সংখ্যা n = 30 / 10 = 3। তাই অক্ষত অংশ N/N₀ = 1 / 2³ = ১/৮ অংশ।',
+  },
+  {
+    id: 'q23',
+    subject: 'physics',
+    topicId: 'kinetic-and-potential-energy',
+    paperLabel: 'পদার্থবিজ্ঞান ১ম · কাজ, শক্তি ও ক্ষমতা',
+    question: 'কোনো বস্তুর বেগ দ্বিগুণ করা হলে তার গতিশক্তি (E_k) কত গুণ বৃদ্ধি পাবে?',
+    options: ['২ গুণ', '৩ গুণ', '৪ গুণ', 'অর্ধেক'],
+    correctIndex: 2,
+    formulaHtml: 'E<sub>k</sub> = ½mv<sup>2</sup>',
+    explanation: 'গতিশক্তি বেগের বর্গের সমানুপাতিক (E_k ∝ v²)। তাই বেগ ২ গুণ করলে গতিশক্তি ২² = ৪ গুণ হয়।',
+  },
+
+  // ── Chemistry (15) ──────────────────────────────────────────────────────
+  {
     id: 'q8',
+    subject: 'chemistry',
     topicId: 'bohr-model',
     paperLabel: 'রসায়ন ১ম · গুণগত রসায়ন',
     question: 'হাইড্রোজেন পরমাণুর বর্ণালির কোন সিরিজটি খালি চোখে দৃশ্যমান আলো তৈরি করে?',
@@ -107,6 +216,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q9',
+    subject: 'chemistry',
     topicId: 'ionization-energy-trend',
     paperLabel: 'রসায়ন ১ম · মৌলের পর্যায়বৃত্ত ধর্ম',
     question: 'নাইট্রোজেনের (N) প্রথম আয়নিকরণ শক্তি অক্সিজেনের (O) চেয়ে বেশি কেন?',
@@ -122,6 +232,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q10',
+    subject: 'chemistry',
     topicId: 'chemical-equilibrium-kp-kc',
     paperLabel: 'রসায়ন ১ম · রাসায়নিক পরিবর্তন',
     question: 'হেবার পদ্ধতিতে (N₂ + 3H₂ ⇌ 2NH₃, ΔH = −92 kJ) অ্যামোনিয়ার উৎপাদন বাড়াতে চাপের কী পরিবর্তন করতে হবে?',
@@ -132,6 +243,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q11',
+    subject: 'chemistry',
     topicId: 'ph-and-buffer-henderson',
     paperLabel: 'রসায়ন ১ম · রাসায়নিক পরিবর্তন',
     question: 'একটি অম্লীয় বাফার দ্রবণে সামান্য পরিমাণ তীব্র অ্যাসিড (H⁺) যোগ করলে দ্রবণের pH কী হয়?',
@@ -142,6 +254,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q12',
+    subject: 'chemistry',
     topicId: 'gas-laws',
     paperLabel: 'রসায়ন ২য় · পরিবেশ রসায়ন',
     question: 'স্থির তাপমাত্রায় নির্দিষ্ট ভরের কোনো আদর্শ গ্যাসের চাপ দ্বিগুণ করলে আয়তন কী হবে?',
@@ -152,6 +265,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q13',
+    subject: 'chemistry',
     topicId: 'acid-base-titration',
     paperLabel: 'রসায়ন ২য় · পরিমাণগত রসায়ন',
     question: 'তীব্র ক্ষার (NaOH) ও দুর্বল অম্লের (CH₃COOH) টাইট্রেশনে কোন নির্দেশক সবচেয়ে উপযোগী?',
@@ -162,6 +276,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q14',
+    subject: 'chemistry',
     topicId: 'alkane-combustion-reaction',
     paperLabel: 'রসায়ন ২য় · জৈব রসায়ন',
     question: 'জ্যামিতিক (সিস-ট্রান্স) সমাণুতা প্রদর্শনের প্রধান গাঠনিক শর্ত কী?',
@@ -177,6 +292,7 @@ const QUIZ_QUESTIONS = [
   },
   {
     id: 'q15',
+    subject: 'chemistry',
     topicId: 'nernst-equation',
     paperLabel: 'রসায়ন ২য় · তড়িৎ রসায়ন',
     question: 'গ্যালভানিক কোষে লবণ সেতু (যেমন: KCl) ব্যবহারের মূল উদ্দেশ্য কী?',
@@ -190,7 +306,86 @@ const QUIZ_QUESTIONS = [
     formulaHtml: 'E<sub>cell</sub> = E°<sub>cell</sub> − (0.0592/n) log Q',
     explanation: 'লবণ সেতুর আয়নগুলো (K⁺ ও Cl⁻) দুই অর্ধকোষে গিয়ে অতিরিক্ত চার্জ প্রশমিত করে তড়িৎ নিরপেক্ষতা বজায় রাখে এবং কোষে নিরবচ্ছিন্ন প্রবাহ চালু রাখে।',
   },
+  {
+    id: 'q24',
+    subject: 'chemistry',
+    topicId: 'bohr-model',
+    paperLabel: 'রসায়ন ১ম · গুণগত রসায়ন',
+    question: 'শিখা পরীক্ষায় (Flame Test) পটাশিয়াম আয়ন (K⁺) খালি চোখে ও কোবাল্ট গ্লাসের মধ্য দিয়ে কোন রঙ দেখায়?',
+    options: ['সোনালি হলুদ', 'হালকা বেগুনি / গোলাপি', 'ইটের মতো লাল', 'নীলাভ সবুজ'],
+    correctIndex: 1,
+    formulaHtml: 'ΔE = hν = hc / λ',
+    explanation: 'পটাশিয়ামের উত্তেজিত ইলেকট্রন নিচে নামার সময় হালকা বেগুনি (Lilac) আলো বিকিরণ করে, যা নীল কোবাল্ট গ্লাসে গোলাপি-বেগুনি দেখায়।',
+  },
+  {
+    id: 'q25',
+    subject: 'chemistry',
+    topicId: 'alkane-combustion-reaction',
+    paperLabel: 'রসায়ন ২য় · জৈব রসায়ন',
+    question: 'টলেন বিকারকের (AgNO₃ + NH₄OH) সাথে বিক্রিয়ায় অ্যালডিহাইড কোন বৈশিষ্ট্যপূর্ণ অধঃক্ষেপ দেয়?',
+    options: ['লাল অধঃক্ষেপ', 'রুপালি দর্পণ (Silver Mirror)', 'নীল দ্রবণ', 'সাদা ধোঁয়া'],
+    correctIndex: 1,
+    formulaHtml: 'R-CHO + 2[Ag(NH<sub>3</sub>)<sub>2</sub>]<sup>+</sup> → 2Ag↓ (দর্পণ)',
+    explanation: 'অ্যালডিহাইড একটি বিজারক হওয়ায় এটি টলেন বিকারকের Ag⁺ আয়নকে ধাতব রুপায় (Ag) বিজারিত করে টেস্টটিউবের গায়ে চকচকে রুপালি দর্পণ তৈরি করে।',
+  },
+  {
+    id: 'q26',
+    subject: 'chemistry',
+    topicId: 'contact-process-sulfuric',
+    paperLabel: 'রসায়ন ২য় · অর্থনৈতিক রসায়ন',
+    question: 'স্পর্শ পদ্ধতিতে (Contact Process) SO₃ গ্যাসকে সরাসরি পানিতে শোষিত না করে গাঢ় H₂SO₄-এ শোষণ করে কী তৈরি করা হয়?',
+    options: ['ওলিয়াম (H₂S₂O₇)', 'সালফিউরাস এসিড (H₂SO₃)', 'হাইড্রোজেন সালফাইড', 'পারঅক্সাইড'],
+    correctIndex: 0,
+    formulaHtml: 'SO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> → H<sub>2</sub>S<sub>2</sub>O<sub>7</sub> (ওলিয়াম)',
+    explanation: 'SO₃ পানিতে তীব্র তাপোৎপাদী বিক্রিয়া করে ঘন অ্যাসিড কুয়াশা সৃষ্টি করে। তাই নিরাপদ শোষণের জন্য গাঢ় H₂SO₄-এ শোষণ করে ওলিয়াম (H₂S₂O₇) তৈরি করা হয়।',
+  },
+  {
+    id: 'q27',
+    subject: 'chemistry',
+    topicId: 'standard-solution-preparation',
+    paperLabel: 'রসায়ন ১ম · ল্যাবরেটরির নিরাপদ ব্যবহার',
+    question: '250 mL 0.1 M Na₂CO₃ (M = 106) প্রমাণ দ্রবণ তৈরি করতে কত গ্রাম কঠিন Na₂CO₃ লাগবে?',
+    options: ['2.65 g', '10.6 g', '5.3 g', '1.06 g'],
+    correctIndex: 0,
+    formulaHtml: 'W = (S × V × M) / 1000',
+    explanation: 'W = (0.1 × 250 × 106) / 1000 = 2.65 g। প্রমাণ দ্রবণ তৈরিতে সঠিক মোলারিটির জন্য ভলিউমেট্রিক ফ্লাস্ক ব্যবহার করা হয়।',
+  },
+  {
+    id: 'q28',
+    subject: 'chemistry',
+    topicId: 'solubility-product-ksp',
+    paperLabel: 'রসায়ন ১ম · গুণগত রসায়ন',
+    question: 'AB₂ ধরনের একটি স্বল্পদ্রাব্য লবণের মোলার দ্রাব্যতা S হলে এর দ্রাব্যতা গুণফল (K_sp) কত হবে?',
+    options: ['S²', '2S²', '4S³', '27S⁴'],
+    correctIndex: 2,
+    formulaHtml: 'K<sub>sp</sub> = S × (2S)<sup>2</sup> = 4S<sup>3</sup>',
+    explanation: 'AB₂ বিয়োজিত হয়ে 1 মোল A²⁺ (S) ও 2 মোল B⁻ (2S) তৈরি করে; ফলে K_sp = [A²⁺][B⁻]² = S(2S)² = 4S³।',
+  },
+  {
+    id: 'q29',
+    subject: 'chemistry',
+    topicId: 'faradays-electrolysis-law',
+    paperLabel: 'রসায়ন ২য় · তড়িৎ রসায়ন',
+    question: 'ফ্যারাডের প্রথম সূত্র অনুযায়ী ১ মোল Cu²⁺ আয়নকে ধাতব কপারে (Cu) জমা করতে কত ফ্যারাডে বিদ্যুৎ লাগবে?',
+    options: ['০.৫ F', '১ F', '২ F', '৪ F'],
+    correctIndex: 2,
+    formulaHtml: 'Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu',
+    explanation: 'প্রতিটি Cu²⁺ আয়নকে বিজারিত করতে ২টি ইলেকট্রন লাগে; তাই ১ মোল কপার জমা করতে ২ মোল ইলেকট্রন অর্থাৎ ২ ফ্যারাডে (2 × 96485 C) চার্জ প্রয়োজন।',
+  },
+  {
+    id: 'q30',
+    subject: 'chemistry',
+    topicId: 'urea-synthesis-reaction',
+    paperLabel: 'রসায়ন ২য় · অর্থনৈতিক রসায়ন',
+    question: 'শিল্পক্ষেত্রে ইউরিয়া সার [CO(NH₂)₂] তৈরির প্রধান দুটি কাঁচামাল কী কী?',
+    options: ['N₂ ও O₂', 'অ্যামোনিয়া (NH₃) ও CO₂', 'H₂SO₄ ও NaOH', 'মিথেন ও ক্লোরিন'],
+    correctIndex: 1,
+    formulaHtml: '2NH<sub>3</sub> + CO<sub>2</sub> → CO(NH<sub>2</sub>)<sub>2</sub> + H<sub>2</sub>O',
+    explanation: 'উচ্চ চাপ ও তাপমাত্রায় NH₃ এবং CO₂ বিক্রিয়া করে প্রথমে অ্যামোনিয়াম কার্বামেট এবং পরে পানিশোষণ হারিয়ে ইউরিয়া সার তৈরি করে।',
+  },
 ];
+
+export const QUIZ_QUESTION_COUNT = QUIZ_QUESTIONS.length;
 
 function getScoreFeedback(score, total) {
   const pct = Math.round((score / total) * 100);
@@ -216,6 +411,7 @@ function getScoreFeedback(score, total) {
 }
 
 export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
+  const [subjectFilter, setSubjectFilter] = useState('all'); // 'all' | 'physics' | 'chemistry'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [answers, setAnswers] = useState([]);
@@ -243,10 +439,26 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
     if (bodyScrollRef.current) {
       bodyScrollRef.current.scrollTop = 0;
     }
-  }, [currentIndex, isFinished]);
+  }, [currentIndex, isFinished, subjectFilter]);
 
-  const totalQuestions = QUIZ_QUESTIONS.length;
-  const currentQuestion = QUIZ_QUESTIONS[currentIndex];
+  const physicsCount = useMemo(
+    () => QUIZ_QUESTIONS.filter((q) => q.subject === 'physics').length,
+    []
+  );
+  const chemistryCount = useMemo(
+    () => QUIZ_QUESTIONS.filter((q) => q.subject === 'chemistry').length,
+    []
+  );
+  const filteredQuestions = useMemo(
+    () =>
+      subjectFilter === 'all'
+        ? QUIZ_QUESTIONS
+        : QUIZ_QUESTIONS.filter((q) => q.subject === subjectFilter),
+    [subjectFilter]
+  );
+
+  const totalQuestions = filteredQuestions.length;
+  const currentQuestion = filteredQuestions[currentIndex] ?? filteredQuestions[0];
   const score = useMemo(
     () => answers.filter((entry) => entry.isCorrect).length,
     [answers]
@@ -256,9 +468,18 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
 
   const hasAnswered = selectedOption !== null;
   const isLastQuestion = currentIndex === totalQuestions - 1;
-  const progressPct = Math.round(((currentIndex + (hasAnswered ? 1 : 0)) / totalQuestions) * 100);
-  const accuracyPct = Math.round((score / totalQuestions) * 100);
+  const progressPct = Math.round(((currentIndex + (hasAnswered ? 1 : 0)) / Math.max(1, totalQuestions)) * 100);
+  const accuracyPct = Math.round((score / Math.max(1, totalQuestions)) * 100);
   const feedback = getScoreFeedback(score, totalQuestions);
+
+  const handleFilterChange = (nextFilter) => {
+    if (nextFilter === subjectFilter) return;
+    setSubjectFilter(nextFilter);
+    setCurrentIndex(0);
+    setSelectedOption(null);
+    setAnswers([]);
+    setIsFinished(false);
+  };
 
   const handleSelectOption = (optionIdx) => {
     if (hasAnswered) return;
@@ -337,6 +558,31 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
           </button>
         </div>
 
+        {/* Subject filter tabs */}
+        <div className="flex gap-1.5 overflow-x-auto border-b border-slate-100 bg-slate-50/75 px-4 py-2 dark:border-slate-800 dark:bg-slate-950/50 sm:px-6">
+          {[
+            { id: 'all', label: `সবগুলো (${toBengaliNumber(QUIZ_QUESTIONS.length)})` },
+            { id: 'physics', label: `পদার্থবিজ্ঞান (${toBengaliNumber(physicsCount)})` },
+            { id: 'chemistry', label: `রসায়ন (${toBengaliNumber(chemistryCount)})` },
+          ].map((tab) => {
+            const active = subjectFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleFilterChange(tab.id)}
+                className={`min-h-[34px] shrink-0 rounded-lg border px-3 text-xs font-bold whitespace-nowrap transition-colors ${
+                  active
+                    ? 'border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-500'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Progress Bar */}
         {!isFinished && (
           <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800">
@@ -407,7 +653,7 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                   সকল প্রশ্নের সংক্ষিপ্ত পর্যালোচনা
                 </h3>
                 <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950/40">
-                  {QUIZ_QUESTIONS.map((q, idx) => {
+                  {filteredQuestions.map((q, idx) => {
                     const entry = answers.find((a) => a.questionId === q.id);
                     const ok = entry?.isCorrect;
                     return (

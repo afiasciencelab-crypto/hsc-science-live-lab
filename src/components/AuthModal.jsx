@@ -153,7 +153,7 @@ export function AuthModal({ isOpen, onClose }) {
                     aria-hidden="true"
                   />
                   <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-                    আপনার অগ্রগতি বর্তমানে এই ব্রাউজারে (LocalStorage) নিরাপদে সেভ হচ্ছে। পরে Vercel-এ Supabase যুক্ত করলে যেকোনো ডিভাইস থেকে ক্লাউড সিঙ্ক চালু হবে।
+                    আপনার অগ্রগতি বর্তমানে এই ব্রাউজারে (LocalStorage) নিরাপদে সেভ হচ্ছে। হোস্টিং (Netlify / Vercel)-এর Environment Variables-এ Supabase যুক্ত করলে যেকোনো ডিভাইস থেকে ক্লাউড সিঙ্ক চালু হবে।
                   </p>
                 </div>
               </div>

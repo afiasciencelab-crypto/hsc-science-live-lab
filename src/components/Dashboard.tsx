@@ -23,6 +23,7 @@ import {
 } from '../data/syllabusData';
 import { SUBJECTS, toBengaliNumber, type SubjectId, type SubjectItem } from '../data/subjects';
 import { FormulaText } from './FormulaText';
+import { QUIZ_QUESTION_COUNT } from './QuickQuizModal';
 import { SubjectIcon } from './SubjectIcon';
 
 interface DashboardProps {
@@ -498,7 +499,7 @@ export function Dashboard({
                 কুইজ চ্যালেঞ্জ (নিজেকে যাচাই করুন)
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-[13px]">
-                লাইভ ল্যাবভিত্তিক ১৫টি গুরুত্বপূর্ণ HSC বহুনির্বাচনি প্রশ্ন, তাৎক্ষণিক ব্যাখ্যা ও স্কোরকার্ড।
+                লাইভ ল্যাবভিত্তিক {toBengaliNumber(QUIZ_QUESTION_COUNT)}টি গুরুত্বপূর্ণ HSC বহুনির্বাচনি প্রশ্ন, তাৎক্ষণিক ব্যাখ্যা ও স্কোরকার্ড।
               </p>
             </div>
           </div>

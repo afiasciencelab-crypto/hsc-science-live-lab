@@ -13,6 +13,7 @@ import {
 import { useProgress } from '../context/ProgressContext';
 import { SUBJECTS, toBengaliNumber, type SubjectId } from '../data/subjects';
 import { getTopicById, getTotalSyllabusCounts, syllabusData } from '../data/syllabusData';
+import { QUIZ_QUESTION_COUNT } from './QuickQuizModal';
 import { SubjectIcon } from './SubjectIcon';
 
 interface SidebarProps {
@@ -171,7 +172,7 @@ function SidebarContent({
               <span className="truncate whitespace-nowrap">কুইজ চ্যালেঞ্জ</span>
             </span>
             <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-teal-700 dark:text-teal-300">
-              ১৫
+              {toBengaliNumber(QUIZ_QUESTION_COUNT)}
             </span>
           </button>
         </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { toBengaliNumber } from '../data/subjects';
+import { evaluateTopicFormula, fmtVal } from '../utils/formulaEvaluator';
 import { FormulaRenderer } from './FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from './GuidedBanner';
 
@@ -85,63 +86,296 @@ function buildInitialValues(variables) {
   return obj;
 }
 
+function useIsDarkMode() {
+  const [isDark, setIsDark] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setIsDark(root.classList.contains('dark'));
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return isDark;
+}
+
 /**
- * Tab 1: Interactive Variable Sandbox with live sliders, visual magnitude bars & Reset.
+ * Responsive HTML5 Canvas live relationship graph plotting graphPoints
+ * with a glowing marker tracking the user's active slider coordinate.
+ */
+function RelationshipCanvas({ evaluation, currentX, isDark }) {
+  const wrapperRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const wrapper = wrapperRef.current;
+    if (!canvas || !wrapper) return undefined;
+
+    const draw = () => {
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(220, Math.round(rect.height));
+
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Background
+      ctx.fillStyle = isDark ? '#0f172a' : '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+
+      const pts = evaluation.graphPoints ?? [];
+      const xVar = evaluation.xVar;
+      const padL = 56;
+      const padR = 18;
+      const padT = 22;
+      const padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      if (pts.length < 2 || !xVar) {
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = '600 12px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('লেখচিত্র প্রদর্শনের জন্য পর্যাপ্ত ডেটা নেই।', w * 0.5, h * 0.5);
+        ctx.restore();
+        return;
+      }
+
+      const isLogX = xVar.min > 0 && xVar.max / xVar.min >= 1e5;
+      const tx = (xv) => (isLogX ? Math.log10(Math.max(1e-18, xv)) : xv);
+      const xMinT = tx(xVar.min);
+      const xMaxT = tx(xVar.max);
+      const xSpanT = xMaxT - xMinT || 1;
+
+      const ys = [...pts.map((p) => p.y), evaluation.resultValue].filter(Number.isFinite);
+      let yMin = Math.min(...ys);
+      let yMax = Math.max(...ys);
+      if (Math.abs(yMax - yMin) < 1e-12) {
+        yMin -= 1;
+        yMax += 1;
+      } else {
+        const margin = (yMax - yMin) * 0.1;
+        yMin -= margin;
+        yMax += margin;
+      }
+      const ySpan = yMax - yMin || 1;
+
+      const mapX = (xv) => padL + ((tx(xv) - xMinT) / xSpanT) * plotW;
+      const mapY = (yv) => padT + plotH - ((yv - yMin) / ySpan) * plotH;
+
+      // Grid lines & ticks
+      ctx.strokeStyle = isDark ? 'rgba(51,65,85,0.65)' : 'rgba(203,213,225,0.85)';
+      ctx.lineWidth = 1;
+      ctx.font = '600 10px "IBM Plex Mono", sans-serif';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+
+      for (let i = 0; i <= 4; i += 1) {
+        const frac = i / 4;
+        const gy = padT + plotH * (1 - frac);
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmtVal(yMin + ySpan * frac), padL - 6, gy);
+      }
+
+      for (let i = 0; i <= 4; i += 1) {
+        const frac = i / 4;
+        const gx = padL + plotW * frac;
+        ctx.beginPath();
+        ctx.moveTo(gx, padT);
+        ctx.lineTo(gx, padT + plotH);
+        ctx.stroke();
+
+        const xTickVal = isLogX
+          ? Math.pow(10, xMinT + xSpanT * frac)
+          : xMinT + xSpanT * frac;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(fmtVal(xTickVal), gx, padT + plotH + 6);
+      }
+
+      // Shaded area under curve
+      ctx.beginPath();
+      ctx.moveTo(mapX(pts[0].x), padT + plotH);
+      for (const p of pts) {
+        ctx.lineTo(mapX(p.x), mapY(p.y));
+      }
+      ctx.lineTo(mapX(pts[pts.length - 1].x), padT + plotH);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, isDark ? 'rgba(56,189,248,0.28)' : 'rgba(2,132,199,0.22)');
+      grad.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Main relationship curve
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
+      ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const px = mapX(p.x);
+        const py = mapY(p.y);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `${xVar.symbol} (${xVar.unit || 'মান'})`,
+        padL + plotW * 0.5,
+        h - 8
+      );
+      ctx.textAlign = 'left';
+      ctx.fillText(`${evaluation.resultLabel}`, padL, 12);
+
+      // Active slider dot + crosshair guides
+      const dotX = Math.max(padL, Math.min(w - padR, mapX(currentX)));
+      const dotY = Math.max(padT, Math.min(padT + plotH, mapY(evaluation.resultValue)));
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = isDark ? 'rgba(251,113,133,0.65)' : 'rgba(225,29,72,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(dotX, padT + plotH);
+      ctx.lineTo(dotX, dotY);
+      ctx.lineTo(padL, dotY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Glowing outer halo
+      const halo = ctx.createRadialGradient(dotX, dotY, 2, dotX, dotY, 16);
+      halo.addColorStop(0, 'rgba(244,63,94,0.48)');
+      halo.addColorStop(1, 'rgba(244,63,94,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Core marker
+      ctx.fillStyle = '#f43f5e';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    };
+
+    draw();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(draw) : null;
+    if (ro) ro.observe(wrapper);
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, [evaluation, currentX, isDark]);
+
+  return (
+    <div
+      ref={wrapperRef}
+      className="relative h-[225px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[265px]"
+    >
+      <canvas
+        ref={canvasRef}
+        className="block h-full w-full"
+        aria-label={`${evaluation.resultLabel} বনাম ${evaluation.xVar?.symbol ?? ''} লাইভ লেখচিত্র`}
+      />
+    </div>
+  );
+}
+
+/**
+ * Tab 1: Interactive Variable Sandbox with live HTML5 Canvas relationship graph,
+ * real KaTeX calculation box, highlighted live output, and ONE clean slider panel.
  */
 function SimulationTab({ topic, values, onChange, onReset }) {
+  const isDark = useIsDarkMode();
   const variables = topic.variables ?? [];
-
-  const meanScale = useMemo(() => {
-    if (!variables.length) return 0;
-    const total = variables.reduce(
-      (sum, v) => sum + getNormalizedPercent(values[v.symbol] ?? v.defaultVal, v.min, v.max),
-      0
-    );
-    return Math.round(total / variables.length);
-  }, [variables, values]);
+  const evaluation = useMemo(() => evaluateTopicFormula(topic, values), [topic, values]);
+  const xSymbol = evaluation.xVar?.symbol ?? '';
+  const currentX = values[xSymbol] ?? evaluation.xVar?.defaultVal ?? 0;
 
   return (
     <div className="space-y-4">
-      <GuidedBanner text="নিচের প্রতিটি স্লাইডার ডানে-বামে টেনে রাশির মান পরিবর্তন করুন এবং তাৎক্ষণিকভাবে বার-গ্রাফে আপেক্ষিক পরিবর্তন পর্যবেক্ষণ করুন।" />
+      <GuidedBanner text="স্লাইডারগুলো পরিবর্তন করুন এবং লাইভ গ্রাফে লাল বিন্দুটির সরণ ও নিচের KaTeX সূত্রে প্রকৃত গাণিতিক ফলাফল দেখুন।" />
 
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3.5 dark:border-slate-800">
-          <div>
-            <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-50 sm:text-lg">
-              চলকের স্কেল ও নিয়ন্ত্রণ
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              গড় স্কেল মাত্রা:{' '}
-              <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-300">
-                {toBengaliNumber(meanScale)}%
-              </span>
-            </p>
+      {/* (a) Real responsive HTML5 Canvas Live Relationship Graph */}
+      <div className="space-y-3">
+        <RelationshipCanvas evaluation={evaluation} currentX={currentX} isDark={isDark} />
+
+        {/* (b) Highlighted Live Result + KaTeX Substituted Equation */}
+        <div className="rounded-2xl border border-sky-200/90 bg-sky-50/55 p-3.5 dark:border-sky-900/70 dark:bg-sky-950/30 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
+            <div>
+              <p className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                লাইভ ফলাফল — {evaluation.resultLabel}
+              </p>
+              <p className="font-mono text-xl font-extrabold tabular-nums text-slate-900 dark:text-white sm:text-2xl">
+                {evaluation.formattedValue}
+                {evaluation.unit ? (
+                  <span className="ml-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">
+                    {evaluation.unit}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>রিসেট করুন</span>
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={onReset}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>রিসেট করুন</span>
-          </button>
+          <FormulaRenderer
+            latex={evaluation.substitutedLatex}
+            label=""
+            className="py-2 text-xs sm:text-sm"
+          />
         </div>
+      </div>
 
-        <div className="mt-5 space-y-5">
+      {/* ONE clean slider control panel immediately below Canvas */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+        <div className="grid gap-4 sm:grid-cols-2">
           {variables.map((variable, index) => {
             const color = BAR_COLORS[index % BAR_COLORS.length];
             const current = values[variable.symbol] ?? variable.defaultVal;
-            const pct = getNormalizedPercent(current, variable.min, variable.max);
             const step = computeSliderStep(variable.min, variable.max);
             const sliderId = `sim-slider-${topic.id}-${index}`;
 
             return (
-              <div
-                key={variable.symbol}
-                className="space-y-2 rounded-xl border border-slate-200/80 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
-              >
-                <div className="flex items-center justify-between gap-2 text-sm">
+              <div key={variable.symbol} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
                   <label
                     htmlFor={sliderId}
                     className="min-w-0 font-medium text-slate-800 dark:text-slate-200"
@@ -151,19 +385,12 @@ function SimulationTab({ topic, values, onChange, onReset }) {
                     </span>{' '}
                     <span className="text-slate-700 dark:text-slate-300">— {variable.name}</span>
                   </label>
-                  <span className="shrink-0 font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                  <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-slate-900 dark:text-slate-50 sm:text-sm">
                     {formatNumeric(current)}{' '}
-                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                       {variable.unit}
                     </span>
                   </span>
-                </div>
-
-                <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
-                  <div
-                    className={`h-full rounded-full transition-all duration-150 ${color.fill}`}
-                    style={{ width: `${Math.max(4, pct)}%` }}
-                  />
                 </div>
 
                 <input
@@ -174,30 +401,25 @@ function SimulationTab({ topic, values, onChange, onReset }) {
                   step={step}
                   value={current}
                   onChange={(e) => onChange(variable.symbol, parseFloat(e.target.value))}
-                  className="h-2.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:bg-slate-700 dark:accent-sky-400"
+                  className="h-2.5 w-full cursor-pointer accent-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:accent-sky-400"
                 />
 
-                <div className="flex justify-between font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                  <span>
-                    সর্বনিম্ন: {formatNumeric(variable.min)} {variable.unit}
-                  </span>
-                  <span>{toBengaliNumber(Math.round(pct))}%</span>
-                  <span>
-                    সর্বোচ্চ: {formatNumeric(variable.max)} {variable.unit}
-                  </span>
+                <div className="flex justify-between font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
+                  <span>{formatNumeric(variable.min)} {variable.unit}</span>
+                  <span>{formatNumeric(variable.max)} {variable.unit}</span>
                 </div>
               </div>
             );
           })}
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3.5 dark:border-slate-800">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            নির্ভুল রিডিং ও লেখচিত্র পেতে উপরের “ভার্চুয়াল ব্যবহারিক” ট্যাবে যান।
+            রিডিং টেবিল ও ব্যবহারিক গ্রাফ তৈরি করতে উপরের “ভার্চুয়াল ব্যবহারিক” ট্যাবে যান।
           </p>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-sky-300">
             <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>স্যান্ডবক্স সচল</span>
+            <span>রিয়েল-টাইম গণনা সচল</span>
           </span>
         </div>
       </div>
@@ -436,19 +658,25 @@ function WhyHowTab({ topic }) {
  */
 function PracticalTab({ topic, values, onChange }) {
   const variables = topic.variables ?? [];
+  const evaluation = useMemo(() => evaluateTopicFormula(topic, values), [topic, values]);
   const [readings, setReadings] = useState([]);
   const [chartType, setChartType] = useState('line');
-  const [selectedSymbol, setSelectedSymbol] = useState(variables[0]?.symbol ?? '');
+  const [selectedSymbol, setSelectedSymbol] = useState('__result');
 
   useEffect(() => {
     setReadings([]);
-    setSelectedSymbol(topic.variables?.[0]?.symbol ?? '');
-  }, [topic.id, topic.variables]);
+    setSelectedSymbol('__result');
+  }, [topic.id]);
 
+  const isResultSelected = selectedSymbol === '__result';
   const activeVar = variables.find((v) => v.symbol === selectedSymbol) ?? variables[0];
 
   const handleRecord = () => {
-    const snapshot = { id: Date.now(), ...values };
+    const snapshot = {
+      id: Date.now(),
+      ...values,
+      __result: evaluation.resultValue,
+    };
     setReadings((prev) => [...prev, snapshot]);
   };
 
@@ -466,9 +694,19 @@ function PracticalTab({ topic, values, onChange }) {
   const innerW = chartW - padL - padR;
   const innerH = chartH - padT - padB;
 
-  const seriesValues = readings.map((r) => (activeVar ? Number(r[activeVar.symbol]) : 0));
-  const rawMin = activeVar ? Math.min(activeVar.min, ...seriesValues) : 0;
-  const rawMax = activeVar ? Math.max(activeVar.max, ...seriesValues) : 1;
+  const seriesValues = readings.map((r) =>
+    isResultSelected ? Number(r.__result) : activeVar ? Number(r[activeVar.symbol]) : 0
+  );
+  const rawMin = seriesValues.length
+    ? isResultSelected
+      ? Math.min(...seriesValues)
+      : Math.min(activeVar?.min ?? 0, ...seriesValues)
+    : 0;
+  const rawMax = seriesValues.length
+    ? isResultSelected
+      ? Math.max(...seriesValues)
+      : Math.max(activeVar?.max ?? 1, ...seriesValues)
+    : 1;
   const span = rawMax - rawMin || 1;
 
   const getY = (val) => padT + innerH - ((val - rawMin) / span) * innerH;
@@ -476,9 +714,10 @@ function PracticalTab({ topic, values, onChange }) {
     if (readings.length <= 1) return padL + innerW / 2;
     return padL + (idx / (readings.length - 1)) * innerW;
   };
+  const readVal = (r) => (isResultSelected ? Number(r.__result) : Number(r[activeVar.symbol]));
 
   const linePath = readings
-    .map((r, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(Number(r[activeVar.symbol])).toFixed(1)}`)
+    .map((r, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(readVal(r)).toFixed(1)}`)
     .join(' ');
 
   return (
@@ -529,6 +768,10 @@ function PracticalTab({ topic, values, onChange }) {
             title="রিডিং সংগ্রহ করুন"
             hint="বর্তমান মান সারণি ও গ্রাফে যোগ করতে নিচের বাটনে চাপ দিন।"
           />
+            <div className="mb-3 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 text-xs font-bold text-sky-900 dark:border-sky-900/70 dark:bg-sky-950/35 dark:text-sky-200">
+              বর্তমান গণনাকৃত ফলাফল: <span className="font-mono text-sm">{evaluation.formattedValue} {evaluation.unit}</span> ({evaluation.resultLabel})
+            </div>
+
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -571,20 +814,19 @@ function PracticalTab({ topic, values, onChange }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {variables.length > 1 && (
-              <select
-                value={activeVar?.symbol ?? ''}
-                onChange={(e) => setSelectedSymbol(e.target.value)}
-                aria-label="লেখচিত্রের রাশি নির্বাচন করুন"
-                className="h-10 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-800 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              >
-                {variables.map((v) => (
-                  <option key={v.symbol} value={v.symbol}>
-                    {v.symbol} — {v.name}
-                  </option>
-                ))}
-              </select>
-            )}
+            <select
+              value={selectedSymbol}
+              onChange={(e) => setSelectedSymbol(e.target.value)}
+              aria-label="লেখচিত্রের রাশি নির্বাচন করুন"
+              className="h-10 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-800 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              <option value="__result">ফলাফল — {evaluation.resultLabel}</option>
+              {variables.map((v) => (
+                <option key={v.symbol} value={v.symbol}>
+                  {v.symbol} — {v.name}
+                </option>
+              ))}
+            </select>
 
             <div className="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
               <button
@@ -671,7 +913,7 @@ function PracticalTab({ topic, values, onChange }) {
                   )}
                   {readings.map((r, i) => {
                     const x = getX(i);
-                    const y = getY(Number(r[activeVar.symbol]));
+                    const y = getY(readVal(r));
                     return (
                       <g key={r.id}>
                         <circle
@@ -698,7 +940,7 @@ function PracticalTab({ topic, values, onChange }) {
                   const slotW = innerW / readings.length;
                   const barW = Math.min(44, Math.max(12, slotW * 0.56));
                   const x = padL + slotW * i + (slotW - barW) / 2;
-                  const y = getY(Number(r[activeVar.symbol]));
+                  const y = getY(readVal(r));
                   const h = Math.max(4, padT + innerH - y);
                   return (
                     <g key={r.id}>
@@ -749,6 +991,9 @@ function PracticalTab({ topic, values, onChange }) {
                       {v.symbol} ({v.unit})
                     </th>
                   ))}
+                  <th className="px-4 py-3 text-sky-700 dark:text-sky-300">
+                    {evaluation.resultLabel} {evaluation.unit ? `(${evaluation.unit})` : ''}
+                  </th>
                   <th className="px-4 py-3 text-right">মুছুন</th>
                 </tr>
               </thead>
@@ -763,6 +1008,9 @@ function PracticalTab({ topic, values, onChange }) {
                         {formatNumeric(Number(row[v.symbol]))}
                       </td>
                     ))}
+                    <td className="px-4 py-2.5 font-mono font-bold tabular-nums text-sky-700 dark:text-sky-300">
+                      {fmtVal(Number(row.__result))}
+                    </td>
                     <td className="px-4 py-2.5 text-right">
                       <button
                         type="button"

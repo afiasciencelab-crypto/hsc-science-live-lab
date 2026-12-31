@@ -1,3 +1,5 @@
+export const QUIZ_QUESTION_COUNT: number;
+
 export interface QuickQuizModalProps {
   isOpen: boolean;
   onClose: () => void;

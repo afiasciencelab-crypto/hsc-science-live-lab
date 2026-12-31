@@ -1114,15 +1114,15 @@ function SimulationTab() {
         )}
 
         {/* Live Formula Calculation */}
-        <div className="glass-subtle mt-4 rounded-xl p-2.5 sm:p-3 dark:">
+        <div className="glass-subtle mt-4 rounded-xl p-2.5 sm:p-3">
           {mode === 'vernier' ? (
             <FormulaRenderer
-              latex={`L = M + (V \\times VC) - (\\pm e) = ${formatNum(vRead.mainCm, 1)} + (${vRead.vernierV} \\times 0.01) - (${zeroErrorVernier >= 0 ? `+${formatNum(zeroErrorVernier, 2)}` : formatNum(zeroErrorVernier, 2)}) = ${formatNum(vRead.correctedCm, 2)}\\text{ cm}`}
+              latex={`L = M + (V \\times VC) - (\\pm e) | = ${formatNum(vRead.mainCm, 1)} + (${vRead.vernierV} \\times 0.01) - (${zeroErrorVernier >= 0 ? `+${formatNum(zeroErrorVernier, 2)}` : formatNum(zeroErrorVernier, 2)}) = ${formatNum(vRead.correctedCm, 2)}\\text{ cm}`}
               formulaHtml={`L = ${formatNum(vRead.correctedCm, 2)} cm`}
             />
           ) : (
             <FormulaRenderer
-              latex={`d = L + (C \\times LC) - (\\pm e) = ${sRead.linearMm} + (${sRead.circularC} \\times 0.01) - (${zeroErrorScrew >= 0 ? `+${formatNum(zeroErrorScrew, 2)}` : formatNum(zeroErrorScrew, 2)}) = ${formatNum(sRead.correctedMm, 2)}\\text{ mm}`}
+              latex={`d = L + (C \\times LC) - (\\pm e) | = ${sRead.linearMm} + (${sRead.circularC} \\times 0.01) - (${zeroErrorScrew >= 0 ? `+${formatNum(zeroErrorScrew, 2)}` : formatNum(zeroErrorScrew, 2)}) = ${formatNum(sRead.correctedMm, 2)}\\text{ mm}`}
               formulaHtml={`d = ${formatNum(sRead.correctedMm, 2)} mm`}
             />
           )}

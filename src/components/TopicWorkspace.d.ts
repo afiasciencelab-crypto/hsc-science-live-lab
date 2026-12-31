@@ -3,7 +3,7 @@ import type { TopicWithContext } from '../data/syllabusData';
 
 export interface TopicWorkspaceProps {
   topic: TopicWithContext;
-  onGoHome: () => void;
+  onBack: () => void;
   onSelectSubject: (subjectId: SubjectId) => void;
   onOpenSolvedExamples?: (topicId: string) => void;
   simulationFocusNonce?: number;

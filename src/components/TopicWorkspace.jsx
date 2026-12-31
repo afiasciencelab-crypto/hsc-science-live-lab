@@ -29,7 +29,7 @@ const WORKSPACE_TABS = [
 
 export function TopicWorkspace({
   topic,
-  onGoHome,
+  onBack,
   onSelectSubject,
   onOpenSolvedExamples,
   simulationFocusNonce = 0,
@@ -57,11 +57,11 @@ export function TopicWorkspace({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
-          onClick={onGoHome}
+          onClick={onBack}
           className="glass-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800 sm:min-h-[40px] sm:px-3.5 sm:text-sm"
         >
           <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-          <span>মূল পাতায় ফিরুন</span>
+          <span>পেছনে যান</span>
         </button>
 
         <nav
@@ -106,11 +106,11 @@ export function TopicWorkspace({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <p className="truncate text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200 sm:text-xs">
-                  {topic.paperTitle} › {topic.chapterTitle}
+                  {topic.chapterTitle}
                 </p>
                 {hasLiveLab && (
                   <span className="rounded-md bg-emerald-600/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/25 dark:text-emerald-200">
-                    লাইভ ল্যাব
+                    লাইভ
                   </span>
                 )}
               </div>

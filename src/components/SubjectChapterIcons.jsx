@@ -1,5 +1,5 @@
 /**
- * Custom colorful animated SVG icons for Dashboard grid cards & all 30 HSC chapters.
+ * Custom colorful animated SVG icons for Dashboard grid cards & all 30 science chapters.
  * Zero duplicate gradient IDs — uses pure layered vector strokes/fills + GPU-friendly CSS keyframes.
  */
 
@@ -111,6 +111,31 @@ export function SubjectToolIcon({ id, className = 'h-10 w-10' }) {
             <path d="M35.5 20.5h-6l3.3 4.2-3.3 4.3h6" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </g>
           <circle cx="24" cy="9" r="2.3" fill="#818cf8" className="anim-pulse-glow" />
+        </svg>
+      );
+
+    case 'periodic-elements':
+      return (
+        <svg viewBox="0 0 48 48" className={className} fill="none" aria-hidden="true">
+          <rect x="7" y="10" width="34" height="28" rx="5" fill="#ccfbf1" fillOpacity="0.65" stroke="#0d9488" strokeWidth="2.2" />
+          <rect x="12" y="15" width="7" height="7" rx="1.5" fill="#14b8a6" className="anim-pulse-glow" />
+          <rect x="21" y="15" width="7" height="7" rx="1.5" fill="#2dd4bf" />
+          <rect x="30" y="15" width="6" height="7" rx="1.5" fill="#0f766e" />
+          <rect x="12" y="25" width="7" height="7" rx="1.5" fill="#5eead4" />
+          <rect x="21" y="25" width="7" height="7" rx="1.5" fill="#0d9488" className="anim-pulse-glow" />
+          <rect x="30" y="25" width="6" height="7" rx="1.5" fill="#14b8a6" />
+          <circle cx="38" cy="9" r="3" fill="#0284c7" className="anim-float-gentle" />
+        </svg>
+      );
+
+    case 'solved-examples':
+      return (
+        <svg viewBox="0 0 48 48" className={className} fill="none" aria-hidden="true">
+          <rect x="10" y="8" width="28" height="32" rx="4" fill="#e0e7ff" fillOpacity="0.7" stroke="#4f46e5" strokeWidth="2.2" />
+          <path d="M16 22l9-9 7 9H16Z" fill="#a5b4fc" stroke="#4338ca" strokeWidth="1.9" strokeLinejoin="round" className="anim-float-gentle" />
+          <path d="M16 28h16M16 33h10" stroke="#4f46e5" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="35" cy="33" r="5.5" fill="#10b981" className="anim-pulse-glow" />
+          <path d="M32.5 33l1.7 1.7 3.2-3.4" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
 

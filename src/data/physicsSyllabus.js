@@ -1,5 +1,5 @@
 /**
- * NCTB HSC Physics Syllabus Data Module (1st & 2nd Paper)
+ * Physics Syllabus Data Module (1st & 2nd Paper)
  * Contains 2 papers × 10 chapters × 3 core topics = 60 structured topics.
  * Formulas use clean HTML (<sup>, <sub>) and Unicode math symbols — zero raw LaTeX.
  */

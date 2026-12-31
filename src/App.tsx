@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthModal } from './components/AuthModal';
 import {
   ChemistryReferenceModal,
@@ -13,10 +13,64 @@ import { Sidebar } from './components/Sidebar';
 import { SolvedExamplesModal } from './components/SolvedExamplesModal';
 import { TopicWorkspace } from './components/TopicWorkspace';
 import { ProgressProvider } from './context/ProgressContext';
-import type { SubjectId } from './data/subjects';
+import { SUBJECTS, type SubjectId } from './data/subjects';
 import { getTopicById } from './data/syllabusData';
 
 const THEME_STORAGE_KEY = 'hsc-live-lab-theme';
+
+type NavView = 'home' | 'subject' | 'topic';
+type TopicNavSource = 'search' | 'subject' | 'direct';
+
+interface NavState {
+  view: NavView;
+  subjectId: SubjectId | null;
+  topicId: string | null;
+  openedFromSearch?: boolean;
+}
+
+const HOME_NAV_STATE: NavState = {
+  view: 'home',
+  subjectId: null,
+  topicId: null,
+  openedFromSearch: false,
+};
+
+function isValidSubjectId(value: unknown): value is SubjectId {
+  return typeof value === 'string' && SUBJECTS.some((s) => s.id === value);
+}
+
+function normalizeNavState(raw: unknown): NavState {
+  if (!raw || typeof raw !== 'object') return HOME_NAV_STATE;
+  const candidate = raw as Partial<NavState>;
+
+  if (candidate.view === 'topic' && typeof candidate.topicId === 'string') {
+    const found = getTopicById(candidate.topicId);
+    if (found) {
+      return {
+        view: 'topic',
+        subjectId: found.paperId as SubjectId,
+        topicId: found.id,
+        openedFromSearch: Boolean(candidate.openedFromSearch),
+      };
+    }
+  }
+
+  if (candidate.view === 'subject' && isValidSubjectId(candidate.subjectId)) {
+    return {
+      view: 'subject',
+      subjectId: candidate.subjectId,
+      topicId: null,
+      openedFromSearch: false,
+    };
+  }
+
+  return HOME_NAV_STATE;
+}
+
+function getInitialNavState(): NavState {
+  if (typeof window === 'undefined') return HOME_NAV_STATE;
+  return normalizeNavState(window.history.state);
+}
 
 function getInitialDarkMode(): boolean {
   if (typeof window === 'undefined') return false;
@@ -43,10 +97,42 @@ function AppShell() {
   const [chemRefTab, setChemRefTab] = useState<ChemistryRefTab>('elements');
   const [simulationFocusNonce, setSimulationFocusNonce] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId | null>(null);
-  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
+  const [navState, setNavState] = useState<NavState>(getInitialNavState);
 
+  const navStateRef = useRef<NavState>(navState);
+  navStateRef.current = navState;
+  const historyTrailRef = useRef<NavState[]>([navState]);
+
+  const selectedSubjectId = navState.subjectId;
+  const activeTopicId = navState.topicId;
   const activeTopic = activeTopicId ? getTopicById(activeTopicId) : null;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const normalized = normalizeNavState(window.history.state);
+    window.history.replaceState(normalized, '');
+    historyTrailRef.current = [normalized];
+
+    const onPopState = (event: PopStateEvent) => {
+      const next = normalizeNavState(event.state);
+      setNavState(next);
+      const trail = historyTrailRef.current;
+      if (
+        trail.length > 1 &&
+        trail[trail.length - 2].view === next.view &&
+        trail[trail.length - 2].subjectId === next.subjectId &&
+        trail[trail.length - 2].topicId === next.topicId
+      ) {
+        trail.pop();
+      } else {
+        historyTrailRef.current = [next];
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -62,26 +148,107 @@ function AppShell() {
     }
   }, [isDarkMode]);
 
-  const handleSelectSubject = (subjectId: SubjectId | null) => {
-    setActiveTopicId(null);
-    setSelectedSubjectId(subjectId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const pushNavState = useCallback((next: NavState) => {
+    const prev = navStateRef.current;
+    if (
+      prev.view === next.view &&
+      prev.subjectId === next.subjectId &&
+      prev.topicId === next.topicId
+    ) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
 
-  const handleSelectTopic = (topicId: string) => {
-    const found = getTopicById(topicId);
-    if (!found) return;
-    setActiveTopicId(topicId);
-    setSelectedSubjectId(found.paperId as SubjectId);
+    setNavState(next);
+    historyTrailRef.current = [...historyTrailRef.current, next];
+    if (typeof window !== 'undefined') {
+      window.history.pushState(next, '');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const handleGoHome = () => {
-    setActiveTopicId(null);
-    setSelectedSubjectId(null);
+  const handleSelectSubject = useCallback(
+    (subjectId: SubjectId | null) => {
+      if (!subjectId) {
+        pushNavState(HOME_NAV_STATE);
+        return;
+      }
+      pushNavState({
+        view: 'subject',
+        subjectId,
+        topicId: null,
+        openedFromSearch: false,
+      });
+    },
+    [pushNavState]
+  );
+
+  const handleSelectTopic = useCallback(
+    (topicId: string, source: TopicNavSource = 'direct') => {
+      const found = getTopicById(topicId);
+      if (!found) return;
+      pushNavState({
+        view: 'topic',
+        subjectId: found.paperId as SubjectId,
+        topicId,
+        openedFromSearch: source === 'search',
+      });
+    },
+    [pushNavState]
+  );
+
+  const handleGoHome = useCallback(() => {
     setSearchQuery('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    const trail = historyTrailRef.current;
+    if (trail.length > 1 && trail[trail.length - 2].view === 'home') {
+      window.history.back();
+      return;
+    }
+    pushNavState(HOME_NAV_STATE);
+  }, [pushNavState]);
+
+  const handleBackFromSubject = useCallback(() => {
+    const trail = historyTrailRef.current;
+    if (trail.length > 1 && trail[trail.length - 2].view === 'home') {
+      window.history.back();
+      return;
+    }
+    pushNavState(HOME_NAV_STATE);
+  }, [pushNavState]);
+
+  const handleBackFromTopic = useCallback(() => {
+    const current = navStateRef.current;
+    const trail = historyTrailRef.current;
+
+    if (current.openedFromSearch) {
+      if (trail.length > 1 && trail[trail.length - 2].view === 'home') {
+        window.history.back();
+        return;
+      }
+      pushNavState(HOME_NAV_STATE);
+      return;
+    }
+
+    if (current.subjectId) {
+      if (
+        trail.length > 1 &&
+        trail[trail.length - 2].view === 'subject' &&
+        trail[trail.length - 2].subjectId === current.subjectId
+      ) {
+        window.history.back();
+        return;
+      }
+      pushNavState({
+        view: 'subject',
+        subjectId: current.subjectId,
+        topicId: null,
+        openedFromSearch: false,
+      });
+      return;
+    }
+
+    pushNavState(HOME_NAV_STATE);
+  }, [pushNavState]);
 
   const handleOpenSolvedExamples = (topicId: string | null = null) => {
     setIsFormulaSheetOpen(false);
@@ -123,7 +290,7 @@ function AppShell() {
           activeTopicId={activeTopicId}
           onGoHome={handleGoHome}
           onSelectSubject={(id) => handleSelectSubject(id)}
-          onSelectTopic={handleSelectTopic}
+          onSelectTopic={(id) => handleSelectTopic(id, 'direct')}
           onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
           onOpenQuiz={() => setIsQuizOpen(true)}
           onOpenChemistryRef={handleOpenChemistryRef}
@@ -142,7 +309,7 @@ function AppShell() {
             {activeTopic ? (
               <TopicWorkspace
                 topic={activeTopic}
-                onGoHome={handleGoHome}
+                onBack={handleBackFromTopic}
                 onSelectSubject={(id) => handleSelectSubject(id)}
                 onOpenSolvedExamples={(id) => handleOpenSolvedExamples(id)}
                 simulationFocusNonce={simulationFocusNonce}
@@ -151,7 +318,10 @@ function AppShell() {
               <Dashboard
                 selectedSubjectId={selectedSubjectId}
                 onSelectSubject={handleSelectSubject}
-                onSelectTopic={handleSelectTopic}
+                onBackFromSubject={handleBackFromSubject}
+                onSelectTopic={(id) =>
+                  handleSelectTopic(id, selectedSubjectId ? 'subject' : 'direct')
+                }
                 onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
                 onOpenQuiz={() => setIsQuizOpen(true)}
                 onOpenChemistryRef={handleOpenChemistryRef}
@@ -168,13 +338,13 @@ function AppShell() {
       <FormulaSheetModal
         isOpen={isFormulaSheetOpen}
         onClose={() => setIsFormulaSheetOpen(false)}
-        onSelectTopic={handleSelectTopic}
+        onSelectTopic={(id) => handleSelectTopic(id, 'direct')}
         onOpenSolvedExamples={(id) => handleOpenSolvedExamples(id)}
       />
       <QuickQuizModal
         isOpen={isQuizOpen}
         onClose={() => setIsQuizOpen(false)}
-        onSelectTopic={handleSelectTopic}
+        onSelectTopic={(id) => handleSelectTopic(id, 'direct')}
       />
       <SolvedExamplesModal
         isOpen={isSolvedModalOpen}

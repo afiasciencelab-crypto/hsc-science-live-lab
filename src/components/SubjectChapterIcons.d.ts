@@ -17,6 +17,8 @@ export function SubjectToolIcon(props: {
     | 'chemistry-2'
     | 'formula-sheet'
     | 'quiz-challenge'
+    | 'periodic-elements'
+    | 'solved-examples'
     | string;
   className?: string;
 }): JSX.Element;

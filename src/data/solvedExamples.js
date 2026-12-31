@@ -1,5 +1,5 @@
 /**
- * Bangladeshi HSC Board-style worked numerical examples in natural Bengali.
+ * Bangladeshi Board-style worked numerical examples in natural Bengali.
  * Used by SolvedExamplesModal.jsx for textbook-style step-by-step reading.
  */
 

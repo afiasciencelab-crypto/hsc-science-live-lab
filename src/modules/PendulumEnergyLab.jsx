@@ -930,7 +930,7 @@ function SimulationTab() {
 
       {theta0Deg > 15 && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200">
-          <strong>নোট:</strong> আদি কোণ {toBengaliNumber(theta0Deg)}° হওয়ায় এটি ক্ষুদ্র কোণের (θ ≤ 4°–15°) বাইরে চলে গেছে। সিমুলেশনটি প্রকৃত অরৈখিক বলবিদ্যা (α = −(g/L)sinθ) অনুযায়ী চলছে, আর রিডআউটে আদর্শ HSC সূত্র T = 2π√(L/g) দেখানো হচ্ছে।
+          <strong>নোট:</strong> আদি কোণ {toBengaliNumber(theta0Deg)}° হওয়ায় এটি ক্ষুদ্র কোণের (θ ≤ 4°–15°) বাইরে চলে গেছে। সিমুলেশনটি প্রকৃত অরৈখিক বলবিদ্যা (α = −(g/L)sinθ) অনুযায়ী চলছে, আর রিডআউটে আদর্শ তাত্ত্বিক সূত্র T = 2π√(L/g) দেখানো হচ্ছে।
         </div>
       )}
     </div>

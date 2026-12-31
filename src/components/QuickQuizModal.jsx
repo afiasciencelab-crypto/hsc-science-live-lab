@@ -392,7 +392,7 @@ function getScoreFeedback(score, total) {
   if (pct >= 87) {
     return {
       title: 'অসাধারণ প্রস্তুতি!',
-      subtitle: 'HSC পরীক্ষার মৌলিক ধারণাগুলো আপনার দারুণভাবে আয়ত্তে আছে।',
+      subtitle: 'অনুশীলন কুইজের মৌলিক ধারণাগুলো আপনার দারুণভাবে আয়ত্তে আছে।',
       tone: 'text-emerald-700 dark:text-emerald-400',
     };
   }

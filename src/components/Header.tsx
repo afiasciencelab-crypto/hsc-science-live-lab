@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Atom,
   ChevronRight,
   Cloud,
   Menu,
@@ -21,7 +20,7 @@ interface HeaderProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   onClearSearch: () => void;
-  onSelectTopic: (topicId: string) => void;
+  onSelectTopic: (topicId: string, source?: 'search' | 'subject' | 'direct') => void;
   onOpenAuthModal: () => void;
   isDarkMode: boolean;
   onToggleDarkMode: () => void;
@@ -167,7 +166,7 @@ export function Header({
   };
 
   const handlePickTopic = (topicId: string) => {
-    onSelectTopic(topicId);
+    onSelectTopic(topicId, 'search');
     onClearSearch();
     setIsDropdownOpen(false);
     setIsMobileSearchOpen(false);
@@ -228,15 +227,28 @@ export function Header({
             }}
             className="flex min-w-0 shrink items-center gap-2 rounded-xl py-1.5 pr-1 text-left transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:gap-2.5 sm:pr-2"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-indigo-600 text-white shadow-sm dark:from-sky-500 dark:to-indigo-500 sm:h-9 sm:w-9">
-              <Atom className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={2} aria-hidden="true" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200/80 bg-white shadow-sm">
+              <img
+                src="/afia_original_design_animation-1.gif"
+                alt="Afia Science Lab"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.dataset.fallbackApplied) return;
+                  img.dataset.fallbackApplied = '1';
+                  img.src =
+                    'https://raw.githubusercontent.com/afiasciencelab-crypto/hsc-science-live-lab/main/public/afia_original_design_animation-1.gif';
+                }}
+                className="h-full w-full scale-[1.3] object-cover object-[50%_18%]"
+              />
             </span>
             <span className="flex min-w-0 flex-col">
               <span className="font-display truncate whitespace-nowrap text-[15px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-lg">
-                HSC বিজ্ঞান লাইভ ল্যাব
+                আফিয়া সায়েন্স ল্যাব
               </span>
               <span className="hidden truncate whitespace-nowrap text-[11px] font-semibold leading-tight tracking-wide text-slate-700 dark:text-slate-200 sm:block">
-                উচ্চমাধ্যমিক হাতে-কলমে বিজ্ঞান শিক্ষা
+                পদার্থবিজ্ঞান ও রসায়নের ইন্টার‍্যাক্টিভ লাইভ ল্যাব
               </span>
             </span>
           </button>

@@ -1,5 +1,5 @@
 /**
- * NCTB HSC Chemistry Syllabus Data Module (1st & 2nd Paper)
+ * Chemistry Syllabus Data Module (1st & 2nd Paper)
  * Contains 2 papers × 5 chapters × 3 core topics = 30 structured topics.
  * Formulas use clean HTML (<sup>, <sub>) and Unicode symbols (→, ⇌, Δ, λ) — zero raw LaTeX.
  */

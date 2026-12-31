@@ -2,7 +2,7 @@ import { chemistrySyllabus } from './chemistrySyllabus.js';
 import { physicsSyllabus } from './physicsSyllabus.js';
 
 /**
- * Combined NCTB HSC Science syllabus across all 4 papers:
+ * Combined Science syllabus across all 4 papers:
  * Physics 1st, Physics 2nd, Chemistry 1st, Chemistry 2nd.
  */
 export const syllabusData = [...physicsSyllabus, ...chemistrySyllabus];

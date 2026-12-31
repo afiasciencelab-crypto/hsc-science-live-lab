@@ -439,19 +439,19 @@ function SimulationTab() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {readouts.map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80"
+              className="rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5"
             >
-              <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
                 {item.label}
               </p>
-              <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+              <p className={`mt-0.5 font-mono text-sm font-semibold tabular-nums sm:text-base ${item.toneClass}`}>
                 {item.value}
                 {item.unit ? (
-                  <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                  <span className="ml-1 text-[11px] font-normal text-slate-600 dark:text-slate-300">
                     {item.unit}
                   </span>
                 ) : null}
@@ -462,26 +462,26 @@ function SimulationTab() {
       </div>
 
       {/* Controls immediately below Canvas */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="space-y-4 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setOxygenOn((v) => !v)}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all ${
               oxygenOn
-                ? 'border-sky-500 bg-sky-50 text-sky-800 dark:border-sky-500/80 dark:bg-sky-500/20 dark:text-sky-200'
-                : 'border-slate-300 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                ? 'border-sky-500 bg-sky-50/90 text-sky-900 shadow-xs dark:border-sky-500/80 dark:bg-sky-500/20 dark:text-sky-100'
+                : 'border-white/60 bg-white/60 text-slate-700 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
             }`}
           >
             <Wind className="h-4 w-4" />
             <span>অক্সিজেন প্রবাহ (O₂): {oxygenOn ? 'চালু' : 'বন্ধ'}</span>
           </button>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-700"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-sky-700"
             >
               {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               <span>{isPlaying ? 'থামান' : 'চালু করুন'}</span>
@@ -492,7 +492,7 @@ function SimulationTab() {
                 setResetKey((k) => k + 1);
                 setIsPlaying(true);
               }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/60 bg-white/75 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>রিসেট</span>
@@ -502,15 +502,15 @@ function SimulationTab() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block space-y-1.5">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>গাঁজন তাপমাত্রা (T)</span>
               <span
                 className={`font-mono tabular-nums ${
                   tempC > 45
-                    ? 'text-rose-600 dark:text-rose-400'
+                    ? 'text-rose-700 dark:text-rose-300'
                     : tempC >= 28 && tempC <= 36
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-sky-600 dark:text-sky-400'
+                      ? 'text-emerald-700 dark:text-emerald-300'
+                      : 'text-sky-700 dark:text-sky-300'
                 }`}
               >
                 {tempC}°C
@@ -525,7 +525,7 @@ function SimulationTab() {
               onChange={(e) => setTempC(parseInt(e.target.value, 10))}
               className="h-2.5 w-full cursor-pointer accent-amber-500"
             />
-            <div className="flex justify-between text-[10px] text-slate-400">
+            <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
               <span>15°C (ধীর)</span>
               <span>32°C (সর্বোত্তম)</span>
               <span>55°C (নষ্ট)</span>
@@ -533,9 +533,9 @@ function SimulationTab() {
           </label>
 
           <label className="block space-y-1.5">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>শর্করার ঘনমাত্রা</span>
-              <span className="font-mono tabular-nums text-indigo-600 dark:text-indigo-400">
+              <span className="font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
                 {sugarPct}%
               </span>
             </div>
@@ -548,7 +548,7 @@ function SimulationTab() {
               onChange={(e) => setSugarPct(parseInt(e.target.value, 10))}
               className="h-2.5 w-full cursor-pointer accent-indigo-600"
             />
-            <div className="flex justify-between text-[10px] text-slate-400">
+            <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
               <span>5%</span>
               <span>20%</span>
             </div>
@@ -564,31 +564,31 @@ function DerivationTab() {
     {
       num: '১',
       title: 'ধাপ ১: সুক্রোজের আর্দ্র বিশ্লেষণ (Invertase)',
-      desc: 'ইস্ট থেকে নিঃসৃত ইনভার্টেজ এনজাইম আখের চিনিকে (সুক্রোজ) ভেঙে গ্লুকোজ ও ফ্রুক্টোজে পরিণত করে।',
-      latex: '\\text{C}_{12}\\text{H}_{22}\\text{O}_{11} + \\text{H}_2\\text{O} \\xrightarrow{\\text{Invertase}} \\text{C}_6\\text{H}_{12}\\text{O}_6 + \\text{C}_6\\text{H}_{12}\\text{O}_6',
+      desc: 'ইস্ট থেকে বের হওয়া ইনভার্টেজ এনজাইম আখের চিনিকে (সুক্রোজ) ভেঙে গ্লুকোজ ও ফ্রুক্টোজে পরিণত করে।',
+      latex: '\\text{C}_{12}\\text{H}_{22}\\text{O}_{11} + \\text{H}_2\\text{O} ; \\xrightarrow{\\text{Invertase}} \\text{C}_6\\text{H}_{12}\\text{O}_6 + \\text{C}_6\\text{H}_{12}\\text{O}_6',
     },
     {
       num: '২',
       title: 'ধাপ ২: অ্যালকোহলীয় গাঁজন (Zymase)',
-      desc: 'অক্সিজেনবিহীন অবস্থায় জাইমেজ এনজাইম গ্লুকোজকে ভেঙে ইথানল ও কার্বন ডাই-অক্সাইড গ্যাস (বুদবুদ) তৈরি করে।',
-      latex: '\\text{C}_6\\text{H}_{12}\\text{O}_6 \\xrightarrow{\\text{Zymase, 30}^\\circ\\text{C}} 2\\text{C}_2\\text{H}_5\\text{OH} + 2\\text{CO}_2\\uparrow',
+      desc: 'অক্সিজেন ছাড়া জাইমেজ এনজাইম গ্লুকোজকে ভেঙে ইথানল আর কার্বন ডাই-অক্সাইড গ্যাসের বুদবুদ তৈরি করে।',
+      latex: '\\text{C}_6\\text{H}_{12}\\text{O}_6 ; \\xrightarrow{\\text{Zymase, 30}^\\circ\\text{C}} 2\\text{C}_2\\text{H}_5\\text{OH} + 2\\text{CO}_2\\uparrow',
     },
     {
       num: '৩',
       title: 'ধাপ ৩: অ্যাসিটিক জারণ বা ভিনেগার গঠন (Acetobacter)',
-      desc: 'বায়ু (O₂)-এর উপস্থিতিতে অ্যাসিটোব্যাক্টর ব্যাকটেরিয়া ইথানলকে জারিত করে ৬–১০% ইথানয়িক এসিড বা ভিনেগারে রূপান্তর করে।',
-      latex: '\\text{C}_2\\text{H}_5\\text{OH} + \\text{O}_2 \\xrightarrow{\\text{Acetobacter}} \\text{CH}_3\\text{COOH} + \\text{H}_2\\text{O}',
+      desc: 'বায়ুর অক্সিজেনের (O₂) উপস্থিতিতে অ্যাসিটোব্যাক্টর ব্যাকটেরিয়া ইথানলকে জারিত করে ৬–১০% ইথানয়িক এসিড বা ভিনেগার বানায়।',
+      latex: '\\text{C}_2\\text{H}_5\\text{OH} + \\text{O}_2 ; \\xrightarrow{\\text{Acetobacter}} \\text{CH}_3\\text{COOH} + \\text{H}_2\\text{O}',
     },
     {
       num: '৪',
       title: 'ভিনেগারের অম্লীয় বিয়োজন',
-      desc: 'দুর্বল জৈব এসিড হওয়ায় ভিনেগার জলীয় মাধ্যমে আংশিক বিয়োজিত হয়ে H⁺ আয়ন দেয় ও দ্রবণের pH কমিয়ে ~২.৮–৩.৫ করে।',
+      desc: 'দুর্বল জৈব এসিড বলে ভিনেগার পানিতে আংশিক বিয়োজিত হয়ে H⁺ আয়ন দেয় ও দ্রবণের pH কমিয়ে ~২.৮–৩.৫ এ নামায়।',
       latex: '\\text{CH}_3\\text{COOH} \\rightleftharpoons \\text{CH}_3\\text{COO}^- + \\text{H}^+',
     },
     {
       num: '৫',
       title: 'pH ও জীবাণুর বৃদ্ধি রোধ',
-      desc: 'খাদ্যের pH ৪.৬ এর নিচে নেমে গেলে পচনকারী ব্যাকটেরিয়া ও ছত্রাকের এনজাইম নিষ্ক্রিয় হয়ে খাবার দীর্ঘদিন তাজা থাকে।',
+      desc: 'খাবারের pH ৪.৬-এর নিচে নামলেই পচন ধরানো ব্যাকটেরিয়া আর ছত্রাকের এনজাইম অকেজো হয়ে পড়ে, ফলে খাবার দীর্ঘদিন তাজা থাকে।',
       latex: '\\text{pH} = -\\log_{10}[\\text{H}^+] < 4.6',
     },
   ];
@@ -596,27 +596,28 @@ function DerivationTab() {
   return (
     <div className="space-y-3">
       <FormulaRenderer
-        latex="\text{C}_2\text{H}_5\text{OH} + \text{O}_2 \xrightarrow{\text{Acetobacter}} \text{CH}_3\text{COOH} + \text{H}_2\text{O}"
+        latex="\text{C}_2\text{H}_5\text{OH} + \text{O}_2 ; \xrightarrow{\text{Acetobacter}} \text{CH}_3\text{COOH} + \text{H}_2\text{O}"
         label="মূল ভিনেগার বিক্রিয়া"
+        className="py-2.5 text-[13px] sm:text-base"
       />
       <div className="space-y-3">
         {steps.map((s) => (
           <div
             key={s.num}
-            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100/90 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
                 {s.num}
               </span>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 {s.title}
               </h4>
             </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-2.5 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {s.desc}
             </p>
-            <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
+            <FormulaRenderer latex={s.latex} label="" className="py-2.5 text-[13px] sm:py-3 sm:text-base" />
           </div>
         ))}
       </div>
@@ -629,15 +630,15 @@ function WhyHowTab() {
   const items = [
     {
       q: 'ভিনেগার আচার বা খাবার পচা থেকে কীভাবে বাঁচায়?',
-      a: 'ভিনেগারের মূল উপাদান ৬–১০% ইথানয়িক এসিড (CH₃COOH)। এটি খাবারের pH কমিয়ে ৩.৫–৪.০ এর নিচে নামিয়ে আনে। এই তীব্র অম্লীয় পরিবেশে পচন সৃষ্টিকারী ব্যাকটেরিয়া ও ছত্রাকের কোষপর্দা ক্ষতিগ্রস্ত হয় এবং তাদের বৃদ্ধি পুরোপুরি বন্ধ হয়ে যায়—ফলে আচার দীর্ঘদিন নষ্ট হয় না।',
+      a: 'ভিনেগারের আসল উপাদান হলো ৬–১০% ইথানয়িক এসিড (CH₃COOH)। এটা খাবারের pH কমিয়ে ৩.৫–৪.০ এর নিচে নামিয়ে আনে। এত অম্লীয় পরিবেশে পচন ধরানো ব্যাকটেরিয়া ও ছত্রাকের কোষপর্দা ক্ষতিগ্রস্ত হয় ও বংশবৃদ্ধি পুরোপুরি থেমে যায়—তাই আচার অনেকদিন ভালো থাকে।',
     },
     {
       q: 'গাঁজন প্রক্রিয়ায় তাপমাত্রা ২৫–৩৫°C রাখতে হয় কেন?',
-      a: 'গাঁজন বিক্রিয়া সম্পূর্ণ এনজাইম-নির্ভর (ইনভার্টেজ, জাইমেজ, অ্যাসিটোব্যাক্টর)। তাপমাত্রা ২০°C এর নিচে হলে অণুর গতিশক্তি কমে বিক্রিয়া খুব ধীর হয়; আবার ৪৫°C এর উপরে গেলে প্রোটিন নির্মিত এনজাইমগুলোর গঠন ভেঙে (ডিন্যাচুরেশন) স্থায়ীভাবে নিষ্ক্রিয় হয়ে যায়। তাই সর্বোত্তম ফলন পেতে তাপমাত্রা ৩০–৩৫°C রাখা হয়।',
+      a: 'গাঁজন বিক্রিয়া পুরোটাই এনজাইম-নির্ভর (ইনভার্টেজ, জাইমেজ, অ্যাসিটোব্যাক্টর)। তাপমাত্রা ২০°C-এর নিচে নামলে অণুর গতি কমে বিক্রিয়া খুব ধীরে চলে; আবার ৪৫°C ছাড়ালে প্রোটিন দিয়ে গড়া এনজাইমের গঠন ভেঙে (ডিন্যাচুরেশন) চিরতরে অকেজো হয়ে পড়ে। তাই সবচেয়ে ভালো ফলনের জন্য তাপমাত্রা ৩০–৩৫°C রাখা হয়।',
     },
     {
       q: 'প্রাকৃতিক ও কৃত্রিম প্রিজারভেটিভের পার্থক্য কী?',
-      a: 'প্রাকৃতিক প্রিজারভেটিভ (যেমন লবণ, চিনি, সরিষার তেল, ভিনেগার) প্রাকৃতিক উৎস থেকে পাওয়া যায় ও পরিমিত মাত্রায় শরীরের জন্য নিরাপদ। অন্যদিকে কৃত্রিম প্রিজারভেটিভ (যেমন সোডিয়াম বেনজোয়েট, পটাশিয়াম সরবেট, সালফাইট) রাসায়নিকভাবে তৈরি—এগুলোর অনুমোদিত মাত্রার বাইরে ব্যবহার স্বাস্থ্যের জন্য ক্ষতিকর হতে পারে।',
+      a: 'প্রাকৃতিক প্রিজারভেটিভ (যেমন লবণ, চিনি, সরিষার তেল, ভিনেগার) প্রকৃতি থেকেই আসে এবং পরিমাণমতো ব্যবহারে শরীরের জন্য নিরাপদ। অন্যদিকে কৃত্রিম প্রিজারভেটিভ (যেমন সোডিয়াম বেনজোয়েট, পটাশিয়াম সরবেট, সালফাইট) কারখানায় রাসায়নিকভাবে তৈরি—অনুমোদিত মাত্রার চেয়ে বেশি হলে স্বাস্থ্যের ক্ষতি হতে পারে।',
     },
   ];
 
@@ -648,13 +649,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/70 sm:text-sm"
+              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-3 py-3 text-left text-sm font-bold text-slate-900 transition-colors hover:bg-white/60 dark:text-white dark:hover:bg-slate-800/60 sm:px-4"
             >
               <span>{item.q}</span>
               {isOpen ? (
@@ -664,7 +665,7 @@ function WhyHowTab() {
               )}
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300 sm:text-sm">
+              <div className="border-t border-white/50 bg-white/50 px-3 py-3 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -714,16 +715,16 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={1}
           title="তাপমাত্রা (T) পরিবর্তন করে এনজাইম বিক্রিয়ার হার মাপুন"
           hint="15°C থেকে 55°C পর্যন্ত ভিন্ন তাপমাত্রায় রিডিং নিয়ে ঘণ্টাকৃতির গ্রাফটি যাচাই করুন।"
         />
         <label className="block max-w-md space-y-1">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold text-slate-800 dark:text-slate-100">
             <span>গাঁজন তাপমাত্রা (T)</span>
-            <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
+            <span className="font-mono tabular-nums text-amber-700 dark:text-amber-300">
               {tVal}°C → হার = {enzymeActivity(tVal)}%
             </span>
           </div>
@@ -738,11 +739,11 @@ function PracticalTab() {
           />
         </label>
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={addReading}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-sky-700"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>রিডিং নিন</span>
@@ -750,54 +751,54 @@ function PracticalTab() {
           <button
             type="button"
             onClick={loadSample}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/60 bg-white/75 px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
           >
             নমুনা ৭টি রিডিং
           </button>
           <button
             type="button"
             onClick={() => setRows([])}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-500/10 dark:text-rose-300"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-300/70 bg-rose-50/80 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800/60 dark:bg-rose-500/15 dark:text-rose-300"
           >
             সব মুছুন
           </button>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={2}
           title="পর্যবেক্ষণ ছক (T, বিক্রিয়ার হার %)"
           hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং সংরক্ষিত আছে।`}
         />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[330px] text-left text-xs">
+          <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                <th className="py-2 pr-2">#</th>
-                <th className="py-2 pr-2">তাপমাত্রা T (°C)</th>
-                <th className="py-2 pr-2">বিক্রিয়ার হার (%)</th>
-                <th className="py-2 pr-2">অবস্থা</th>
-                <th className="py-2 text-right">মুছুন</th>
+              <tr className="border-b border-slate-200/70 text-slate-600 dark:border-slate-700/70 dark:text-slate-300">
+                <th className="px-2 py-2 font-semibold">#</th>
+                <th className="px-2 py-2 font-semibold">T (°C)</th>
+                <th className="px-2 py-2 font-semibold">হার (%)</th>
+                <th className="px-2 py-2 font-semibold">অবস্থা</th>
+                <th className="px-2 py-2 text-right font-semibold">মুছুন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-slate-800/70">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-4 text-center font-sans text-slate-400">
+                  <td colSpan={5} className="px-2 py-4 text-center font-sans text-slate-500 dark:text-slate-400">
                     কোনো রিডিং নেই — উপরের &quot;রিডিং নিন&quot; বাটনে ক্লিক করুন।
                   </td>
                 </tr>
               ) : (
                 rows.map((r, idx) => (
                   <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                    <td className="py-2 pr-2">{idx + 1}</td>
-                    <td className="py-2 pr-2 font-bold text-amber-600 dark:text-amber-400">{r.t}°C</td>
-                    <td className="py-2 pr-2 font-bold text-emerald-600 dark:text-emerald-400">{r.rate}%</td>
-                    <td className="py-2 pr-2 font-sans text-[11px]">
+                    <td className="px-2 py-2">{idx + 1}</td>
+                    <td className="px-2 py-2 font-semibold text-amber-700 dark:text-amber-300">{r.t}°C</td>
+                    <td className="px-2 py-2 font-semibold text-emerald-700 dark:text-emerald-300">{r.rate}%</td>
+                    <td className="px-2 py-2 font-sans text-[11px]">
                       {r.t > 45 ? 'ডিন্যাচারড' : r.t >= 28 && r.t <= 36 ? 'সর্বোত্তম' : 'ধীর'}
                     </td>
-                    <td className="py-2 text-right">
+                    <td className="px-2 py-2 text-right">
                       <button
                         type="button"
                         aria-label="রিডিং মুছুন"
@@ -815,7 +816,7 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={3}
           title="এনজাইম সক্রিয়তা বনাম তাপমাত্রা (ঘণ্টাকৃতি লেখচিত্র)"
@@ -903,24 +904,24 @@ function ApplicationTab() {
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-3 md:grid-cols-3">
       {apps.map((app) => {
         const Icon = app.icon;
         return (
           <div
             key={app.title}
-            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+            className="flex flex-col rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
               {app.tag}
             </p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">
               {app.title}
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            <p className="mt-2 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {app.desc}
             </p>
           </div>

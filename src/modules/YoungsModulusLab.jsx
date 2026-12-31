@@ -523,7 +523,7 @@ function WireElasticCanvas({ metal, massKg, radiusMm, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-xs dark:border-slate-700 dark:bg-slate-900"
+      className="glass-subtle w-full overflow-hidden rounded-2xl shadow-xs dark:"
     >
       <canvas ref={canvasRef} className="block w-full" aria-label="ইয়াংয়ের গুণাঙ্ক ও তার প্রসারণ সিমুলেশন" />
     </div>
@@ -548,7 +548,7 @@ function SimulationTab() {
   return (
     <div className="space-y-4">
       {/* Metal Selector */}
-      <div className="grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="glass-subtle grid grid-cols-3 gap-2 rounded-xl p-1 dark:">
         {METALS.map((m) => (
           <button
             key={m.id}
@@ -557,7 +557,7 @@ function SimulationTab() {
             className={`min-h-[42px] rounded-lg px-2 py-1.5 text-center text-xs font-bold transition-all cursor-pointer ${
               metalId === m.id
                 ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-900 dark:text-sky-300'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                : 'text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white'
             }`}
           >
             <div>{m.shortName}</div>
@@ -592,8 +592,8 @@ function SimulationTab() {
 
       {/* 4 Compact Readout Pills directly below Canvas */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">পীড়ন (σ = F/A)</p>
+        <div className="glass-subtle rounded-xl px-3 py-2 text-center dark:">
+          <p className="text-[11px] font-medium text-slate-700 dark:text-slate-200">পীড়ন (σ = F/A)</p>
           <p
             className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${
               phys.isBroken
@@ -604,36 +604,36 @@ function SimulationTab() {
             }`}
           >
             {formatSci(phys.stressPa)}
-            <span className="ml-1 text-[10px] font-normal text-slate-500">Pa</span>
+            <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">Pa</span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">বিকৃতি (ε = ΔL/L)</p>
+        <div className="glass-subtle rounded-xl px-3 py-2 text-center dark:">
+          <p className="text-[11px] font-medium text-slate-700 dark:text-slate-200">বিকৃতি (ε = ΔL/L)</p>
           <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-indigo-700 dark:text-indigo-300 sm:text-base">
             {formatSci(phys.strain)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">দৈর্ঘ্য বৃদ্ধি (ΔL)</p>
+        <div className="glass-subtle rounded-xl px-3 py-2 text-center dark:">
+          <p className="text-[11px] font-medium text-slate-700 dark:text-slate-200">দৈর্ঘ্য বৃদ্ধি (ΔL)</p>
           <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-base">
             {formatNum(phys.deltaLMm, 2)}
-            <span className="ml-1 text-[10px] font-normal text-slate-500">mm</span>
+            <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">mm</span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">ইয়াংয়ের গুণাঙ্ক (Y)</p>
-          <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-slate-50 sm:text-base">
+        <div className="glass-subtle rounded-xl px-3 py-2 text-center dark:">
+          <p className="text-[11px] font-medium text-slate-700 dark:text-slate-200">ইয়াংয়ের গুণাঙ্ক (Y)</p>
+          <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white sm:text-base">
             {metal.yLabel}
-            <span className="ml-1 text-[10px] font-normal text-slate-500">Pa</span>
+            <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">Pa</span>
           </p>
         </div>
       </div>
 
       {/* Primary Interactive Controls directly below Readouts */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="glass-card rounded-2xl p-3 dark: sm:p-3">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-semibold sm:text-sm">
@@ -654,7 +654,7 @@ function SimulationTab() {
               onChange={(e) => setMassKg(Number(e.target.value))}
               className="h-2.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-amber-500 dark:bg-slate-700 dark:accent-amber-400"
             />
-            <div className="flex justify-between font-mono text-[10px] text-slate-400">
+            <div className="flex justify-between font-mono text-[10px] text-slate-600 dark:text-slate-300">
               <span>1 kg</span>
               <span>100 kg</span>
             </div>
@@ -679,7 +679,7 @@ function SimulationTab() {
               onChange={(e) => setRadiusMm(Number(e.target.value))}
               className="h-2.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-sky-600 dark:bg-slate-700 dark:accent-sky-400"
             />
-            <div className="flex justify-between font-mono text-[10px] text-slate-400">
+            <div className="flex justify-between font-mono text-[10px] text-slate-600 dark:text-slate-300">
               <span>0.5 mm</span>
               <span>2.0 mm</span>
             </div>
@@ -687,16 +687,16 @@ function SimulationTab() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-slate-700 dark:text-slate-200">
             সঞ্চিত স্থিতিস্থাপক শক্তি ঘনত্ব:{' '}
-            <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+            <span className="font-mono font-bold text-slate-900 dark:text-white">
               {formatSci(phys.energyDensity)} J/m³
             </span>
           </p>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold text-slate-700 hover: cursor-pointer dark: dark:text-slate-200"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>রিসেট করুন</span>
@@ -724,7 +724,7 @@ function DerivationTab() {
     {
       title: '৩. ইয়াংয়ের গুণাঙ্ক (Young’s Modulus)',
       desc: 'পীড়ন ও দৈর্ঘ্য বিকৃতির অনুপাত থেকেই ইয়াংয়ের গুণাঙ্কের মূল সমীকরণ পাওয়া যায়।',
-      latex: 'Y = \\frac{\\sigma}{\\varepsilon} = \\frac{F/A}{\\Delta L/L} = \\frac{FL}{A\\Delta L}',
+      latex: 'Y = \\frac{\\sigma}{\\varepsilon} = \\frac{F/A}{\\Delta L/L} | = \\frac{FL}{A\\Delta L}',
       html: 'Y = FL / (AΔL)',
     },
     {
@@ -736,7 +736,7 @@ function DerivationTab() {
     {
       title: '৫. একক আয়তনে সঞ্চিত স্থিতিস্থাপক শক্তি (Energy Density)',
       desc: 'স্থিতিস্থাপক সীমার মধ্যে তারকে প্রসারিত করতে কৃত কাজ বিভব শক্তি হিসেবে জমা থাকে:',
-      latex: 'u = \\frac{1}{2} \\times \\text{পীড়ন} \\times \\text{বিকৃতি} = \\frac{1}{2}\\sigma\\varepsilon = \\frac{1}{2}Y\\varepsilon^2',
+      latex: 'u = \\frac{1}{2} \\times \\text{পীড়ন} \\times \\text{বিকৃতি} | = \\frac{1}{2}\\sigma\\varepsilon = \\frac{1}{2}Y\\varepsilon^2',
       html: 'u = ½ σ ε = ½ Y ε²',
     },
   ];
@@ -746,12 +746,12 @@ function DerivationTab() {
       {steps.map((step) => (
         <div
           key={step.title}
-          className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5"
+          className="glass-card rounded-2xl p-3 dark: sm:p-3"
         >
-          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-slate-50 sm:text-base">
+          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white sm:text-base">
             {step.title}
           </h3>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
             {step.desc}
           </p>
           <div className="mt-3">
@@ -787,18 +787,18 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="glass-card overflow-hidden rounded-2xl dark:"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 cursor-pointer dark:text-slate-100 dark:hover:bg-slate-800/60 sm:px-5"
+              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-bold text-slate-900 hover:bg-white/50 cursor-pointer dark:text-slate-100 dark:hover:bg-white/10 sm:px-5"
             >
               <span>{item.q}</span>
               {isOpen ? (
                 <ChevronDown className="h-4 w-4 shrink-0 text-sky-600" />
               ) : (
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />
               )}
             </button>
             {isOpen && (
@@ -875,7 +875,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="glass-card rounded-2xl p-3 dark: sm:p-3">
         <PracticalStepHeader
           step={1}
           title="পরীক্ষার মান ঠিক করুন"
@@ -893,7 +893,7 @@ function PracticalTab() {
               className={`min-h-[40px] rounded-lg border px-3 text-xs font-bold cursor-pointer ${
                 metalId === m.id
                   ? 'border-sky-600 bg-sky-600 text-white'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-200'
               }`}
             >
               {m.shortName}
@@ -947,7 +947,7 @@ function PracticalTab() {
       </div>
 
       {/* Step 3: Observation Table + Stress vs Strain Graph */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="glass-card rounded-2xl p-3 dark: sm:p-3">
         <PracticalStepHeader
           step={3}
           title="পর্যবেক্ষণ সারণি ও গ্রাফ"
@@ -957,7 +957,7 @@ function PracticalTab() {
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             পর্যবেক্ষণ ছক ({metal.shortName})
           </h4>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {expY !== null && (
               <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 নির্ণীত ঢাল Y ≈ {formatSci(expY)} Pa
@@ -977,26 +977,26 @@ function PracticalTab() {
         </div>
 
         {rows.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-700 dark:text-slate-200 dark:border-slate-700 dark:bg-slate-900/50">
             ভিন্ন ভিন্ন ভর (যেমন 10, 20, 35, 50, 65 kg) বেছে <strong>“রিডিং নিন”</strong> বাটনে চাপ দিন।
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[460px] text-left text-xs">
+            <table className="w-full text-left text-[11px] sm:text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                  <th className="py-2 pr-2 font-semibold">ক্রম</th>
+                <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
+                  <th className="px-1.5 py-2 sm:px-2.5 font-semibold">ক্রম</th>
                   <th className="py-2 px-2 font-semibold">বল F (N)</th>
                   <th className="py-2 px-2 font-semibold">ΔL (mm)</th>
                   <th className="py-2 px-2 font-semibold">পীড়ন σ (MPa)</th>
                   <th className="py-2 px-2 font-semibold">বিকৃতি ε (×10⁻³)</th>
-                  <th className="py-2 pl-2 text-right font-semibold">মুছুন</th>
+                  <th className="px-1.5 py-2 pl-2 text-right font-semibold">মুছুন</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-white/10">
                 {rows.map((r, i) => (
                   <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                    <td className="py-2 pr-2">{toBengaliNumber(i + 1)}</td>
+                    <td className="px-1.5 py-2 sm:px-2.5">{toBengaliNumber(i + 1)}</td>
                     <td className="py-2 px-2">{formatNum(r.F, 1)}</td>
                     <td className="py-2 px-2">{formatNum(r.deltaLMm, 2)}</td>
                     <td className="py-2 px-2 font-semibold text-sky-700 dark:text-sky-300">
@@ -1005,11 +1005,11 @@ function PracticalTab() {
                     <td className="py-2 px-2 font-semibold text-emerald-700 dark:text-emerald-300">
                       {formatNum(r.strainMilli, 3)}
                     </td>
-                    <td className="py-2 pl-2 text-right">
+                    <td className="px-1.5 py-2 pl-2 text-right">
                       <button
                         type="button"
                         onClick={() => setRows((prev) => prev.filter((it) => it.id !== r.id))}
-                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        className="rounded p-1 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                         aria-label="মুছুন"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1126,18 +1126,18 @@ function ApplicationTab() {
         return (
           <div
             key={app.title}
-            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+            className="glass-card flex flex-col rounded-2xl p-3 sm:p-3 dark:"
           >
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
               {app.tag}
             </p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">
               {app.title}
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
               {app.desc}
             </p>
           </div>

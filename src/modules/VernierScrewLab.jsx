@@ -514,7 +514,7 @@ function VernierCanvas({ diameterCm, zeroErrorCm, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-xs dark:border-slate-700 dark:bg-slate-900"
+      className="glass-subtle w-full overflow-hidden rounded-2xl shadow-xs dark:"
     >
       <canvas ref={canvasRef} className="block w-full" aria-label="ভার্নিয়ার ক্যালিপার্স সিমুলেশন" />
     </div>
@@ -826,7 +826,7 @@ function ScrewGaugeCanvas({ thicknessMm, zeroErrorMm, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-xs dark:border-slate-700 dark:bg-slate-900"
+      className="glass-subtle w-full overflow-hidden rounded-2xl shadow-xs dark:"
     >
       <canvas ref={canvasRef} className="block w-full" aria-label="স্ক্রু-গজ সিমুলেশন" />
     </div>
@@ -908,14 +908,14 @@ function SimulationTab() {
   return (
     <div className="space-y-4">
       {/* Mode Toggle */}
-      <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="glass-subtle grid grid-cols-2 gap-2 rounded-xl p-1 dark:">
         <button
           type="button"
           onClick={() => setMode('vernier')}
           className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg px-3 text-xs font-bold transition-all cursor-pointer sm:text-sm ${
             mode === 'vernier'
               ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-900 dark:text-sky-300'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              : 'text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white'
           }`}
         >
           <Ruler className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -927,7 +927,7 @@ function SimulationTab() {
           className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg px-3 text-xs font-bold transition-all cursor-pointer sm:text-sm ${
             mode === 'screw'
               ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-900 dark:text-sky-300'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              : 'text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white'
           }`}
         >
           <Gauge className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -964,14 +964,14 @@ function SimulationTab() {
         {readouts.map((item) => (
           <div
             key={item.label}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80"
+            className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
           >
-            <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
               {item.label}
             </p>
             <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
               {item.value}
-              <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+              <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
                 {item.unit}
               </span>
             </p>
@@ -980,7 +980,7 @@ function SimulationTab() {
       </div>
 
       {/* Primary Interactive Controls right below Canvas & Readouts */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="glass-card rounded-2xl p-3 dark: sm:p-3">
         {mode === 'vernier' ? (
           <div className="space-y-4">
             <div className="space-y-1.5">
@@ -1002,7 +1002,7 @@ function SimulationTab() {
                 onChange={(e) => setDiameterCm(Number(e.target.value))}
                 className="h-2.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-sky-600 dark:bg-slate-700 dark:accent-sky-400"
               />
-              <div className="flex justify-between font-mono text-[10px] text-slate-400">
+              <div className="flex justify-between font-mono text-[10px] text-slate-600 dark:text-slate-300">
                 <span>0.50 cm</span>
                 <span>6.00 cm</span>
               </div>
@@ -1010,7 +1010,7 @@ function SimulationTab() {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <span className="mr-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
                   নমুনা বস্তু:
                 </span>
                 {VERNIER_PRESETS.map((preset) => (
@@ -1018,7 +1018,7 @@ function SimulationTab() {
                     key={preset.label}
                     type="button"
                     onClick={() => setDiameterCm(preset.value)}
-                    className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 hover:border-sky-400 hover:bg-sky-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="glass-subtle min-h-[38px] rounded-lg px-3 text-xs font-medium text-slate-700 hover:border-sky-400 hover:bg-sky-50 cursor-pointer dark: dark:text-slate-200"
                   >
                     {preset.label}
                   </button>
@@ -1026,7 +1026,7 @@ function SimulationTab() {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <span className="mr-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
                   যান্ত্রিক ত্রুটি (e):
                 </span>
                 {[-0.02, 0, 0.03].map((err) => (
@@ -1037,7 +1037,7 @@ function SimulationTab() {
                     className={`min-h-[38px] rounded-lg border px-2.5 font-mono text-xs font-bold cursor-pointer ${
                       zeroErrorVernier === err
                         ? 'border-amber-500 bg-amber-500 text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-200'
                     }`}
                   >
                     {err > 0 ? `+${err.toFixed(2)}` : err.toFixed(2)}
@@ -1067,7 +1067,7 @@ function SimulationTab() {
                 onChange={(e) => setThicknessMm(Number(e.target.value))}
                 className="h-2.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-sky-600 dark:bg-slate-700 dark:accent-sky-400"
               />
-              <div className="flex justify-between font-mono text-[10px] text-slate-400">
+              <div className="flex justify-between font-mono text-[10px] text-slate-600 dark:text-slate-300">
                 <span>0.10 mm</span>
                 <span>8.50 mm</span>
               </div>
@@ -1075,7 +1075,7 @@ function SimulationTab() {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <span className="mr-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
                   নমুনা বস্তু:
                 </span>
                 {SCREW_PRESETS.map((preset) => (
@@ -1083,7 +1083,7 @@ function SimulationTab() {
                     key={preset.label}
                     type="button"
                     onClick={() => setThicknessMm(preset.value)}
-                    className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 hover:border-sky-400 hover:bg-sky-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="glass-subtle min-h-[38px] rounded-lg px-3 text-xs font-medium text-slate-700 hover:border-sky-400 hover:bg-sky-50 cursor-pointer dark: dark:text-slate-200"
                   >
                     {preset.label}
                   </button>
@@ -1091,7 +1091,7 @@ function SimulationTab() {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <span className="mr-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
                   শূন্য ত্রুটি (e):
                 </span>
                 {[-0.03, 0, 0.04].map((err) => (
@@ -1102,7 +1102,7 @@ function SimulationTab() {
                     className={`min-h-[38px] rounded-lg border px-2.5 font-mono text-xs font-bold cursor-pointer ${
                       zeroErrorScrew === err
                         ? 'border-amber-500 bg-amber-500 text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-200'
                     }`}
                   >
                     {err > 0 ? `+${err.toFixed(2)}` : err.toFixed(2)}
@@ -1114,7 +1114,7 @@ function SimulationTab() {
         )}
 
         {/* Live Formula Calculation */}
-        <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/60">
+        <div className="glass-subtle mt-4 rounded-xl p-2.5 sm:p-3 dark:">
           {mode === 'vernier' ? (
             <FormulaRenderer
               latex={`L = M + (V \\times VC) - (\\pm e) = ${formatNum(vRead.mainCm, 1)} + (${vRead.vernierV} \\times 0.01) - (${zeroErrorVernier >= 0 ? `+${formatNum(zeroErrorVernier, 2)}` : formatNum(zeroErrorVernier, 2)}) = ${formatNum(vRead.correctedCm, 2)}\\text{ cm}`}
@@ -1137,7 +1137,7 @@ function DerivationTab() {
     {
       title: '১. ভার্নিয়ার ধ্রুবক (Vernier Constant, VC)',
       desc: 'প্রধান স্কেলের ক্ষুদ্রতম এক ঘরের মান (s) এবং ভার্নিয়ার স্কেলের ক্ষুদ্রতম এক ঘরের মানের পার্থক্যই হলো ভার্নিয়ার ধ্রুবক। সাধারণত প্রধান স্কেলের 9 ঘর = ভার্নিয়ার স্কেলের 10 ঘর।',
-      latex: 'VC = 1\\text{ MSD} - 1\\text{ VSD} = \\frac{s}{n} = \\frac{1\\text{ mm}}{10} = 0.1\\text{ mm} = 0.01\\text{ cm}',
+      latex: 'VC = 1\\text{ MSD} - 1\\text{ VSD} = \\frac{s}{n} | = \\frac{1\\text{ mm}}{10} = 0.1\\text{ mm} = 0.01\\text{ cm}',
       html: 'VC = s / n = 0.01 cm',
     },
     {
@@ -1149,7 +1149,7 @@ function DerivationTab() {
     {
       title: '৩. স্ক্রু-গজের পিচ ও লঘিষ্ঠ গণন (Least Count, LC)',
       desc: 'বৃত্তাকার স্কেলকে একবার পূর্ণ ঘুরালে স্ক্রুটি রৈখিক স্কেল বরাবর যে দূরত্ব অতিক্রম করে তাকে পিচ (Pitch) বলে। একে বৃত্তাকার স্কেলের মোট ভাগসংখ্যা (N) দিয়ে ভাগ করলে লঘিষ্ঠ গণন পাওয়া যায়।',
-      latex: 'LC = \\frac{\\text{Pitch}}{N} = \\frac{1\\text{ mm}}{100} = 0.01\\text{ mm} = 0.001\\text{ cm}',
+      latex: 'LC = \\frac{\\text{Pitch}}{N} | = \\frac{1\\text{ mm}}{100} = 0.01\\text{ mm} = 0.001\\text{ cm}',
       html: 'LC = Pitch / N = 0.01 mm',
     },
     {
@@ -1171,12 +1171,12 @@ function DerivationTab() {
       {steps.map((step) => (
         <div
           key={step.title}
-          className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5"
+          className="glass-card rounded-2xl p-3 dark: sm:p-3"
         >
-          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-slate-50 sm:text-base">
+          <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white sm:text-base">
             {step.title}
           </h3>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
             {step.desc}
           </p>
           <div className="mt-3">
@@ -1212,18 +1212,18 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="glass-card overflow-hidden rounded-2xl dark:"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-bold text-slate-900 hover:bg-slate-50 cursor-pointer dark:text-slate-100 dark:hover:bg-slate-800/60 sm:px-5"
+              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-bold text-slate-900 hover:bg-white/50 cursor-pointer dark:text-slate-100 dark:hover:bg-white/10 sm:px-5"
             >
               <span>{item.q}</span>
               {isOpen ? (
                 <ChevronDown className="h-4 w-4 shrink-0 text-sky-600" />
               ) : (
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />
               )}
             </button>
             {isOpen && (
@@ -1286,7 +1286,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="glass-card rounded-2xl p-3 dark: sm:p-3">
         <PracticalStepHeader
           step={1}
           title="পরীক্ষার মান ঠিক করুন"
@@ -1299,7 +1299,7 @@ function PracticalTab() {
           <button
             type="button"
             onClick={nextMystery}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="glass-subtle inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-slate-800 hover: cursor-pointer dark: dark:text-slate-100"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>নতুন অজানা রড</span>
@@ -1318,7 +1318,7 @@ function PracticalTab() {
             <div className="min-w-[160px] flex-1">
               <label
                 htmlFor="vs-guess"
-                className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
+                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-200"
               >
                 আপনার পাঠিত ব্যাস (cm)
               </label>
@@ -1329,7 +1329,7 @@ function PracticalTab() {
                 placeholder={`যেমন: ${formatNum(reading.correctedCm, 2)}`}
                 value={userGuess}
                 onChange={(e) => setUserGuess(e.target.value)}
-                className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 font-mono text-sm font-bold text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="glass-pill h-11 w-full rounded-xl px-3 font-mono text-sm font-bold text-slate-900 focus:border-sky-500 focus:outline-none dark: dark:text-slate-100"
               />
             </div>
 
@@ -1345,7 +1345,7 @@ function PracticalTab() {
             <button
               type="button"
               onClick={() => setUserGuess(formatNum(reading.correctedCm, 2))}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="glass-subtle inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-semibold text-slate-700 hover: cursor-pointer dark: dark:text-slate-200"
             >
               <span>সঠিক মান বসিয়ে নিন</span>
             </button>
@@ -1354,7 +1354,7 @@ function PracticalTab() {
       </div>
 
       {/* Step 3: Table & Accuracy Chart */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="glass-card rounded-2xl p-3 dark: sm:p-3">
         <PracticalStepHeader
           step={3}
           title="পর্যবেক্ষণ সারণি ও গ্রাফ"
@@ -1377,28 +1377,28 @@ function PracticalTab() {
         </div>
 
         {rows.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-700 dark:text-slate-200 dark:border-slate-700 dark:bg-slate-900/50">
             উপরের অজানা রডের পাঠ নিয়ে <strong>“রিডিং নিন”</strong> বাটনে ক্লিক করুন।
           </div>
         ) : (
           <div className="space-y-4">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[460px] text-left text-xs">
+              <table className="w-full text-left text-[11px] sm:text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                    <th className="py-2 pr-2 font-semibold">নমুনা</th>
+                  <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
+                    <th className="px-1.5 py-2 sm:px-2.5 font-semibold">নমুনা</th>
                     <th className="py-2 px-2 font-semibold">M (cm)</th>
                     <th className="py-2 px-2 font-semibold">V</th>
                     <th className="py-2 px-2 font-semibold">আপনার মান</th>
                     <th className="py-2 px-2 font-semibold">প্রকৃত মান</th>
                     <th className="py-2 px-2 font-semibold">ত্রুটি (%)</th>
-                    <th className="py-2 pl-2 text-right font-semibold">ফলাফল</th>
+                    <th className="px-1.5 py-2 pl-2 text-right font-semibold">ফলাফল</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-white/10">
                   {rows.map((r) => (
                     <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                      <td className="py-2 pr-2 font-sans font-semibold">{r.label}</td>
+                      <td className="px-1.5 py-2 sm:px-2.5 font-sans font-semibold">{r.label}</td>
                       <td className="py-2 px-2">{formatNum(r.mainCm, 1)}</td>
                       <td className="py-2 px-2">{r.vernierV}</td>
                       <td className="py-2 px-2 font-bold text-sky-700 dark:text-sky-300">
@@ -1406,7 +1406,7 @@ function PracticalTab() {
                       </td>
                       <td className="py-2 px-2">{formatNum(r.trueCm, 2)}</td>
                       <td className="py-2 px-2">{formatNum(r.pctErr, 2)}%</td>
-                      <td className="py-2 pl-2 text-right font-sans">
+                      <td className="px-1.5 py-2 pl-2 text-right font-sans">
                         <span
                           className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold ${
                             r.pass
@@ -1518,18 +1518,18 @@ function ApplicationTab() {
         return (
           <div
             key={app.title}
-            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+            className="glass-card flex flex-col rounded-2xl p-3 sm:p-3 dark:"
           >
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
               {app.tag}
             </p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">
               {app.title}
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
               {app.desc}
             </p>
           </div>

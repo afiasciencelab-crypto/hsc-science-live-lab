@@ -319,7 +319,7 @@ function Cross3DCanvas({
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[260px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-950 sm:h-[310px]"
+      className="glass-subtle relative h-[260px] w-full overflow-hidden rounded-2xl dark: sm:h-[310px]"
     >
       <canvas
         ref={canvasRef}
@@ -424,11 +424,11 @@ function SimulationTab() {
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {readouts.map((item) => (
-            <div key={item.label} className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-              <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">{item.label}</p>
+            <div key={item.label} className="glass-subtle rounded-xl px-2.5 sm:px-3.5 py-2 text-center dark:">
+              <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">{item.label}</p>
               <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                 {item.value}
-                {item.unit ? <span className="ml-0.5 text-[10px] font-normal text-slate-500 dark:text-slate-400">{item.unit}</span> : null}
+                {item.unit ? <span className="ml-0.5 text-[10px] font-normal text-slate-700 dark:text-slate-200">{item.unit}</span> : null}
               </p>
             </div>
           ))}
@@ -436,16 +436,16 @@ function SimulationTab() {
       </div>
 
       {/* Controls immediately below Canvas */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card space-y-4 rounded-2xl p-3 sm:p-3 dark:">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800">
+          <div className="glass-subtle inline-flex rounded-xl p-1 dark:">
             <button
               type="button"
               onClick={() => setOrder('AB')}
               className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                 order === 'AB'
                   ? 'bg-white text-rose-700 shadow-xs dark:bg-slate-900 dark:text-rose-300'
-                  : 'text-slate-600 dark:text-slate-400'
+                  : 'text-slate-700 dark:text-slate-200'
               }`}
             >
               A × B (+উপর)
@@ -456,7 +456,7 @@ function SimulationTab() {
               className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                 order === 'BA'
                   ? 'bg-white text-purple-700 shadow-xs dark:bg-slate-900 dark:text-purple-300'
-                  : 'text-slate-600 dark:text-slate-400'
+                  : 'text-slate-700 dark:text-slate-200'
               }`}
             >
               B × A (−নিচ)
@@ -479,7 +479,7 @@ function SimulationTab() {
                 setPitch(0.55);
               }}
               aria-label="ক্যামেরা রিসেট"
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="glass-subtle inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 dark: dark:text-slate-200"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>দৃশ্য</span>
@@ -590,12 +590,12 @@ function DerivationTab() {
       <FormulaRenderer latex="\vec{A}\times\vec{B} = AB\sin\theta\,\hat{n} | \vec{B}\times\vec{A} = -(\vec{A}\times\vec{B})" label="ক্রস গুণনের মূল সূত্র" />
       <div className="space-y-3">
         {steps.map((s) => (
-          <div key={s.num} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <div key={s.num} className="glass-card rounded-2xl p-3 sm:p-3 dark:">
             <div className="mb-2 flex items-center gap-2">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">{s.num}</span>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">{s.title}</h4>
+              <h4 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">{s.title}</h4>
             </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{s.desc}</p>
+            <p className="mb-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">{s.desc}</p>
             <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
           </div>
         ))}
@@ -626,13 +626,13 @@ function WhyHowTab() {
       {items.map((item, idx) => {
         const isOpen = openIdx === idx;
         return (
-          <div key={item.q} className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <button type="button" onClick={() => setOpenIdx(isOpen ? -1 : idx)} aria-expanded={isOpen} className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/70 sm:text-sm">
+          <div key={item.q} className="glass-card overflow-hidden rounded-2xl dark:">
+            <button type="button" onClick={() => setOpenIdx(isOpen ? -1 : idx)} aria-expanded={isOpen} className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 hover:bg-white/50 dark:text-slate-100 dark:hover:bg-white/10 sm:text-sm">
               <span>{item.q}</span>
-              {isOpen ? <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" /> : <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />}
+              {isOpen ? <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" /> : <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />}
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300 sm:text-sm">
+              <div className="border-t border-slate-200/70 bg-white/45 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 sm:text-sm">
                 {item.a}
               </div>
             )}
@@ -683,7 +683,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
         <PracticalStepHeader step={1} title="কোণ θ পরিবর্তন করে AB sinθ রেকর্ড করুন" hint={`স্থির মান: A = ${aFixed}, B = ${bFixed}`} />
         <label className="block max-w-md space-y-1">
           <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -692,7 +692,7 @@ function PracticalTab() {
           </div>
           <input type="range" min={0} max={180} step={15} value={theta} onChange={(e) => setTheta(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-rose-600" />
         </label>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex gap-2 flex-wrap">
           <button type="button" onClick={addReading} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700">
             <Plus className="h-3.5 w-3.5" />
             <span>রিডিং নিন</span>
@@ -703,26 +703,26 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
         <PracticalStepHeader step={2} title="পর্যবেক্ষণ ছক (θ, AB sinθ)" hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং`} />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[300px] text-left text-xs">
+          <table className="w-full text-left text-[11px] sm:text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                <th className="py-2 pr-2">#</th>
-                <th className="py-2 pr-2">কোণ θ (°)</th>
-                <th className="py-2 pr-2">AB sinθ</th>
-                <th className="py-2 text-right">মুছুন</th>
+              <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
+                <th className="px-1.5 py-2 sm:px-2.5">#</th>
+                <th className="px-1.5 py-2 sm:px-2.5">কোণ θ (°)</th>
+                <th className="px-1.5 py-2 sm:px-2.5">AB sinθ</th>
+                <th className="px-1.5 py-2 text-right">মুছুন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-white/10">
               {rows.map((r, i) => (
                 <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                  <td className="py-2 pr-2">{i + 1}</td>
-                  <td className="py-2 pr-2 font-bold text-amber-600 dark:text-amber-400">{r.theta}°</td>
-                  <td className="py-2 pr-2 font-bold text-rose-600 dark:text-rose-400">{formatNum(r.val, 2)}</td>
-                  <td className="py-2 text-right">
-                    <button type="button" aria-label="রিডিং মুছুন" onClick={() => setRows((p) => p.filter((x) => x.id !== r.id))} className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600">
+                  <td className="px-1.5 py-2 sm:px-2.5">{i + 1}</td>
+                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-amber-600 dark:text-amber-400">{r.theta}°</td>
+                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-rose-600 dark:text-rose-400">{formatNum(r.val, 2)}</td>
+                  <td className="px-1.5 py-2 text-right">
+                    <button type="button" aria-label="রিডিং মুছুন" onClick={() => setRows((p) => p.filter((x) => x.id !== r.id))} className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:text-rose-600">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </td>
@@ -733,7 +733,7 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
         <PracticalStepHeader step={3} title="θ বনাম AB sinθ (সাইন লেখচিত্র)" hint="θ = 90° বিন্দুতে ক্রস গুণনের মান সর্বোচ্চ (AB = 80)।" />
         <div className="overflow-x-auto">
           <svg viewBox={`0 0 ${svgW} ${svgH}`} className="h-auto w-full min-w-[300px]">
@@ -788,13 +788,13 @@ function ApplicationTab() {
       {apps.map((app) => {
         const Icon = app.icon;
         return (
-          <div key={app.title} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-3 sm:p-3 dark:">
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{app.tag}</p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-slate-50">{app.title}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">{app.desc}</p>
+            <p className="mt-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">{app.tag}</p>
+            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">{app.title}</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">{app.desc}</p>
           </div>
         );
       })}

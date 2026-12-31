@@ -108,15 +108,15 @@ export function AuthModal({ isOpen, onClose }) {
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-slate-950/55 backdrop-blur-xs"
       />
 
       {/* Modal Panel */}
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-modal relative z-10 w-full max-w-md overflow-hidden rounded-3xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+        <div className="flex items-center justify-between border-b border-slate-200/70 bg-white/45 px-4 py-3.5 dark:border-white/12 dark:bg-slate-900/40 sm:px-5 sm:py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-indigo-600 text-white dark:from-sky-500 dark:to-indigo-500">
               {isSupabaseConfigured ? (
                 <Cloud className="h-5 w-5" aria-hidden="true" />
               ) : (
@@ -125,7 +125,7 @@ export function AuthModal({ isOpen, onClose }) {
             </span>
             <h2
               id="auth-modal-title"
-              className="font-display text-lg font-bold text-slate-900 dark:text-slate-50"
+              className="font-display text-lg font-bold text-slate-900 dark:text-white"
             >
               লগইন ও ক্লাউড সিঙ্ক
             </h2>
@@ -135,39 +135,39 @@ export function AuthModal({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="বন্ধ করুন"
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/60 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-5 sm:p-6">
+        <div className="p-4 sm:p-6">
           {/* Case 1: Supabase NOT configured */}
           {!isSupabaseConfigured ? (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-sky-200/80 bg-sky-50/70 p-4 dark:border-sky-900/70 dark:bg-sky-950/30">
+              <div className="rounded-2xl border border-sky-200/80 bg-sky-50/75 p-3.5 backdrop-blur-md dark:border-sky-400/25 dark:bg-sky-500/15 sm:p-4">
                 <div className="flex items-start gap-3">
                   <ShieldCheck
                     className="mt-0.5 h-5 w-5 shrink-0 text-sky-700 dark:text-sky-300"
                     aria-hidden="true"
                   />
-                  <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                  <p className="text-sm font-normal leading-relaxed text-slate-800 dark:text-slate-100">
                     আপনার অগ্রগতি বর্তমানে এই ব্রাউজারে (LocalStorage) নিরাপদে সেভ হচ্ছে। হোস্টিং (Netlify / Vercel)-এর Environment Variables-এ Supabase যুক্ত করলে যেকোনো ডিভাইস থেকে ক্লাউড সিঙ্ক চালু হবে।
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-center dark:border-slate-800 dark:bg-slate-800/50">
+              <div className="glass-subtle grid grid-cols-2 gap-3 rounded-2xl p-4 text-center">
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">সম্পন্ন টপিক</p>
-                  <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">সম্পন্ন টপিক</p>
+                  <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                     {toBengaliNumber(completedTopics.length)}টি
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">বুকমার্ক টপিক</p>
-                  <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">বুকমার্ক টপিক</p>
+                  <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                     {toBengaliNumber(bookmarkedTopics.length)}টি
                   </p>
                 </div>
@@ -176,48 +176,48 @@ export function AuthModal({ isOpen, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:bg-sky-600 dark:hover:bg-sky-500"
+                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
                 বুঝেছি
               </button>
             </div>
           ) : user ? (
             /* Case 2: Signed in with Supabase */
-            <div className="space-y-5">
-              <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-4 dark:border-emerald-900/70 dark:bg-emerald-950/30">
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/75 p-4 backdrop-blur-md dark:border-emerald-400/25 dark:bg-emerald-500/15">
                 <div className="flex items-start gap-3">
                   <UserCheck
                     className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300"
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    <p className="text-xs font-bold text-emerald-800 dark:text-emerald-200">
                       {syncing ? 'ক্লাউডে সিঙ্ক হচ্ছে...' : 'ক্লাউড সিঙ্ক সচল'}
                     </p>
-                    <p className="mt-0.5 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                    <p className="mt-0.5 truncate text-sm font-semibold text-slate-900 dark:text-white">
                       {user.email}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-center dark:border-slate-800 dark:bg-slate-800/50">
+              <div className="glass-subtle grid grid-cols-2 gap-3 rounded-2xl p-4 text-center">
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">সম্পন্ন টপিক</p>
-                  <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">সম্পন্ন টপিক</p>
+                  <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                     {toBengaliNumber(completedTopics.length)}টি
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">বুকমার্ক টপিক</p>
-                  <p className="mt-0.5 font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">বুকমার্ক টপিক</p>
+                  <p className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                     {toBengaliNumber(bookmarkedTopics.length)}টি
                   </p>
                 </div>
               </div>
 
               {successMsg && (
-                <p className="text-center text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                <p className="text-center text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                   {successMsg}
                 </p>
               )}
@@ -226,7 +226,7 @@ export function AuthModal({ isOpen, onClose }) {
                 type="button"
                 onClick={handleSignOut}
                 disabled={submitting}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                className="glass-pill inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-colors hover:bg-white disabled:opacity-60 dark:hover:bg-slate-800"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 <span>লগআউট করুন</span>
@@ -235,7 +235,7 @@ export function AuthModal({ isOpen, onClose }) {
           ) : (
             /* Case 3: Supabase configured, user not logged in */
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+              <div className="glass-subtle grid grid-cols-2 gap-1 rounded-xl p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -243,10 +243,10 @@ export function AuthModal({ isOpen, onClose }) {
                     setErrorMsg('');
                     setSuccessMsg('');
                   }}
-                  className={`min-h-[40px] rounded-lg text-sm font-semibold transition-colors ${
+                  className={`min-h-[40px] rounded-lg text-sm font-bold transition-colors ${
                     mode === 'signin'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                      ? 'bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white'
                   }`}
                 >
                   লগইন
@@ -258,10 +258,10 @@ export function AuthModal({ isOpen, onClose }) {
                     setErrorMsg('');
                     setSuccessMsg('');
                   }}
-                  className={`min-h-[40px] rounded-lg text-sm font-semibold transition-colors ${
+                  className={`min-h-[40px] rounded-lg text-sm font-bold transition-colors ${
                     mode === 'signup'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                      ? 'bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white'
                   }`}
                 >
                   নতুন অ্যাকাউন্ট
@@ -271,13 +271,13 @@ export function AuthModal({ isOpen, onClose }) {
               <div className="space-y-1.5">
                 <label
                   htmlFor="auth-email"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  className="block text-sm font-semibold text-slate-800 dark:text-slate-100"
                 >
                   ইমেইল
                 </label>
                 <div className="relative">
                   <Mail
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-slate-300"
                     aria-hidden="true"
                   />
                   <input
@@ -287,7 +287,7 @@ export function AuthModal({ isOpen, onClose }) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="example@email.com"
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    className="h-11 w-full rounded-xl border border-white/80 bg-white/80 pl-10 pr-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-600 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/25 dark:border-white/15 dark:bg-slate-800/75 dark:text-white dark:placeholder:text-slate-300"
                   />
                 </div>
               </div>
@@ -295,7 +295,7 @@ export function AuthModal({ isOpen, onClose }) {
               <div className="space-y-1.5">
                 <label
                   htmlFor="auth-password"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                  className="block text-sm font-semibold text-slate-800 dark:text-slate-100"
                 >
                   পাসওয়ার্ড
                 </label>
@@ -307,18 +307,18 @@ export function AuthModal({ isOpen, onClose }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="কমপক্ষে ৬ অক্ষর"
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="h-11 w-full rounded-xl border border-white/80 bg-white/80 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-600 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/25 dark:border-white/15 dark:bg-slate-800/75 dark:text-white dark:placeholder:text-slate-300"
                 />
               </div>
 
               {errorMsg && (
-                <p className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                <p className="rounded-xl border border-rose-200/80 bg-rose-50/90 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:border-rose-400/25 dark:bg-rose-950/60 dark:text-rose-200">
                   {errorMsg}
                 </p>
               )}
 
               {successMsg && (
-                <p className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <p className="rounded-xl border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-950/60 dark:text-emerald-200">
                   {successMsg}
                 </p>
               )}
@@ -326,7 +326,7 @@ export function AuthModal({ isOpen, onClose }) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:opacity-60"
+                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:opacity-60"
               >
                 {submitting
                   ? 'অপেক্ষা করুন...'

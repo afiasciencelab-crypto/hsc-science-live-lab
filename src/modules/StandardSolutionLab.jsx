@@ -443,19 +443,19 @@ function SimulationTab() {
           stage={stage}
           isDark={isDark}
         />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {readouts.map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80"
+              className="rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5"
             >
-              <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
                 {item.label}
               </p>
-              <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+              <p className={`mt-0.5 font-mono text-sm font-semibold tabular-nums sm:text-base ${item.toneClass}`}>
                 {item.value}
                 {item.unit ? (
-                  <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                  <span className="ml-1 text-[11px] font-normal text-slate-600 dark:text-slate-300">
                     {item.unit}
                   </span>
                 ) : null}
@@ -466,16 +466,16 @@ function SimulationTab() {
       </div>
 
       {/* Controls right below Canvas */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="space-y-4 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         {/* 3-Step Interactive Buttons */}
-        <div className="grid gap-2 sm:grid-cols-4">
+        <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setStage(1)}
-            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-[42px] flex-1 basis-[140px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
               stage >= 1
-                ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-500/70 dark:bg-emerald-500/20 dark:text-emerald-200'
-                : 'border-slate-300 bg-sky-600 text-white hover:bg-sky-700'
+                ? 'border-emerald-500/80 bg-emerald-50/90 text-emerald-800 dark:border-emerald-500/70 dark:bg-emerald-500/20 dark:text-emerald-200'
+                : 'border-sky-600 bg-sky-600 text-white hover:bg-sky-700'
             }`}
           >
             <Scale className="h-3.5 w-3.5 shrink-0" />
@@ -486,10 +486,10 @@ function SimulationTab() {
             type="button"
             disabled={stage < 1}
             onClick={() => setStage(2)}
-            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors disabled:opacity-45 ${
+            className={`inline-flex min-h-[42px] flex-1 basis-[140px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all disabled:opacity-45 ${
               stage >= 2
-                ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-500/70 dark:bg-emerald-500/20 dark:text-emerald-200'
-                : 'border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 dark:border-sky-700 dark:bg-sky-500/20 dark:text-sky-200'
+                ? 'border-emerald-500/80 bg-emerald-50/90 text-emerald-800 dark:border-emerald-500/70 dark:bg-emerald-500/20 dark:text-emerald-200'
+                : 'border-sky-300 bg-sky-50/90 text-sky-800 hover:bg-sky-100 dark:border-sky-700 dark:bg-sky-500/20 dark:text-sky-200'
             }`}
           >
             <FlaskConical className="h-3.5 w-3.5 shrink-0" />
@@ -500,10 +500,10 @@ function SimulationTab() {
             type="button"
             disabled={stage < 2}
             onClick={() => setStage(3)}
-            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors disabled:opacity-45 ${
+            className={`inline-flex min-h-[42px] flex-1 basis-[140px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all disabled:opacity-45 ${
               stage >= 3
                 ? 'border-emerald-500 bg-emerald-600 text-white'
-                : 'border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 dark:border-sky-700 dark:bg-sky-500/20 dark:text-sky-200'
+                : 'border-sky-300 bg-sky-50/90 text-sky-800 hover:bg-sky-100 dark:border-sky-700 dark:bg-sky-500/20 dark:text-sky-200'
             }`}
           >
             {stage >= 3 ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> : <Droplets className="h-3.5 w-3.5 shrink-0" />}
@@ -513,7 +513,7 @@ function SimulationTab() {
           <button
             type="button"
             onClick={() => setStage(0)}
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex min-h-[42px] flex-1 basis-[110px] items-center justify-center gap-1.5 rounded-xl border border-white/60 bg-white/75 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>রিসেট</span>
@@ -522,10 +522,10 @@ function SimulationTab() {
 
         {/* Solute Selector */}
         <div>
-          <p className="mb-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <p className="mb-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
             দ্রব নির্বাচন করুন:
           </p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="flex flex-wrap gap-1.5">
             {SOLUTES.map((item) => (
               <button
                 key={item.id}
@@ -534,10 +534,10 @@ function SimulationTab() {
                   setSoluteId(item.id);
                   setStage(0);
                 }}
-                className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs transition-colors ${
+                className={`min-h-[44px] flex-1 basis-[150px] rounded-xl border px-3 py-2 text-left text-xs transition-all ${
                   soluteId === item.id
-                    ? 'border-sky-500 bg-sky-50 text-sky-900 dark:border-sky-500/80 dark:bg-sky-500/20 dark:text-sky-100'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'border-sky-500 bg-sky-50/90 text-sky-900 shadow-xs dark:border-sky-500/80 dark:bg-sky-500/20 dark:text-sky-100'
+                    : 'border-white/60 bg-white/60 text-slate-700 hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -553,10 +553,10 @@ function SimulationTab() {
         {/* Volume & Molarity */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <p className="mb-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <p className="mb-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
               ফ্লাস্কের আয়তন (V):
             </p>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {VOLUMES.map((v) => (
                 <button
                   key={v}
@@ -565,10 +565,10 @@ function SimulationTab() {
                     setVolumeMl(v);
                     setStage(0);
                   }}
-                  className={`min-h-[38px] rounded-lg border font-mono text-xs font-bold transition-colors ${
+                  className={`min-h-[38px] flex-1 basis-[54px] rounded-lg border font-mono text-xs font-bold transition-all ${
                     volumeMl === v
-                      ? 'border-sky-500 bg-sky-600 text-white'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                      ? 'border-sky-500 bg-sky-600 text-white shadow-xs'
+                      : 'border-white/60 bg-white/60 text-slate-800 hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
                   }`}
                 >
                   {v}
@@ -578,9 +578,9 @@ function SimulationTab() {
           </div>
 
           <label className="block space-y-1.5">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>লক্ষ্য মোলারিটি (S)</span>
-              <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
+              <span className="font-mono tabular-nums text-sky-700 dark:text-sky-300">
                 {formatNum(molarity, 2)} M
               </span>
             </div>
@@ -596,7 +596,7 @@ function SimulationTab() {
               }}
               className="h-2.5 w-full cursor-pointer accent-sky-600"
             />
-            <div className="flex justify-between text-[10px] text-slate-400">
+            <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
               <span>0.05 M</span>
               <span>1.00 M</span>
             </div>
@@ -618,50 +618,50 @@ function DerivationTab() {
     {
       num: '২',
       title: 'মোলারিটির (S) সংজ্ঞা',
-      desc: 'প্রতি লিটার দ্রবণে দ্রবীভূত দ্রবের মোল সংখ্যাকে মোলারিটি বলে। আয়তন V যদি মিলিলিটারে (mL) হয়, তবে লিটারে V/1000।',
-      latex: 'S = \\frac{n}{V_{\\text{L}}} = \\frac{n}{V / 1000} = \\frac{1000n}{V}',
+      desc: 'প্রতি লিটার দ্রবণে যত মোল দ্রব দ্রবীভূত থাকে, তাকেই মোলারিটি বলে। আয়তন V মিলিলিটারে (mL) দেওয়া থাকলে লিটারে নিতে ১০০০ দিয়ে ভাগ করতে হয়।',
+      latex: 'S = \\frac{n}{V_{\\text{L}}} ; S = \\frac{1000n}{V}',
     },
     {
       num: '৩',
       title: 'প্রমাণ দ্রবণের ভর নির্ণয় সূত্র',
-      desc: 'n = w/M বসিয়ে সমাধান করলে নির্দিষ্ট আয়তন ও মোলারিটির প্রমাণ দ্রবণ প্রস্তুতিতে প্রয়োজনীয় ভর পাওয়া যায়:',
-      latex: 'S = \\frac{1000 w}{M V} \\implies w = \\frac{S M V}{1000}',
+      desc: 'এবার n = w/M বসিয়ে সাজিয়ে নিলেই নির্দিষ্ট আয়তন ও মোলারিটির প্রমাণ দ্রবণ তৈরি করতে কত গ্রাম দ্রব লাগবে, তা পেয়ে যাবেন:',
+      latex: 'S = \\frac{1000 w}{M V} ; w = \\frac{S M V}{1000}',
     },
     {
       num: '৪',
       title: 'লঘুকরণের মূল নীতি',
-      desc: 'কোনো দ্রবণে কেবল বিশুদ্ধ পানি যোগ করে লঘু করলে দ্রবের মোট মোল সংখ্যা অপরিবর্তিত থাকে (n₁ = n₂)।',
-      latex: 'n_1 = n_2 \\implies \\frac{V_1 S_1}{1000} = \\frac{V_2 S_2}{1000}',
+      desc: 'একটি দ্রবণে শুধু বিশুদ্ধ পানি মিশিয়ে পাতলা বা লঘু করলে ভেতরে থাকা দ্রবের মোট মোল সংখ্যা কিন্তু একদমই বদলায় না (n₁ = n₂)।',
+      latex: 'n_1 = n_2 ; \\frac{V_1 S_1}{1000} = \\frac{V_2 S_2}{1000}',
     },
     {
       num: '৫',
       title: 'লঘুকরণ সূত্র (Dilution Law)',
-      desc: 'উভয় পক্ষ থেকে 1000 কেটে দিলে রসায়নের সবচেয়ে ব্যবহৃত লঘুকরণ সূত্রটি পাওয়া যায়:',
-      latex: 'V_1 S_1 = V_2 S_2 \\implies S_2 = \\frac{V_1 S_1}{V_2}',
+      desc: 'দুই দিক থেকে 1000 কেটে দিলেই পাওয়া যায় রসায়নের সবচেয়ে দরকারি লঘুকরণ সূত্র:',
+      latex: 'V_1 S_1 = V_2 S_2 ; S_2 = \\frac{V_1 S_1}{V_2}',
     },
   ];
 
   return (
     <div className="space-y-3">
-      <FormulaRenderer latex="w = \frac{SMV}{1000} | V_1 S_1 = V_2 S_2" label="মূল সূত্রসমূহ" />
+      <FormulaRenderer latex="w = \frac{SMV}{1000} ; V_1 S_1 = V_2 S_2" label="মূল সূত্রসমূহ" className="py-2.5 text-[13px] sm:text-base" />
       <div className="space-y-3">
         {steps.map((s) => (
           <div
             key={s.num}
-            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100/90 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
                 {s.num}
               </span>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 {s.title}
               </h4>
             </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-2.5 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {s.desc}
             </p>
-            <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
+            <FormulaRenderer latex={s.latex} label="" className="py-2.5 text-[13px] sm:py-3 sm:text-base" />
           </div>
         ))}
       </div>
@@ -674,15 +674,15 @@ function WhyHowTab() {
   const items = [
     {
       q: 'Na₂CO₃ প্রাইমারি স্ট্যান্ডার্ড কিন্তু NaOH সেকেন্ডারি স্ট্যান্ডার্ড কেন?',
-      a: 'অনাদ্র Na₂CO₃ বিশুদ্ধ অবস্থায় পাওয়া যায়, বায়ুর জলীয়বাষ্প বা CO₂ দ্বারা আক্রান্ত হয় না এবং এর ঘনমাত্রা দীর্ঘদিন অপরিবর্তিত থাকে—তাই এটি প্রাইমারি স্ট্যান্ডার্ড। বিপরীতে NaOH পানিগ্রাহী (হাইগ্রোস্কোপিক) হওয়ায় ওজন নেওয়ার সময়ই বাতাস থেকে জলীয়বাষ্প ও CO₂ শোষণ করে প্রকৃত ভর ও ঘনমাত্রা বদলে ফেলে; তাই এটি সেকেন্ডারি স্ট্যান্ডার্ড।',
+      a: 'অনাদ্র Na₂CO₃ একদম বিশুদ্ধ অবস্থায় পাওয়া যায়, বাতাসের জলীয়বাষ্প বা CO₂ এর সাথে বিক্রিয়া করে না এবং এর ঘনমাত্রা বহুদিন একই থাকে—তাই এটি প্রাইমারি স্ট্যান্ডার্ড। উল্টো দিকে NaOH পানিগ্রাহী (হাইগ্রোস্কোপিক) হওয়ায় ওজন মাপার সময়ই বাতাস থেকে জলীয়বাষ্প ও CO₂ শুষে নেয়, ফলে আসল ভর ও ঘনমাত্রা বদলে যায়; তাই এটি সেকেন্ডারি স্ট্যান্ডার্ড।',
     },
     {
       q: 'আয়তনমিতিক ফ্লাস্কের গলা সরু রাখা হয় কেন?',
-      a: 'ফ্লাস্কের গলা সরু হলে সামান্য এক-দুই ফোঁটা পানির পরিবর্তনেও তরলের উচ্চতা বেশ স্পষ্টভাবে ওঠানামা করে। এতে নিখুঁতভাবে দাগ পর্যন্ত (নিম্ন মেনিসকাস মিলিয়ে) আয়তন মাপা যায় এবং পরিমাপের ত্রুটি সর্বনিম্ন থাকে।',
+      a: 'ফ্লাস্কের গলা সরু হলে সামান্য এক-দুই ফোঁটা পানির তারতম্যেও তরলের ওপরের তল স্পষ্টভাবে ওঠানামা করে। এতে দাগ বরাবর (নিম্ন মেনিসকাস মিলিয়ে) নিখুঁতভাবে আয়তন মাপা যায় এবং ভুলের ঝুঁকি খুব কমে আসে।',
     },
     {
       q: 'এসিডের বোতলে পানি না ঢেলে পানিতে ধীরে ধীরে এসিড ঢালতে হয় কেন?',
-      a: 'গাঢ় এসিড (যেমন H₂SO₄) ও পানির মিশ্রণ অত্যন্ত তাপোৎপাদী (exothermic)। গাঢ় এসিডে হঠাৎ পানি ঢাললে অতিরিক্ত তাপে পানি মুহূর্তে ফুটতে শুরু করে এসিডসহ চারদিকে ছিটকে মুখে ও চোখে পড়তে পারে। কিন্তু বেশি পানিতে ধীরে ধীরে এসিড ঢাললে পানি সেই তাপ সহজেই শোষণ করে নেয় ও দুর্ঘটনা এড়ানো যায়।',
+      a: 'গাঢ় এসিড (যেমন H₂SO₄) পানিতে মিশলে প্রচুর তাপ উৎপন্ন হয় (তাপোৎপাদী প্রক্রিয়া)। গাঢ় এসিডে হঠাৎ পানি ঢেলে দিলে সেই প্রচণ্ড তাপে পানি মুহূর্তেই ফুটতে শুরু করে এসিডসহ চারদিকে ছিটকে আসতে পারে। কিন্তু বেশি পানিতে ধীরে ধীরে এসিড মেশালে পানি সেই তাপ সহজেই শোষণ করে নেয়, তাই দুর্ঘটনা ঘটে না।',
     },
   ];
 
@@ -693,13 +693,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/70 sm:text-sm"
+              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-3 py-3 text-left text-sm font-bold text-slate-900 transition-colors hover:bg-white/60 dark:text-white dark:hover:bg-slate-800/60 sm:px-4"
             >
               <span>{item.q}</span>
               {isOpen ? (
@@ -709,7 +709,7 @@ function WhyHowTab() {
               )}
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300 sm:text-sm">
+              <div className="border-t border-white/50 bg-white/50 px-3 py-3 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -763,16 +763,16 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={1}
           title="লঘুকরণ ল্যাব: মোট আয়তন V₂ বাড়িয়ে রিডিং নিন"
           hint={`আদি স্টক দ্রবণ: V₁ = ${v1} mL, S₁ = ${s1.toFixed(1)} M (স্থির)।`}
         />
         <label className="block max-w-md space-y-1">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold text-slate-800 dark:text-slate-100">
             <span>মোট লঘু আয়তন (V₂)</span>
-            <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
+            <span className="font-mono tabular-nums text-sky-700 dark:text-sky-300">
               {v2} mL → S₂ = {formatNum((v1 * s1) / v2, 3)} M
             </span>
           </div>
@@ -787,11 +787,11 @@ function PracticalTab() {
           />
         </label>
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={addReading}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-sky-700"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>রিডিং নিন</span>
@@ -799,54 +799,54 @@ function PracticalTab() {
           <button
             type="button"
             onClick={loadSample}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/60 bg-white/75 px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
           >
             নমুনা ৬টি রিডিং
           </button>
           <button
             type="button"
             onClick={() => setRows([])}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-500/10 dark:text-rose-300"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-300/70 bg-rose-50/80 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800/60 dark:bg-rose-500/15 dark:text-rose-300"
           >
             সব মুছুন
           </button>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={2}
           title="পর্যবেক্ষণ ছক (V₂, S₂)"
           hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং সংরক্ষিত আছে।`}
         />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[340px] text-left text-xs">
+          <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                <th className="py-2 pr-2">#</th>
-                <th className="py-2 pr-2">V₂ (mL)</th>
-                <th className="py-2 pr-2">S₂ (M)</th>
-                <th className="py-2 pr-2">V₂·S₂</th>
-                <th className="py-2 text-right">মুছুন</th>
+              <tr className="border-b border-slate-200/70 text-slate-600 dark:border-slate-700/70 dark:text-slate-300">
+                <th className="px-2 py-2 font-semibold">#</th>
+                <th className="px-2 py-2 font-semibold">V₂ (mL)</th>
+                <th className="px-2 py-2 font-semibold">S₂ (M)</th>
+                <th className="px-2 py-2 font-semibold">V₂·S₂</th>
+                <th className="px-2 py-2 text-right font-semibold">মুছুন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-slate-800/70">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-4 text-center font-sans text-slate-400">
+                  <td colSpan={5} className="px-2 py-4 text-center font-sans text-slate-500 dark:text-slate-400">
                     কোনো রিডিং নেই — উপরের &quot;রিডিং নিন&quot; বাটনে ক্লিক করুন।
                   </td>
                 </tr>
               ) : (
                 rows.map((r, idx) => (
                   <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                    <td className="py-2 pr-2">{idx + 1}</td>
-                    <td className="py-2 pr-2 font-bold text-sky-600 dark:text-sky-400">{r.v2}</td>
-                    <td className="py-2 pr-2 font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="px-2 py-2">{idx + 1}</td>
+                    <td className="px-2 py-2 font-semibold text-sky-700 dark:text-sky-300">{r.v2}</td>
+                    <td className="px-2 py-2 font-semibold text-emerald-700 dark:text-emerald-300">
                       {formatNum(r.s2, 3)}
                     </td>
-                    <td className="py-2 pr-2">{formatNum(r.v2 * r.s2, 1)}</td>
-                    <td className="py-2 text-right">
+                    <td className="px-2 py-2">{formatNum(r.v2 * r.s2, 1)}</td>
+                    <td className="px-2 py-2 text-right">
                       <button
                         type="button"
                         aria-label="রিডিং মুছুন"
@@ -864,7 +864,7 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={3}
           title="V₂ বনাম S₂ লঘুকরণ বক্ররেখা"
@@ -952,24 +952,24 @@ function ApplicationTab() {
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-3 md:grid-cols-3">
       {apps.map((app) => {
         const Icon = app.icon;
         return (
           <div
             key={app.title}
-            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+            className="flex flex-col rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
               {app.tag}
             </p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">
               {app.title}
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            <p className="mt-2 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {app.desc}
             </p>
           </div>

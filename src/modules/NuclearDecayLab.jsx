@@ -286,7 +286,7 @@ function RadioactiveDecayCanvas({ halfLife, isPlaying, resetKey, isDark, onSampl
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[240px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[280px]"
+      className="glass-subtle relative h-[240px] w-full overflow-hidden rounded-2xl dark: sm:h-[280px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="তেজস্ক্রিয় ক্ষয় ও অর্ধায়ু সিমুলেশন" />
     </div>
@@ -666,8 +666,8 @@ function DecayCurveSvg({ samples, halfLife, isDark }) {
   const livePts = samples.map((p) => `${mapX(p.t)},${mapY(p.n)}`).join(' ');
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+    <div className="glass-card rounded-2xl p-3 dark:">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
         <span>সময়ের সাথে ক্ষয় লেখচিত্র (N বনাম t)</span>
         <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400">
           --- তাত্ত্বিক N₀e^(−λt)
@@ -771,14 +771,14 @@ function SimulationTab() {
   return (
     <div className="space-y-4">
       {/* Mode Toggle */}
-      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-1.5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-subtle grid grid-cols-2 gap-2 rounded-2xl p-1.5 dark:">
         <button
           type="button"
           onClick={() => setMode('decay')}
           className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
             mode === 'decay'
               ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-200 dark:hover:text-slate-100'
           }`}
         >
           <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -790,7 +790,7 @@ function SimulationTab() {
           className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
             mode === 'fission'
               ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-200 dark:hover:text-slate-100'
           }`}
         >
           <Atom className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -821,15 +821,15 @@ function SimulationTab() {
               {decayReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80"
+                  className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
                     {item.label}
                   </p>
                   <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                      <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
                         {item.unit}
                       </span>
                     ) : null}
@@ -851,15 +851,15 @@ function SimulationTab() {
               {fissionReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80"
+                  className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
                     {item.label}
                   </p>
                   <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                      <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
                         {item.unit}
                       </span>
                     ) : null}
@@ -872,7 +872,7 @@ function SimulationTab() {
       </div>
 
       {/* Controls immediately below Canvas */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
         {mode === 'decay' ? (
           <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
@@ -890,7 +890,7 @@ function SimulationTab() {
                   setResetKey((k) => k + 1);
                   setIsPlaying(true);
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                className="glass-subtle inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover: dark: dark:text-slate-200"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>পুনরায় ১০০টি শুরু</span>
@@ -913,7 +913,7 @@ function SimulationTab() {
                 onChange={(e) => setHalfLife(parseInt(e.target.value, 10))}
                 className="h-2.5 w-full cursor-pointer accent-sky-600"
               />
-              <div className="flex justify-between text-[10px] text-slate-400">
+              <div className="flex justify-between text-[10px] text-slate-600 dark:text-slate-300">
                 <span>2 s (দ্রুত ক্ষয়)</span>
                 <span>15 s (ধীর ক্ষয়)</span>
               </div>
@@ -946,7 +946,7 @@ function SimulationTab() {
             <button
               type="button"
               onClick={() => setFissionResetKey((k) => k + 1)}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="glass-subtle inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover: dark: dark:text-slate-200"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>রিসেট</span>
@@ -1005,17 +1005,17 @@ function DerivationTab() {
         {steps.map((s) => (
           <div
             key={s.num}
-            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+            className="glass-card rounded-2xl p-3 sm:p-3 dark:"
           >
             <div className="mb-2 flex items-center gap-2">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
                 {s.num}
               </span>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+              <h4 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
                 {s.title}
               </h4>
             </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
               {s.desc}
             </p>
             <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
@@ -1050,23 +1050,23 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="glass-card overflow-hidden rounded-2xl dark:"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/70 sm:text-sm"
+              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 transition-colors hover:bg-white/50 dark:text-slate-100 dark:hover:bg-white/10 sm:text-sm"
             >
               <span>{item.q}</span>
               {isOpen ? (
                 <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
               ) : (
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />
               )}
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300 sm:text-sm">
+              <div className="border-t border-slate-200/70 bg-white/45 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 sm:text-sm">
                 {item.a}
               </div>
             )}
@@ -1129,7 +1129,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
         <PracticalStepHeader
           step={1}
           title="প্রতি অর্ধায়ু ধাপে (0 থেকে 4T₁/₂) রিডিং নিন"
@@ -1167,7 +1167,7 @@ function PracticalTab() {
           <button
             type="button"
             onClick={loadAllSteps}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover: dark: dark:text-slate-200"
           >
             সব ৫টি ধাপ (0–4T₁/₂)
           </button>
@@ -1184,45 +1184,45 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
         <PracticalStepHeader
           step={2}
           title="পর্যবেক্ষণ ছক (অর্ধায়ু ধাপ বনাম অবশিষ্ট N)"
           hint={`মোট ${toBengaliNumber(rows.length)}টি ধাপ রেকর্ড হয়েছে।`}
         />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[360px] text-left text-xs">
+          <table className="w-full text-left text-[11px] sm:text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                <th className="py-2 pr-2">সময়</th>
-                <th className="py-2 pr-2">তাত্ত্বিক (%)</th>
-                <th className="py-2 pr-2">অবশিষ্ট N</th>
-                <th className="py-2 pr-2">পর্যবেক্ষিত (%)</th>
-                <th className="py-2 text-right">মুছুন</th>
+              <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
+                <th className="px-1.5 py-2 sm:px-2.5">সময়</th>
+                <th className="px-1.5 py-2 sm:px-2.5">তাত্ত্বিক (%)</th>
+                <th className="px-1.5 py-2 sm:px-2.5">অবশিষ্ট N</th>
+                <th className="px-1.5 py-2 sm:px-2.5">পর্যবেক্ষিত (%)</th>
+                <th className="px-1.5 py-2 text-right">মুছুন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-white/10">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-4 text-center font-sans text-slate-400">
+                  <td colSpan={5} className="py-4 text-center font-sans text-slate-600 dark:text-slate-300">
                     কোনো রিডিং নেই — উপরের বাটনে ক্লিক করুন।
                   </td>
                 </tr>
               ) : (
                 rows.map((r) => (
                   <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                    <td className="py-2 pr-2 font-bold text-sky-600 dark:text-sky-400">
+                    <td className="px-1.5 py-2 sm:px-2.5 font-bold text-sky-600 dark:text-sky-400">
                       {r.k === 0 ? '0' : `${r.k} T₁/₂`}
                     </td>
-                    <td className="py-2 pr-2">{formatNum(100 / Math.pow(2, r.k), 1)}%</td>
-                    <td className="py-2 pr-2 font-bold text-amber-600 dark:text-amber-400">{r.remaining}</td>
-                    <td className="py-2 pr-2">{formatNum(r.percent, 1)}%</td>
-                    <td className="py-2 text-right">
+                    <td className="px-1.5 py-2 sm:px-2.5">{formatNum(100 / Math.pow(2, r.k), 1)}%</td>
+                    <td className="px-1.5 py-2 sm:px-2.5 font-bold text-amber-600 dark:text-amber-400">{r.remaining}</td>
+                    <td className="px-1.5 py-2 sm:px-2.5">{formatNum(r.percent, 1)}%</td>
+                    <td className="px-1.5 py-2 text-right">
                       <button
                         type="button"
                         aria-label="রিডিং মুছুন"
                         onClick={() => setRows((prev) => prev.filter((item) => item.id !== r.id))}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1235,7 +1235,7 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
         <PracticalStepHeader
           step={3}
           title="সূচকীয় ক্ষয় লেখচিত্র যাচাই (50%, 25%, 12.5%, 6.25%)"
@@ -1329,18 +1329,18 @@ function ApplicationTab() {
         return (
           <div
             key={app.title}
-            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+            className="glass-card flex flex-col rounded-2xl p-3 sm:p-3 dark:"
           >
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
               {app.tag}
             </p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">
               {app.title}
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
               {app.desc}
             </p>
           </div>

@@ -579,7 +579,7 @@ function SimulationTab() {
       <GuidedBanner text="তাপমাত্রা (T), চাপ (P), প্রভাবক ও বিক্রিয়ক/উৎপাদ যোগ করে লা শাতেলিয়ারের নীতি অনুযায়ী সাম্যাবস্থার সরণ পর্যবেক্ষণ করুন।" />
 
       {/* Reaction Selector */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="flex flex-wrap gap-1.5">
         {Object.values(REACTIONS).map((item) => {
           const active = item.id === rxnId;
           return (
@@ -587,10 +587,10 @@ function SimulationTab() {
               key={item.id}
               type="button"
               onClick={() => handleSelectReaction(item.id)}
-              className={`min-h-[58px] rounded-2xl border p-3 text-left transition-colors ${
+              className={`min-h-[58px] flex-1 min-w-[220px] rounded-2xl border p-2.5 text-left transition-colors sm:p-3.5 ${
                 active
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                  : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
+                  : 'border-white/60 bg-white/75 text-slate-800 backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200'
               }`}
             >
               <span className="block text-xs font-bold">{item.title}</span>
@@ -608,33 +608,33 @@ function SimulationTab() {
 
       {/* Readouts */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">উৎপাদন হার (Yield)</p>
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">উৎপাদন হার (Yield)</p>
           <p className="font-mono text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatBn(stats.yieldFrac * 100, 1)}%
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">সাম্যধ্রুবক (Kc)</p>
-          <p className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">সাম্যধ্রুবক (Kc)</p>
+          <p className="font-mono text-base font-semibold tabular-nums text-slate-800 dark:text-slate-100">
             {formatKc(stats.kc)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">তাপমাত্রা (T)</p>
-          <p className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">তাপমাত্রা (T)</p>
+          <p className="font-mono text-base font-semibold tabular-nums text-slate-800 dark:text-slate-100">
             {toBengaliNumber(T)} K
           </p>
-          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+          <p className="text-[10px] text-slate-600 dark:text-slate-300">
             {toBengaliNumber(T - 273)} °C
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">চাপ (P) ও Δn</p>
-          <p className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">চাপ (P) ও Δn</p>
+          <p className="font-mono text-base font-semibold tabular-nums text-slate-800 dark:text-slate-100">
             {toBengaliNumber(P)} atm
           </p>
-          <p className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+          <p className="font-mono text-[10px] text-slate-600 dark:text-slate-300">
             Δn = {rxn.deltaN > 0 ? `+${rxn.deltaN}` : rxn.deltaN}
           </p>
         </div>
@@ -658,9 +658,9 @@ function SimulationTab() {
 
       {/* Le Chatelier Controls */}
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div className="space-y-3 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
           <label className="block">
-            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>তাপমাত্রা (T)</span>
               <span className="font-mono tabular-nums">{toBengaliNumber(T)} K ({toBengaliNumber(T - 273)} °C)</span>
             </div>
@@ -676,7 +676,7 @@ function SimulationTab() {
           </label>
 
           <label className="block">
-            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>চাপ (P)</span>
               <span className="font-mono tabular-nums">{toBengaliNumber(P)} atm</span>
             </div>
@@ -692,12 +692,12 @@ function SimulationTab() {
           </label>
         </div>
 
-        <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={handleAddReactant}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 text-xs font-bold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
+              className="inline-flex min-h-[44px] flex-1 min-w-[130px] items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 text-xs font-bold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>বিক্রিয়ক যোগ করুন</span>
@@ -705,7 +705,7 @@ function SimulationTab() {
             <button
               type="button"
               onClick={handleAddProduct}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3 text-xs font-bold text-white hover:bg-amber-700 dark:bg-amber-500 dark:text-slate-950"
+              className="inline-flex min-h-[44px] flex-1 min-w-[130px] items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3 text-xs font-bold text-white hover:bg-amber-700 dark:bg-amber-500 dark:text-slate-950"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>উৎপাদ যোগ করুন</span>
@@ -726,8 +726,8 @@ function SimulationTab() {
             }}
             className={`flex min-h-[46px] items-center justify-between rounded-xl border px-3.5 text-xs font-bold transition-colors ${
               catalyst
-                ? 'border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200'
-                : 'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300'
+                ? 'border-amber-500 bg-amber-50/90 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200'
+                : 'border-white/60 bg-white/60 text-slate-800 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
             }`}
           >
             <span className="flex items-center gap-2">
@@ -736,7 +736,7 @@ function SimulationTab() {
             </span>
             <span
               className={`rounded-md px-2 py-0.5 font-mono text-[10.5px] ${
-                catalyst ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                catalyst ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100'
               }`}
             >
               {catalyst ? 'ON' : 'OFF'}
@@ -757,7 +757,7 @@ const STEPS = [
     step: 1,
     title: 'ভরক্রিয়া সূত্র (Law of Mass Action)',
     explanation:
-      'স্থির তাপমাত্রায় কোনো বিক্রিয়ার হার বিক্রিয়কগুলোর সক্রিয় ভর (মোলার ঘনমাত্রা)-এর গুণফলের সমানুপাতিক। সাধারণ উভমুখী বিক্রিয়া aA + bB ⇌ cC + dD এর ক্ষেত্রে সম্মুখ ও পশ্চাৎ বিক্রিয়ার হার:',
+      'স্থির তাপমাত্রায় কোনো বিক্রিয়ার বেগ তার বিক্রিয়কগুলোর মোলার ঘনমাত্রার গুণফলের সমানুপাতিক হয়। সাধারণ উভমুখী বিক্রিয়া aA + bB ⇌ cC + dD এর জন্য সম্মুখ ও পশ্চাৎ বিক্রিয়ার হার:',
     formulaHtml: 'r<sub>f</sub> = k<sub>1</sub> [A]<sup>a</sup>[B]<sup>b</sup>  এবং  r<sub>b</sub> = k<sub>2</sub> [C]<sup>c</sup>[D]<sup>d</sup>',
     formulaLatex: 'r_f = k_1 [A]^a [B]^b ; r_b = k_2 [C]^c [D]^d',
     note: 'এখানে k₁ ও k₂ যথাক্রমে সম্মুখ ও পশ্চাৎ বিক্রিয়ার হার ধ্রুবক।',
@@ -766,16 +766,16 @@ const STEPS = [
     step: 2,
     title: 'সাম্যাবস্থার শর্ত ও K_c সমীকরণ',
     explanation:
-      'সাম্যাবস্থায় সম্মুখ বিক্রিয়ার হার ও পশ্চাৎ বিক্রিয়ার হার সমান হয় (r_f = r_b)। দুই হার ধ্রুবকের অনুপাতই মোলার সাম্যধ্রুবক K_c।',
+      'সাম্যাবস্থায় পৌঁছানোর পর সম্মুখ ও পশ্চাৎ বিক্রিয়ার হার সমান হয়ে যায় (r_f = r_b)। এই দুই হার ধ্রুবকের অনুপাতই হলো মোলার সাম্যধ্রুবক K_c।',
     formulaHtml: 'K<sub>c</sub> = k<sub>1</sub> / k<sub>2</sub> = ([C]<sup>c</sup> [D]<sup>d</sup>) / ([A]<sup>a</sup> [B]<sup>b</sup>)',
-    formulaLatex: 'K_c = \\frac{k_1}{k_2} = \\frac{[C]^c [D]^d}{[A]^a [B]^b}',
-    note: 'K_c-এর মান কেবল তাপমাত্রার ওপর নির্ভর করে।',
+    formulaLatex: 'K_c = \\frac{k_1}{k_2} ; K_c = \\frac{[C]^c [D]^d}{[A]^a [B]^b}',
+    note: 'K_c-এর মান কেবল তাপমাত্রা বদলালেই পরিবর্তিত হয়।',
   },
   {
     step: 3,
     title: 'আংশিক চাপের ভিত্তিতে K_p সমীকরণ',
     explanation:
-      'গ্যাসীয় বিক্রিয়ায় ঘনমাত্রার পরিবর্তে উপাদান গ্যাসগুলোর আংশিক চাপ (P) ব্যবহার করে সাম্যধ্রুবক K_p প্রকাশ করা হয়।',
+      'গ্যাসীয় বিক্রিয়ায় ঘনমাত্রার বদলে গ্যাসগুলোর আংশিক চাপ (P) ধরে সাম্যধ্রুবক K_p লেখা হয়:',
     formulaHtml: 'K<sub>p</sub> = (P<sub>C</sub><sup>c</sup> · P<sub>D</sub><sup>d</sup>) / (P<sub>A</sub><sup>a</sup> · P<sub>B</sub><sup>b</sup>)',
     formulaLatex: 'K_p = \\frac{P_C^c \\cdot P_D^d}{P_A^a \\cdot P_B^b}',
     note: 'যেমন হেবার পদ্ধতিতে K_p = P(NH₃)² / [P(N₂) · P(H₂)³]।',
@@ -784,16 +784,16 @@ const STEPS = [
     step: 4,
     title: 'আদর্শ গ্যাস সমীকরণ প্রয়োগ',
     explanation:
-      'আদর্শ গ্যাস সমীকরণ PV = nRT থেকে প্রতিটি গ্যাসের আংশিক চাপকে মোলার ঘনমাত্রা C = n/V-এর মাধ্যমে লেখা যায়: P_i = [i]RT।',
+      'আদর্শ গ্যাস সমীকরণ PV = nRT থেকে প্রতিটি গ্যাসের আংশিক চাপকে মোলার ঘনমাত্রা C = n/V দিয়ে লেখা যায়: P_i = [i]RT।',
     formulaHtml: 'K<sub>p</sub> = ([C]<sup>c</sup>[D]<sup>d</sup> / [A]<sup>a</sup>[B]<sup>b</sup>) · (RT)<sup>(c+d) − (a+b)</sup>',
-    formulaLatex: 'K_p = \\frac{[C]^c [D]^d}{[A]^a [B]^b}\\,(RT)^{(c+d)-(a+b)}',
+    formulaLatex: 'K_p = \\frac{[C]^c [D]^d}{[A]^a [B]^b} ; \\times (RT)^{(c+d)-(a+b)}',
     note: 'এখানে উৎপাদ ও বিক্রিয়কের গ্যাসীয় মোল সংখ্যার পার্থক্য Δn = (c + d) − (a + b)।',
   },
   {
     step: 5,
     title: 'K_p ও K_c-এর চূড়ান্ত সম্পর্ক',
     explanation:
-      'ঘনমাত্রার অনুপাত অংশটি K_c হিসেবে প্রতিস্থাপন করলে K_p ও K_c-এর সার্বজনীন সম্পর্ক পাওয়া যায়।',
+      'ঘনমাত্রার অনুপাতটিকে K_c দিয়ে প্রতিস্থাপন করলেই K_p ও K_c-এর চূড়ান্ত সম্পর্কটি পাওয়া যায়:',
     formulaHtml: 'K<sub>p</sub> = K<sub>c</sub> (RT)<sup>Δn</sup>',
     formulaLatex: 'K_p = K_c (RT)^{\\Delta n}',
     note: 'যদি Δn = 0 হয় (যেমন H₂ + I₂ ⇌ 2HI), তবে K_p = K_c। হেবার পদ্ধতিতে Δn = −2।',
@@ -805,21 +805,21 @@ function DerivationTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/75 px-3 py-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:px-5">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             ভরক্রিয়া সূত্র ও K_p = K_c(RT)^Δn প্রতিপাদন
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(STEPS.length)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             disabled={visible <= 1}
             onClick={() => setVisible((s) => Math.max(1, s - 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 disabled:opacity-45 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/60 bg-white/70 px-3 text-xs font-semibold text-slate-800 disabled:opacity-45 dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-100"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>পূর্ববর্তী</span>
@@ -836,7 +836,7 @@ function DerivationTab() {
         </div>
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/80">
         <div
           className="h-full rounded-full bg-sky-600 transition-all duration-300 dark:bg-sky-400"
           style={{ width: `${(visible / STEPS.length) * 100}%` }}
@@ -847,7 +847,7 @@ function DerivationTab() {
         {STEPS.slice(0, visible).map((item) => (
           <div
             key={item.step}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-800/80"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2.5">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 font-mono text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950">
@@ -855,11 +855,16 @@ function DerivationTab() {
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
             </div>
-            <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {item.explanation}
             </p>
-            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
-            <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
+            <FormulaRenderer
+              latex={item.formulaLatex}
+              html={item.formulaHtml}
+              label=""
+              className="py-3 text-[13px] sm:text-base"
+            />
+            <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">{item.note}</p>
           </div>
         ))}
       </div>
@@ -875,17 +880,17 @@ const WHY_ITEMS = [
   {
     id: 'dynamic',
     q: 'সাম্যাবস্থাকে "গতিশীল সাম্যাবস্থা (Dynamic Equilibrium)" বলা হয় কেন?',
-    a: 'রাসায়নিক সাম্যাবস্থায় বাইরে থেকে মনে হয় যেন বিক্রিয়া থেমে গেছে কারণ বিক্রিয়ক ও উৎপাদের ঘনমাত্রা স্থির থাকে। কিন্তু অণুবীক্ষণিক স্তরে সম্মুখ ও পশ্চাৎ—উভয় বিক্রিয়াই সমান গতিতে অবিরাম চলতে থাকে (r_f = r_b)। প্রতি সেকেন্ডে যতগুলো NH₃ অণু তৈরি হয়, ঠিক ততগুলোই ভেঙে N₂ ও H₂-তে ফিরে আসে। তাই এটি স্থির নয়, বরং গতিশীল সাম্যাবস্থা।',
+    a: 'রাসায়নিক সাম্যাবস্থায় বাইরে থেকে মনে হয় যেন বিক্রিয়া থেমে গেছে, কারণ বিক্রিয়ক ও উৎপাদের ঘনমাত্রায় কোনো বদল চোখে পড়ে না। কিন্তু আণবিক পর্যায়ে সম্মুখ ও পশ্চাৎ—দুটি বিক্রিয়াই সমান গতিতে অবিরাম চলতে থাকে (r_f = r_b)। প্রতি সেকেন্ডে যতগুলো NH₃ অণু তৈরি হয়, ঠিক ততগুলোই ভেঙে N₂ ও H₂-তে ফিরে আসে। তাই এটি স্থির নয়, বরং গতিশীল সাম্যাবস্থা।',
   },
   {
     id: 'haber-temp',
     q: 'হেবার পদ্ধতিতে কম তাপমাত্রা সুবিধাজনক হলেও শিল্পক্ষেত্রে ৪৫০°C–৫০০°C ও আয়রন প্রভাবক ব্যবহার করা হয় কেন?',
-    a: 'হেবার পদ্ধতি তাপোৎপাদী (ΔH = −92 kJ), তাই লা-শাতেলিয়ার নীতি অনুযায়ী কম তাপমাত্রায় বেশি NH₃ পাওয়ার কথা। কিন্তু খুব কম তাপমাত্রায় অণুগুলোর গতিশক্তি অত্যন্ত কম থাকে বলে বিক্রিয়া অত্যন্ত ধীর হয়ে যায়—কারখানায় অর্থনৈতিকভাবে লাভজনক উৎপাদন হয় না। তাই ৪৫০°C–৫০০°C অপটিমাম (অত্যানুকূল) তাপমাত্রা এবং Fe প্রভাবক ও ২০০ atm চাপ ব্যবহার করে গ্রহণযোগ্য গতিতে পর্যাপ্ত NH₃ উৎপাদন করা হয়।',
+    a: 'হেবার পদ্ধতি তাপোৎপাদী (ΔH = −92 kJ), তাই লা-শাতেলিয়ার নীতি অনুসারে কম তাপমাত্রায় বেশি NH₃ পাওয়ার কথা। কিন্তু খুব কম তাপমাত্রায় অণুগুলোর গতিশক্তি কম থাকায় বিক্রিয়া ভীষণ ধীর হয়ে যায়—কারখানায় অর্থনৈতিকভাবে লাভজনক উৎপাদন হয় না। তাই ৪৫০°C–৫০০°C অপটিমাম তাপমাত্রা, Fe প্রভাবক ও ২০০ atm চাপ ব্যবহার করে গ্রহণযোগ্য গতিতে পর্যাপ্ত NH₃ তৈরি করা হয়।',
   },
   {
     id: 'catalyst',
     q: 'প্রভাবক সাম্যাবস্থার অবস্থান পরিবর্তন করে না কেন?',
-    a: 'প্রভাবক (Catalyst) একটি বিকল্প বিক্রিয়া পথ তৈরি করে সক্রিয়ণ শক্তি (E_a) কমিয়ে দেয়। তবে এটি সম্মুখ বিক্রিয়ার গতি এবং পশ্চাৎ বিক্রিয়ার গতি—উভয়কেই ঠিক সমান হারে বৃদ্ধি করে। ফলে সাম্যাবস্থায় পৌঁছানোর সময় অনেক কমে যায়, কিন্তু উৎপাদ ও বিক্রিয়কের চূড়ান্ত ঘনমাত্রার অনুপাত (K_c বা % Yield) অপরিবর্তিত থাকে।',
+    a: 'প্রভাবক (Catalyst) একটি সহজ বিকল্প পথ তৈরি করে সক্রিয়ণ শক্তি (E_a) কমিয়ে দেয়। তবে এটি সম্মুখ এবং পশ্চাৎ—উভয় বিক্রিয়ার গতিকেই ঠিক সমান অনুপাতে বাড়িয়ে দেয়। ফলে সাম্যাবস্থায় পৌঁছানোর সময় কমে যায় ঠিকই, কিন্তু উৎপাদ ও বিক্রিয়কের চূড়ান্ত অনুপাত বা উৎপাদন হার একই থাকে।',
   },
 ];
 
@@ -899,13 +904,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? '' : item.id)}
               aria-expanded={isOpen}
-              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-3.5 py-3.5 text-left hover:bg-white/60 dark:hover:bg-slate-800/60 sm:px-4"
             >
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
@@ -921,7 +926,7 @@ function WhyHowTab() {
               />
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/40 dark:text-slate-300">
+              <div className="border-t border-white/50 bg-white/45 px-3.5 py-3.5 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -1001,23 +1006,23 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="space-y-4 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <PracticalStepHeader
               step={1}
               title="পরীক্ষার মান ঠিক করুন"
-              hint="হেবার পদ্ধতিতে লেখচিত্রের অক্ষ, তাপমাত্রা ও চাপ নির্বাচন করুন"
+              hint="হেবার পদ্ধতিতে লেখচিত্রের অক্ষ, তাপমাত্রা ও চাপ ঠিক করুন"
               className="mb-0"
             />
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => setCurveMode('pressure')}
                 className={`min-h-[36px] rounded-xl px-3 text-xs font-bold ${
                   curveMode === 'pressure'
                     ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
-                    : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                    : 'bg-white/70 text-slate-800 dark:bg-slate-800/70 dark:text-slate-200'
                 }`}
               >
                 চাপ বনাম উৎপাদন
@@ -1028,7 +1033,7 @@ function PracticalTab() {
                 className={`min-h-[36px] rounded-xl px-3 text-xs font-bold ${
                   curveMode === 'temp'
                     ? 'bg-orange-600 text-white dark:bg-orange-500 dark:text-slate-950'
-                    : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                    : 'bg-white/70 text-slate-800 dark:bg-slate-800/70 dark:text-slate-200'
                 }`}
               >
                 তাপমাত্রা বনাম উৎপাদন
@@ -1038,7 +1043,7 @@ function PracticalTab() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <div className="mb-1 flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
                 <span>তাপমাত্রা (T)</span>
                 <span className="font-mono">{toBengaliNumber(T)} K</span>
               </div>
@@ -1053,7 +1058,7 @@ function PracticalTab() {
               />
             </label>
             <label className="block">
-              <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <div className="mb-1 flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
                 <span>চাপ (P)</span>
                 <span className="font-mono">{toBengaliNumber(P)} atm</span>
               </div>
@@ -1070,9 +1075,9 @@ function PracticalTab() {
           </div>
         </div>
 
-        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+        <div className="border-t border-white/50 pt-3 dark:border-white/10">
           <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={addReading}
@@ -1084,14 +1089,14 @@ function PracticalTab() {
             <button
               type="button"
               onClick={fillSeries}
-              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+              className="min-h-[42px] rounded-xl border border-white/60 bg-white/70 px-3.5 text-xs font-semibold text-slate-800 hover:bg-white dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-100"
             >
               আদর্শ বক্ররেখা তৈরি করুন
             </button>
             <button
               type="button"
               onClick={() => setReadings([])}
-              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-white/60 bg-white/55 px-3 text-xs font-semibold text-slate-700 hover:bg-white dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>রিসেট</span>
@@ -1101,9 +1106,9 @@ function PracticalTab() {
       </div>
 
       {/* Step 3: SVG Curve */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
+      <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" />
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[320px]">
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[300px]">
           {[0, 25, 50, 75, 100].map((v) => {
             const y = toY(v);
             return (
@@ -1153,41 +1158,43 @@ function PracticalTab() {
       </div>
 
       {/* Observation Table */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
-        <table className="w-full min-w-[380px] text-left text-xs">
-          <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-400">
-            <tr>
-              <th className="px-3.5 py-2.5 font-semibold">#</th>
-              <th className="px-3.5 py-2.5 font-semibold">তাপমাত্রা (T)</th>
-              <th className="px-3.5 py-2.5 font-semibold">চাপ (P)</th>
-              <th className="px-3.5 py-2.5 font-semibold">NH₃ উৎপাদন (%)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/70">
-            {readings.length === 0 ? (
+      <div className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="bg-white/60 text-slate-700 dark:bg-slate-950/40 dark:text-slate-200">
               <tr>
-                <td colSpan={4} className="px-4 py-5 text-center text-slate-500 dark:text-slate-400">
-                  স্লাইডার পরিবর্তন করে <strong>“রিডিং নিন”</strong> বাটনে চাপ দিন।
-                </td>
+                <th className="px-2 py-2 font-semibold">#</th>
+                <th className="px-2 py-2 font-semibold">তাপমাত্রা (T)</th>
+                <th className="px-2 py-2 font-semibold">চাপ (P)</th>
+                <th className="px-2 py-2 font-semibold">NH₃ (%)</th>
               </tr>
-            ) : (
-              sorted.map((row, idx) => (
-                <tr key={row.uid}>
-                  <td className="px-3.5 py-2 font-mono text-slate-500">{toBengaliNumber(idx + 1)}</td>
-                  <td className="px-3.5 py-2 font-mono tabular-nums text-slate-800 dark:text-slate-200">
-                    {toBengaliNumber(row.T)} K
-                  </td>
-                  <td className="px-3.5 py-2 font-mono tabular-nums text-slate-800 dark:text-slate-200">
-                    {toBengaliNumber(row.P)} atm
-                  </td>
-                  <td className="px-3.5 py-2 font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
-                    {formatBn(row.y, 1)}%
+            </thead>
+            <tbody className="divide-y divide-slate-200/60 dark:divide-white/10">
+              {readings.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-5 text-center text-slate-600 dark:text-slate-300">
+                    স্লাইডার পরিবর্তন করে <strong>“রিডিং নিন”</strong> বাটনে চাপ দিন।
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                sorted.map((row, idx) => (
+                  <tr key={row.uid}>
+                    <td className="px-2 py-2 font-mono font-semibold text-slate-700 dark:text-slate-200">{toBengaliNumber(idx + 1)}</td>
+                    <td className="px-2 py-2 font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-100">
+                      {toBengaliNumber(row.T)} K
+                    </td>
+                    <td className="px-2 py-2 font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-100">
+                      {toBengaliNumber(row.P)} atm
+                    </td>
+                    <td className="px-2 py-2 font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                      {formatBn(row.y, 1)}%
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -1200,47 +1207,47 @@ function PracticalTab() {
 function ApplicationTab() {
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
           <Factory className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             ইউরিয়া সার কারখানায় অ্যামোনিয়া উৎপাদন
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          বাংলাদেশের কৃষি ও খাদ্য নিরাপত্তায় ইউরিয়া সারের মূল কাঁচামাল NH₃। হেবার-বশ পদ্ধতিতে ২০০ atm চাপ, ৪৫০–৫০০°C তাপমাত্রা ও Fe প্রভাবক ব্যবহার করে উৎপন্ন অ্যামোনিয়াকে ঠান্ডা করে সরিয়ে নেওয়া হয়, ফলে লা-শাতেলিয়ার নীতি অনুযায়ী বিক্রিয়া ক্রমাগত ডানে চলে।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          বাংলাদেশের কৃষি ও খাদ্য নিরাপত্তায় ইউরিয়া সারের মূল কাঁচামাল NH₃। হেবার-বশ পদ্ধতিতে ২০০ atm চাপ, ৪৫০–৫০০°C তাপমাত্রা ও Fe প্রভাবক ব্যবহার করে তৈরি NH₃ ঠান্ডা করে সরিয়ে নেওয়া হয়, যেন বিক্রিয়া অনবরত ডানে চলতে থাকে।
         </p>
-        <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+        <div className="mt-3 rounded-xl border border-white/50 bg-white/60 px-3 py-2 font-mono text-[11px] font-semibold text-slate-800 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-100">
           N₂ + 3H₂ ⇌ 2NH₃  (ΔH = −92 kJ)
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-sky-600 dark:text-sky-400">
           <CupSoda className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             কোমল পানীয়ের বোতলে CO₂ সাম্যাবস্থা
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          উচ্চ চাপে বোতলজাত পানীয়ের ভেতরে CO₂ পানিতে দ্রবীভূত হয়ে কার্বনিক অ্যাসিড (H₂CO₃) সাম্যাবস্থায় থাকে। ঢাকনা খুললেই চাপ হঠাৎ কমে যায়—ফলে সাম্যাবস্থা বামে সরে গিয়ে ঝাঁঝালো CO₂ গ্যাস বুদবুদ আকারে বেরিয়ে আসে।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          উচ্চ চাপে বোতলজাত পানীয়ের ভেতর CO₂ পানিতে গুলে কার্বনিক অ্যাসিড (H₂CO₃) সাম্যাবস্থায় থাকে। ছিপি খুলতেই চাপ হঠাৎ কমে যায়—আর সাম্যাবস্থা বামে সরে গিয়ে ঝাঁঝালো CO₂ গ্যাস বুদবুদ হয়ে বেরিয়ে আসে।
         </p>
-        <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+        <div className="mt-3 rounded-xl border border-white/50 bg-white/60 px-3 py-2 font-mono text-[11px] font-semibold text-slate-800 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-100">
           CO₂(g) + H₂O(l) ⇌ H₂CO₃(aq)
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-rose-600 dark:text-rose-400">
           <HeartPulse className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             রক্তে অক্সিজেন-হিমোগ্লোবিন সাম্যাবস্থা
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          ফুসফুসে O₂-এর চাপ বেশি হওয়ায় সাম্যাবস্থা ডানে সরে অক্সিহিমোগ্লোবিন তৈরি হয়। আবার পেশি ও কোষে O₂-এর ঘনমাত্রা কম থাকায় সাম্যাবস্থা বামে সরে অক্সিজেন মুক্ত হয়ে কোষে পৌঁছে যায়। বেশি উচ্চতায় O₂ কমলে তাই শ্বাসকষ্ট হয়।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          ফুসফুসে O₂-এর চাপ বেশি বলে সাম্যাবস্থা ডানে সরে অক্সিহিমোগ্লোবিন গড়ে ওঠে। আবার পেশিতে অক্সিজেনের ঘনমাত্রা কম থাকায় সাম্যাবস্থা বামে সরে গিয়ে O₂ মুক্ত করে কোষে পৌঁছে দেয়। পাহাড়ের উঁচুতে O₂ কমে গেলে তাই শ্বাসকষ্ট হয়।
         </p>
-        <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+        <div className="mt-3 rounded-xl border border-white/50 bg-white/60 px-3 py-2 font-mono text-[11px] font-semibold text-slate-800 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-100">
           Hb + 4O₂ ⇌ Hb(O₂)₄
         </div>
       </div>

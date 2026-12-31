@@ -5,8 +5,10 @@ import { Check, Copy } from 'lucide-react';
 /**
  * Splits a multi-part equation on top-level `;` or `|` delimiters (ignoring delimiters
  * nested inside braces `{...}` or `\left ... \right` or `\|`).
+ * Also splits on top-level `\quad` or `\qquad` separators when a display formula is long
+ * so multi-part equations wrap cleanly onto separate lines on narrow phones.
  */
-function splitEquationParts(input) {
+function splitEquationParts(input, splitOnWideSpace = false) {
   const str = String(input ?? '').trim();
   if (!str) return [];
 
@@ -36,12 +38,90 @@ function splitEquationParts(input) {
       continue;
     }
 
+    if (splitOnWideSpace && braceDepth === 0 && ch === '\\') {
+      if (str.startsWith('\\qquad', i)) {
+        const trimmed = current.trim();
+        if (trimmed) parts.push(trimmed);
+        current = '';
+        i += 5;
+        continue;
+      }
+      if (str.startsWith('\\quad', i)) {
+        const trimmed = current.trim();
+        if (trimmed) parts.push(trimmed);
+        current = '';
+        i += 4;
+        continue;
+      }
+    }
+
     current += ch;
   }
 
   const tail = current.trim();
   if (tail) parts.push(tail);
   return parts;
+}
+
+/**
+ * Splits a long single equation (>40 chars) at top-level `\implies` or `\iff`
+ * so wide multi-step derivations stack cleanly onto separate lines on 360px phones
+ * while keeping the arrow symbol visible at the start of each continuation line.
+ */
+function splitLongDerivationSteps(parts) {
+  const result = [];
+  for (const raw of parts) {
+    const str = String(raw ?? '').trim();
+    if (!str) continue;
+    if (str.length <= 40 || (!str.includes('\\implies') && !str.includes('\\iff'))) {
+      result.push(str);
+      continue;
+    }
+
+    let current = '';
+    let braceDepth = 0;
+    const subParts = [];
+
+    for (let i = 0; i < str.length; i += 1) {
+      const ch = str[i];
+      const prev = i > 0 ? str[i - 1] : '';
+
+      if (ch === '{' && prev !== '\\') {
+        braceDepth += 1;
+        current += ch;
+        continue;
+      }
+      if (ch === '}' && prev !== '\\') {
+        braceDepth = Math.max(0, braceDepth - 1);
+        current += ch;
+        continue;
+      }
+
+      if (braceDepth === 0 && ch === '\\') {
+        if (str.startsWith('\\implies', i) && !/[a-zA-Z]/.test(str[i + 8] || '')) {
+          const trimmed = current.trim();
+          if (trimmed) subParts.push(trimmed);
+          current = '\\implies ';
+          i += 7;
+          continue;
+        }
+        if (str.startsWith('\\iff', i) && !/[a-zA-Z]/.test(str[i + 4] || '')) {
+          const trimmed = current.trim();
+          if (trimmed) subParts.push(trimmed);
+          current = '\\iff ';
+          i += 3;
+          continue;
+        }
+      }
+
+      current += ch;
+    }
+
+    const last = current.trim();
+    if (last) subParts.push(last);
+    result.push(...(subParts.length > 0 ? subParts : [str]));
+  }
+  return result;
 }
 
 /**
@@ -71,8 +151,11 @@ function htmlToLatex(input) {
   // Convert common Unicode symbols into textbook KaTeX commands
   const replacements = [
     [/⇌/g, ' \\rightleftharpoons '],
+    [/⇔/g, ' \\iff '],
+    [/⇒/g, ' \\implies '],
     [/→/g, ' \\rightarrow '],
     [/←/g, ' \\leftarrow '],
+    [/⊕/g, ' \\oplus '],
     [/×/g, ' \\times '],
     [/·/g, ' \\cdot '],
     [/÷/g, ' \\div '],
@@ -153,14 +236,14 @@ function KatexLine({ expression, displayMode, className = '' }) {
     }
   }, [expression, displayMode]);
 
-  return <span ref={ref} className={className} />;
+  return <span ref={ref} className={`inline-block max-w-full ${className}`} />;
 }
 
 /**
  * Textbook-grade KaTeX equation renderer.
- * - Accepts explicit `latex` prop or auto-converts `html` (`<sup>`/`<sub>` + Unicode) into KaTeX.
- * - Multi-part equations separated by `;` or `|` automatically stack on clean lines.
- * - Mobile 360px safe: uses `overflow-x-auto max-w-full` and shows a subtle scroll hint ONLY when overflowing.
+ * - Auto-scales cleanly on narrow screens (`text-[13px] sm:text-base`) so formulas never clip.
+ * - Automatically wraps multi-part equations separated by `;`, `|`, `\quad`, or `\qquad` onto clean lines.
+ * - Falls back gracefully with subtle horizontal overflow only for extraordinarily long single tokens.
  */
 export function FormulaRenderer({
   latex,
@@ -171,63 +254,34 @@ export function FormulaRenderer({
   className = '',
 }) {
   const [copied, setCopied] = useState(false);
-  const [hasOverflow, setHasOverflow] = useState(false);
-  const scrollRef = useRef(null);
 
   const sourceLatex = useMemo(() => {
     if (typeof latex === 'string' && latex.trim()) return latex.trim();
     return htmlToLatex(html);
   }, [latex, html]);
 
-  const parts = useMemo(() => {
-    if (inline) return [sourceLatex];
-    const split = splitEquationParts(sourceLatex);
+  const inlineParts = useMemo(() => {
+    const split = splitEquationParts(sourceLatex, sourceLatex.length > 42);
     return split.length > 0 ? split : [sourceLatex];
-  }, [sourceLatex, inline]);
+  }, [sourceLatex]);
+
+  const displayParts = useMemo(() => {
+    const split = splitEquationParts(sourceLatex, true);
+    const stacked = splitLongDerivationSteps(split.length > 0 ? split : [sourceLatex]);
+    return stacked.length > 0 ? stacked : [sourceLatex];
+  }, [sourceLatex]);
 
   const useDisplayMode = display !== undefined ? display : !inline;
-
-  useEffect(() => {
-    if (inline) return undefined;
-    const node = scrollRef.current;
-    if (!node) return undefined;
-
-    let rafId = 0;
-    const measure = () => {
-      rafId = 0;
-      const overflowing = node.scrollWidth > node.clientWidth + 2;
-      setHasOverflow((prev) => (prev === overflowing ? prev : overflowing));
-    };
-
-    const scheduleMeasure = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(measure);
-    };
-
-    scheduleMeasure();
-
-    let observer = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(scheduleMeasure);
-      observer.observe(node);
-    }
-    window.addEventListener('resize', scheduleMeasure);
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      if (observer) observer.disconnect();
-      window.removeEventListener('resize', scheduleMeasure);
-    };
-  }, [inline, parts]);
 
   if (inline) {
     return (
       <span
-        className={`inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 align-middle ${className}`}
+        className={`formula-katex-responsive inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 align-middle text-[13px] sm:text-[14.5px] ${className}`}
       >
-        {splitEquationParts(sourceLatex).map((part, idx) => (
-          <span key={`p-${idx}`} className="inline-flex items-center gap-2">
+        {inlineParts.map((part, idx) => (
+          <span key={`p-${idx}`} className="inline-flex max-w-full flex-wrap items-center gap-1.5">
             {idx > 0 && !useDisplayMode && (
-              <span className="text-slate-400 dark:text-slate-500" aria-hidden="true">
+              <span className="text-slate-600 dark:text-slate-300" aria-hidden="true">
                 ;
               </span>
             )}
@@ -252,36 +306,39 @@ export function FormulaRenderer({
 
   return (
     <div
-      className={`relative w-full max-w-full rounded-2xl border border-slate-900/10 bg-white/95 px-3 py-4 text-center shadow-xs dark:border-white/10 dark:bg-slate-950/75 sm:px-6 sm:py-5 ${className}`}
+      className={`glass-subtle relative w-full max-w-full rounded-2xl px-3 py-3.5 text-center shadow-xs sm:px-5 sm:py-4.5 ${className}`}
     >
       {label && (
-        <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+        <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">{label}</p>
       )}
 
-      <div
-        ref={scrollRef}
-        className="formula-scroll-area w-full max-w-full overflow-x-auto px-3 py-2"
-      >
-        <div className="mx-auto flex min-w-fit flex-col items-center justify-center gap-2 text-sm text-slate-900 dark:text-slate-50 sm:text-base">
-          {parts.map((part, idx) => (
-            <div key={`line-${idx}`} className="whitespace-nowrap px-1">
+      <div className="formula-katex-responsive formula-scroll-area w-full max-w-full overflow-x-auto px-1 py-1.5">
+        <div
+          className={`mx-auto flex w-full max-w-full items-center justify-center text-[13px] font-medium text-slate-900 dark:text-white sm:text-base ${
+            displayParts.length > 1 &&
+            displayParts.some(
+              (p) => p.length > 26 || p.startsWith('\\implies') || p.startsWith('\\iff')
+            )
+              ? 'flex-col gap-y-2'
+              : 'flex-wrap gap-x-4 gap-y-2.5'
+          }`}
+        >
+          {displayParts.map((part, idx) => (
+            <div
+              key={`line-${idx}`}
+              className="flex max-w-full flex-col items-center justify-center"
+            >
               <KatexLine expression={part} displayMode={useDisplayMode} />
             </div>
           ))}
         </div>
       </div>
 
-      {hasOverflow && (
-        <p className="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-          ← ডানে-বামে স্ক্রল করে পুরো সূত্র দেখুন →
-        </p>
-      )}
-
       <button
         type="button"
         onClick={handleCopy}
         aria-label="সূত্র কপি করুন"
-        className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+        className="glass-pill mt-2.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800"
       >
         {copied ? (
           <>

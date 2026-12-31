@@ -5,19 +5,19 @@ import { Info } from 'lucide-react';
  * Optionally displays a compact row of live numeric readouts below the hint.
  */
 export function GuidedBanner({
-  title = 'কীভাবে পরীক্ষা করবেন?',
+  title = 'যেভাবে পরীক্ষা করবেন:',
   text,
   readouts = [],
   className = '',
 }) {
   return (
     <div className={`space-y-2.5 ${className}`}>
-      <div className="flex items-start gap-2.5 rounded-xl border border-sky-200/90 bg-sky-50/75 px-3.5 py-2.5 text-xs leading-relaxed text-sky-950 dark:border-sky-900/70 dark:bg-sky-950/35 dark:text-sky-100 sm:text-[13px]">
+      <div className="flex items-start gap-2.5 rounded-xl border border-sky-200/80 bg-sky-50/75 px-3.5 py-2.5 text-xs leading-relaxed text-slate-900 backdrop-blur-md dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-slate-100 sm:text-[13px]">
         <Info
-          className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400"
+          className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-300"
           aria-hidden="true"
         />
-        <p className="min-w-0">
+        <p className="min-w-0 font-normal">
           <span className="font-bold text-sky-900 dark:text-sky-200">{title}</span>{' '}
           <span>{text}</span>
         </p>
@@ -36,19 +36,19 @@ export function GuidedBanner({
           {readouts.map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80"
+              className="glass-pill rounded-xl px-2.5 py-2 text-center"
             >
-              <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200">
                 {item.label}
               </p>
               <p
                 className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${
-                  item.toneClass ?? 'text-slate-900 dark:text-slate-50'
+                  item.toneClass ?? 'text-slate-900 dark:text-white'
                 }`}
               >
                 {item.value}
                 {item.unit ? (
-                  <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                  <span className="ml-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                     {item.unit}
                   </span>
                 ) : null}
@@ -62,9 +62,9 @@ export function GuidedBanner({
 }
 
 const STEP_TONES = {
-  1: 'border-sky-200 bg-sky-100/90 text-sky-900 dark:border-sky-800/70 dark:bg-sky-500/20 dark:text-sky-200',
-  2: 'border-indigo-200 bg-indigo-100/90 text-indigo-900 dark:border-indigo-800/70 dark:bg-indigo-500/20 dark:text-indigo-200',
-  3: 'border-emerald-200 bg-emerald-100/90 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-500/20 dark:text-emerald-200',
+  1: 'border-sky-300/80 bg-sky-100/90 text-sky-950 dark:border-sky-400/35 dark:bg-sky-500/20 dark:text-sky-100',
+  2: 'border-indigo-300/80 bg-indigo-100/90 text-indigo-950 dark:border-indigo-400/35 dark:bg-indigo-500/20 dark:text-indigo-100',
+  3: 'border-emerald-300/80 bg-emerald-100/90 text-emerald-950 dark:border-emerald-400/35 dark:bg-emerald-500/20 dark:text-emerald-100',
 };
 
 const BENGALI_STEP_NUM = {
@@ -88,14 +88,15 @@ export function PracticalStepHeader({ step, title, hint, className = '' }) {
         {badge}
       </span>
       <div className="min-w-0">
-        <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+        <h4 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
           {title}
         </h4>
         {hint ? (
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">{hint}</p>
+          <p className="text-[11.5px] font-normal leading-snug text-slate-700 dark:text-slate-200">
+            {hint}
+          </p>
         ) : null}
       </div>
     </div>
   );
 }
-

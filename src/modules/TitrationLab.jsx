@@ -541,36 +541,36 @@ function SimulationTab() {
 
       {/* Live Readouts right below Canvas */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">যোগকৃত NaOH (Vb)</p>
-          <p className="font-mono text-base font-bold tabular-nums text-sky-600 dark:text-sky-400">
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">যোগকৃত NaOH (Vb)</p>
+          <p className="font-mono text-base font-semibold tabular-nums text-sky-700 dark:text-sky-300">
             {formatBn(Vb, 1)} mL
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">বর্তমান pH</p>
-          <p className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">বর্তমান pH</p>
+          <p className="font-mono text-base font-semibold tabular-nums text-slate-800 dark:text-slate-100">
             {formatBn(pH, 2)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">তাত্ত্বিক প্রশমন বিন্দু</p>
-          <p className="font-mono text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">তাত্ত্বিক প্রশমন বিন্দু</p>
+          <p className="font-mono text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
             {formatBn(eqVol, 1)} mL
           </p>
         </div>
-        <div className={`flex flex-col justify-center rounded-xl border p-3 ${statusClass}`}>
+        <div className={`flex flex-col justify-center rounded-xl border p-2.5 backdrop-blur-md sm:p-3.5 ${statusClass}`}>
           <p className="text-[10px] opacity-80">দ্রবণের অবস্থা</p>
-          <p className="text-xs font-extrabold">{statusText}</p>
+          <p className="text-xs font-bold">{statusText}</p>
         </div>
       </div>
 
       {/* Touch Action Controls */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="flex flex-wrap gap-1.5">
         <button
           type="button"
           onClick={() => addVolume(1.0)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 text-xs font-bold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
+          className="inline-flex min-h-[44px] flex-1 basis-[145px] items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 text-xs font-bold text-white shadow-xs hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
         >
           <Droplets className="h-4 w-4" aria-hidden="true" />
           <span>+ ১.০ mL যোগ করুন</span>
@@ -578,7 +578,7 @@ function SimulationTab() {
         <button
           type="button"
           onClick={() => addVolume(0.1)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-pink-600 px-3 text-xs font-bold text-white hover:bg-pink-700"
+          className="inline-flex min-h-[44px] flex-1 basis-[145px] items-center justify-center gap-1.5 rounded-xl bg-pink-600 px-3 text-xs font-bold text-white shadow-xs hover:bg-pink-700"
         >
           <Droplet className="h-4 w-4" aria-hidden="true" />
           <span>+ ০.১ mL ফোঁটা</span>
@@ -586,7 +586,7 @@ function SimulationTab() {
         <button
           type="button"
           onClick={() => setIsAuto((a) => !a)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+          className="inline-flex min-h-[44px] flex-1 basis-[135px] items-center justify-center gap-1.5 rounded-xl border border-white/60 bg-white/75 px-3 text-xs font-bold text-slate-800 backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
         >
           {isAuto ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
           <span>{isAuto ? 'বিরতি' : 'অটো টাইট্রেশন'}</span>
@@ -594,7 +594,7 @@ function SimulationTab() {
         <button
           type="button"
           onClick={reset}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
+          className="inline-flex min-h-[44px] flex-1 basis-[105px] items-center justify-center gap-1.5 rounded-xl border border-white/60 bg-white/60 px-3 text-xs font-bold text-slate-700 backdrop-blur-md hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span>রিসেট</span>
@@ -602,9 +602,9 @@ function SimulationTab() {
       </div>
 
       {/* Parameters */}
-      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80 md:grid-cols-2">
+      <div className="grid gap-3 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5 md:grid-cols-2">
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {[
               { id: 'hcl', label: 'তীব্র এসিড (HCl)' },
               { id: 'ch3cooh', label: 'দুর্বল এসিড (CH₃COOH)' },
@@ -616,10 +616,10 @@ function SimulationTab() {
                   setAcidType(a.id);
                   reset();
                 }}
-                className={`min-h-[40px] rounded-xl border px-2 text-xs font-bold ${
+                className={`min-h-[40px] flex-1 basis-[135px] rounded-xl border px-2.5 text-xs font-bold transition-all ${
                   acidType === a.id
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                    ? 'border-slate-900 bg-slate-900 text-white shadow-xs dark:border-white/80 dark:bg-slate-100 dark:text-slate-900'
+                    : 'border-white/60 bg-white/60 text-slate-700 hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
                 }`}
               >
                 {a.label}
@@ -627,7 +627,7 @@ function SimulationTab() {
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {[
               { id: 'phenolphthalein', label: 'ফেনলফথ্যালিন' },
               { id: 'methyl-orange', label: 'মিথাইল অরেঞ্জ' },
@@ -636,10 +636,10 @@ function SimulationTab() {
                 key={ind.id}
                 type="button"
                 onClick={() => setIndicator(ind.id)}
-                className={`min-h-[40px] rounded-xl border px-2 text-xs font-bold ${
+                className={`min-h-[40px] flex-1 basis-[135px] rounded-xl border px-2.5 text-xs font-bold transition-all ${
                   indicator === ind.id
-                    ? 'border-pink-500 bg-pink-50 text-pink-900 dark:bg-pink-950/50 dark:text-pink-200'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                    ? 'border-pink-500 bg-pink-50/90 text-pink-900 shadow-xs dark:border-pink-400 dark:bg-pink-950/60 dark:text-pink-100'
+                    : 'border-white/60 bg-white/60 text-slate-700 hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
                 }`}
               >
                 {ind.label}
@@ -650,7 +650,7 @@ function SimulationTab() {
 
         <div className="space-y-3">
           <label className="block">
-            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>এসিডের ঘনমাত্রা (Sₐ, ২৫ mL)</span>
               <span className="font-mono">{Sa.toFixed(2)} M</span>
             </div>
@@ -668,7 +668,7 @@ function SimulationTab() {
             />
           </label>
           <label className="block">
-            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>প্রমাণ ক্ষার NaOH (S_b)</span>
               <span className="font-mono">{Sb.toFixed(2)} M</span>
             </div>
@@ -689,8 +689,8 @@ function SimulationTab() {
       </div>
 
       {/* Secondary Live Titration pH Curve SVG below controls */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
-        <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+      <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
+        <p className="mb-2 text-xs font-bold text-slate-900 dark:text-white">
           টাইট্রেশন বক্ররেখা: ব্যয়িত NaOH আয়তন (Vb) বনাম pH
         </p>
         {(() => {
@@ -761,32 +761,32 @@ const STEPS = [
     title: 'মোল সংখ্যা ও তুল্য সংখ্যা (Equivalent Factor)',
     explanation: 'প্রশমন বিক্রিয়ায় অ্যাসিড থেকে উৎপন্ন H⁺ এবং ক্ষার থেকে উৎপন্ন OH⁻ এর মোল সংখ্যা অবশ্যই সমান হতে হবে।',
     formulaHtml: 'n<sub>H+</sub> = n<sub>OH−</sub>  ⇒  n<sub>a</sub> · e<sub>a</sub> = n<sub>b</sub> · e<sub>b</sub>',
-    formulaLatex: 'n_{\\text{H}^+} = n_{\\text{OH}^-} \\Rightarrow n_a e_a = n_b e_b',
-    note: 'HCl ও NaOH এর ক্ষেত্রে e = 1; H₂SO₄ এর ক্ষেত্রে eₐ = 2।',
+    formulaLatex: 'n_{\\text{H}^+} = n_{\\text{OH}^-} ; n_a e_a = n_b e_b',
+    note: 'HCl ও NaOH-এর জন্য e = 1; কিন্তু H₂SO₄ এর ক্ষেত্রে eₐ = 2।',
   },
   {
     step: 3,
     title: 'আয়তন ও মোলারিটির মাধ্যমে মোল প্রকাশ',
-    explanation: 'nₐ = (Vₐ Sₐ) / 1000 এবং n_b = (V_b S_b) / 1000 বসিয়ে দিলে উভয় পক্ষ থেকে ১০০০ বাদ যায়।',
+    explanation: 'এবার nₐ = (Vₐ Sₐ)/1000 এবং n_b = (V_b S_b)/1000 বসিয়ে দিলে দুই দিক থেকেই ১০০০ বাদ পড়ে যায়।',
     formulaHtml: '((V<sub>a</sub> S<sub>a</sub>) / 1000) · e<sub>a</sub> = ((V<sub>b</sub> S<sub>b</sub>) / 1000) · e<sub>b</sub>',
-    formulaLatex: '\\frac{V_a S_a}{1000}\\cdot e_a = \\frac{V_b S_b}{1000}\\cdot e_b',
-    note: 'উভয় আয়তন একই এককে (mL) থাকলে কোনো একক রূপান্তর লাগে না।',
+    formulaLatex: '\\frac{V_a S_a}{1000}\\cdot e_a ; = \\frac{V_b S_b}{1000}\\cdot e_b',
+    note: 'দুই আয়তন একই এককে (mL) থাকলে কোনো একক বদলানোর ঝামেলা থাকে না।',
   },
   {
     step: 4,
     title: 'টাইট্রেশন প্রশমন সূত্র (Neutralization Law)',
-    explanation: 'চূড়ান্ত প্রশমন বিন্দুতে অ্যাসিড ও ক্ষারের তুল্যাঙ্ক সমান হওয়ার সাধারণ সমীকরণ:',
+    explanation: 'চূড়ান্ত প্রশমন বিন্দুতে এসিড আর ক্ষারের তুল্যাঙ্ক সমান হওয়ার সাধারণ সমীকরণটি হলো:',
     formulaHtml: 'V<sub>a</sub> S<sub>a</sub> e<sub>a</sub> = V<sub>b</sub> S<sub>b</sub> e<sub>b</sub>',
     formulaLatex: 'V_a S_a e_a = V_b S_b e_b',
-    note: 'যেকোনো অম্ল-ক্ষার টাইট্রেশনে প্রযোজ্য।',
+    note: 'সব ধরনের অম্ল-ক্ষার টাইট্রেশনেই এই সূত্র খাটে।',
   },
   {
     step: 5,
     title: 'অজানা অ্যাসিডের ঘনমাত্রা নির্ণয়',
-    explanation: 'HCl বনাম NaOH বিক্রিয়ায় eₐ = e_b = 1 হওয়ায় অজানা Sₐ সরাসরি নির্ণয় করা যায়।',
+    explanation: 'HCl বনাম NaOH বিক্রিয়ায় eₐ = e_b = 1 হওয়ায় অজানা Sₐ খুব সহজেই বের করা যায়।',
     formulaHtml: 'S<sub>a</sub> = (V<sub>b</sub> · S<sub>b</sub>) / V<sub>a</sub>',
     formulaLatex: 'S_a = \\frac{V_b \\cdot S_b}{V_a}',
-    note: 'Vₐ = 25.0 mL এবং S_b = 0.10 M হলে কেবল ব্যয়িত NaOH-এর আয়তন জানলেই Sₐ পাওয়া যায়।',
+    note: 'Vₐ = 25.0 mL এবং S_b = 0.10 M হলে শুধু ব্যয়িত NaOH-এর আয়তন দেখেই Sₐ বলে দেওয়া যায়।',
   },
 ];
 
@@ -795,21 +795,21 @@ function DerivationTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/75 px-3 py-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:px-4">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             মোলারিটি ও টাইট্রেশন প্রশমন সূত্রের প্রতিপাদন
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(STEPS.length)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             disabled={visible <= 1}
             onClick={() => setVisible((s) => Math.max(1, s - 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 disabled:opacity-45 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/60 bg-white/65 px-3 text-xs font-semibold text-slate-800 disabled:opacity-45 dark:border-white/15 dark:bg-slate-800/65 dark:text-slate-100"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>পূর্ববর্তী</span>
@@ -818,7 +818,7 @@ function DerivationTab() {
             type="button"
             disabled={visible >= STEPS.length}
             onClick={() => setVisible((s) => Math.min(STEPS.length, s + 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 text-xs font-bold text-white disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 text-xs font-bold text-white shadow-xs disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950"
           >
             <span>পরবর্তী ধাপ</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -826,7 +826,7 @@ function DerivationTab() {
         </div>
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/80">
         <div
           className="h-full rounded-full bg-sky-600 transition-all duration-300 dark:bg-sky-400"
           style={{ width: `${(visible / STEPS.length) * 100}%` }}
@@ -837,7 +837,7 @@ function DerivationTab() {
         {STEPS.slice(0, visible).map((item) => (
           <div
             key={item.step}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-800/80"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2.5">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 font-mono text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950">
@@ -845,11 +845,11 @@ function DerivationTab() {
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
             </div>
-            <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {item.explanation}
             </p>
-            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
-            <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3 text-[13px] sm:text-base" />
+            <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">{item.note}</p>
           </div>
         ))}
       </div>
@@ -889,16 +889,16 @@ function WhyHowTab() {
         return (
           <div
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? '' : item.id)}
               aria-expanded={isOpen}
-              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-white/60 dark:hover:bg-slate-800/60 sm:px-4"
             >
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100/90 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                   {toBengaliNumber(idx + 1)}
                 </span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white">{item.q}</span>
@@ -911,7 +911,7 @@ function WhyHowTab() {
               />
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/40 dark:text-slate-300">
+              <div className="border-t border-white/50 bg-white/50 px-3 py-3 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -984,7 +984,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="space-y-3 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <PracticalStepHeader
             step={1}
@@ -995,7 +995,7 @@ function PracticalTab() {
           <button
             type="button"
             onClick={newSample}
-            className="min-h-[38px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            className="min-h-[38px] rounded-xl border border-white/60 bg-white/75 px-3 text-xs font-bold text-slate-800 hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
           >
             নতুন নমুনা নিন
           </button>
@@ -1013,27 +1013,27 @@ function PracticalTab() {
           isDark={isDark}
         />
 
-        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+        <div className="border-t border-white/50 pt-3 dark:border-white/10">
           <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" hint="হালকা গোলাপি বর্ণ আসা পর্যন্ত NaOH যোগ করুন" />
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => addVol(1.0)}
-              className="min-h-[44px] rounded-xl bg-sky-600 px-3 text-xs font-bold text-white"
+              className="min-h-[44px] flex-1 basis-[115px] rounded-xl bg-sky-600 px-3 text-xs font-bold text-white shadow-xs"
             >
               + ১.০ mL
             </button>
             <button
               type="button"
               onClick={() => addVol(0.1)}
-              className="min-h-[44px] rounded-xl bg-pink-600 px-3 text-xs font-bold text-white"
+              className="min-h-[44px] flex-1 basis-[125px] rounded-xl bg-pink-600 px-3 text-xs font-bold text-white shadow-xs"
             >
               + ০.১ mL ফোঁটা
             </button>
             <button
               type="button"
               onClick={recordReading}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white"
+              className="inline-flex min-h-[44px] flex-1 basis-[125px] items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white shadow-xs"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>রিডিং নিন</span>
@@ -1041,7 +1041,7 @@ function PracticalTab() {
             <button
               type="button"
               onClick={() => setVb(0)}
-              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+              className="min-h-[44px] flex-1 basis-[95px] rounded-xl border border-white/60 bg-white/75 px-3 text-xs font-bold text-slate-800 hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
             >
               রিসেট
             </button>
@@ -1052,42 +1052,42 @@ function PracticalTab() {
       <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" className="mb-0" />
 
       {/* Observation table */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 dark:border-slate-700">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
+      <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70">
+        <div className="flex items-center justify-between border-b border-white/50 px-3 py-2.5 dark:border-white/10 sm:px-4">
+          <span className="text-xs font-bold text-slate-900 dark:text-white">
             টাইট্রেশন পর্যবেক্ষণ সারণি
           </span>
           {logs.length > 0 && (
             <button
               type="button"
               onClick={() => setLogs([])}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> মুছুন
             </button>
           )}
         </div>
-        <table className="w-full min-w-[380px] text-left text-xs">
-          <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-400">
+        <table className="w-full text-left text-xs sm:text-sm">
+          <thead className="bg-white/60 text-slate-700 dark:bg-slate-950/50 dark:text-slate-300">
             <tr>
-              <th className="px-3.5 py-2 font-semibold">প্রারম্ভিক পাঠ (mL)</th>
-              <th className="px-3.5 py-2 font-semibold">অন্তিম পাঠ (mL)</th>
-              <th className="px-3.5 py-2 font-semibold">ব্যয়িত NaOH আয়তন V_b</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">প্রারম্ভিক (mL)</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">অন্তিম (mL)</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">ব্যয়িত V_b</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/70">
+          <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700/60">
             {logs.length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-4 py-4 text-center text-slate-500 dark:text-slate-400">
-                  গোলাপি বর্ণ আসা পর্যন্ত NaOH যোগ করে <strong>“রিডিং নিন”</strong> বাটনে চাপ দিন।
+                <td colSpan={3} className="px-3 py-4 text-center text-slate-600 dark:text-slate-300">
+                  হালকা গোলাপি রঙ আসা পর্যন্ত NaOH যোগ করে <strong>“রিডিং নিন”</strong> বাটনে চাপ দিন।
                 </td>
               </tr>
             ) : (
               logs.map((row) => (
                 <tr key={row.uid}>
-                  <td className="px-3.5 py-2 font-mono">{row.start.toFixed(1)}</td>
-                  <td className="px-3.5 py-2 font-mono">{row.end.toFixed(1)}</td>
-                  <td className="px-3.5 py-2 font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                  <td className="px-2 py-2 font-mono text-slate-800 dark:text-slate-200 sm:px-3">{row.start.toFixed(1)}</td>
+                  <td className="px-2 py-2 font-mono text-slate-800 dark:text-slate-200 sm:px-3">{row.end.toFixed(1)}</td>
+                  <td className="px-2 py-2 font-mono font-semibold text-emerald-700 dark:text-emerald-300 sm:px-3">
                     {row.used.toFixed(1)} mL
                   </td>
                 </tr>
@@ -1098,8 +1098,8 @@ function PracticalTab() {
       </div>
 
       {/* Verification form */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-        <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
+        <p className="mb-2 text-xs font-bold text-slate-900 dark:text-white">
           আপনার হিসাবকৃত Sₐ = (V_b × ০.১০) / ২৫ যাচাই করুন:
         </p>
         <div className="flex flex-wrap gap-2">
@@ -1109,12 +1109,12 @@ function PracticalTab() {
             placeholder="যেমন: 0.09"
             value={guess}
             onChange={(e) => setGuess(e.target.value)}
-            className="min-h-[42px] flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+            className="min-h-[42px] flex-1 rounded-xl border border-white/60 bg-white/80 px-3 font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-white/15 dark:bg-slate-950/60 dark:text-white"
           />
           <button
             type="button"
             onClick={checkAnswer}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white dark:bg-slate-100 dark:text-slate-900"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white shadow-xs dark:bg-slate-100 dark:text-slate-900"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             <span>উত্তর যাচাই</span>
@@ -1142,40 +1142,40 @@ function PracticalTab() {
 
 function ApplicationTab() {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+    <div className="grid gap-3 md:grid-cols-3">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-sky-600 dark:text-sky-400">
           <Pill className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             ফার্মাসিউটিক্যাল ওষুধের মান নিয়ন্ত্রণ
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          অ্যাসপিরিন বা অ্যান্টাসিড ট্যাবলেটে সক্রিয় উপাদানের পরিমাণ ঠিক আছে কি না তা টাইট্রেশনের মাধ্যমে নিখুঁতভাবে পরীক্ষা করে তবেই ওষুধ বাজারে ছাড়া হয়।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          অ্যাসপিরিন বা অ্যান্টাসিড ট্যাবলেটে কার্যকর উপাদান একদম সঠিক মাত্রায় আছে কি না, তা টাইট্রেশনের মাধ্যমে যাচাই করেই কেবল ওষুধ বাজারে ছাড়া হয়।
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-amber-600 dark:text-amber-400">
           <Milk className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             দুধ ও ভিনেগারের অম্লতা পরীক্ষা
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          ভিনেগারে ৬–১০% ইথানয়িক অ্যাসিড ও দুধে ল্যাকটিক অ্যাসিডের পরিমাণ যাচাই করে খাদ্যপণ্যটি টাটকা ও খাওয়ার উপযোগী কি না তা খাদ্য শিল্পে টাইট্রেশন দিয়ে নির্ণয় করা হয়।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          ভিনেগারে ৬–১০% ইথানয়িক অ্যাসিড ও দুধে ল্যাকটিক অ্যাসিডের পরিমাণ মেপে খাবারটি টাটকা ও খাওয়ার উপযোগী কি না, তা খাদ্য শিল্পে টাইট্রেশন দিয়ে পরীক্ষা করা হয়।
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
           <Droplets className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             পানির ক্ষারকত্ব ও বিশুদ্ধতা বিশ্লেষণ
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          নদী ও পানীয় জলে দ্রবীভূত কার্বোনেট, বাইকার্বোনেট এবং আর্সেনিক বা খনিজ লবণের মাত্রা পরিমাপ করতে টাইট্রেশন অপরিহার্য পরিবেশগত পরীক্ষা পদ্ধতি।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          নদী ও পানীয় জলে দ্রবীভূত কার্বোনেট, বাইকার্বোনেট ও বিভিন্ন খনিজ লবণের মাত্রা মাপতে টাইট্রেশন পরিবেশ বিজ্ঞানের একটি অপরিহার্য পরীক্ষা।
         </p>
       </div>
     </div>

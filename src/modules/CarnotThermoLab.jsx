@@ -631,7 +631,7 @@ function SimulationTab() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover: cursor-pointer dark: dark:text-slate-200"
           >
             <RotateCcw className="h-4 w-4" />
             রিসেট
@@ -642,7 +642,7 @@ function SimulationTab() {
       {/* Synchronized Dual HTML5 Canvas */}
       <div
         ref={wrapperRef}
-        className="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950"
+        className="glass-subtle w-full overflow-hidden rounded-xl dark:"
       >
         <canvas
           ref={canvasRef}
@@ -653,28 +653,28 @@ function SimulationTab() {
 
       {/* Digital Readouts */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="text-xs text-slate-500 dark:text-slate-400">কর্মদক্ষতা (η)</div>
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
+          <div className="text-xs text-slate-700 dark:text-slate-200">কর্মদক্ষতা (η)</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
             {toBengaliNumber(formatNum(cycle.efficiencyPct, 1))}%
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="text-xs text-slate-500 dark:text-slate-400">নীট কাজ (W = Q₁−Q₂)</div>
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
+          <div className="text-xs text-slate-700 dark:text-slate-200">নীট কাজ (W = Q₁−Q₂)</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-blue-700 dark:text-sky-400">
             {toBengaliNumber(Math.round(cycle.W))} <span className="text-xs font-normal">J</span>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="text-xs text-slate-500 dark:text-slate-400">তাপ গ্রহণ / বর্জন</div>
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
+          <div className="text-xs text-slate-700 dark:text-slate-200">তাপ গ্রহণ / বর্জন</div>
           <div className="mt-1 font-mono text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">
             <span className="text-rose-600 dark:text-rose-400">{toBengaliNumber(Math.round(cycle.Q1))}</span>
             {' / '}
             <span className="text-blue-600 dark:text-blue-400">{toBengaliNumber(Math.round(cycle.Q2))}</span> J
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="text-xs text-slate-500 dark:text-slate-400">মোট এনট্রপি (ΔS)</div>
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
+          <div className="text-xs text-slate-700 dark:text-slate-200">মোট এনট্রপি (ΔS)</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-violet-700 dark:text-violet-400">
             ০ <span className="text-xs font-normal">J/K</span>
           </div>
@@ -693,7 +693,7 @@ function SimulationTab() {
               className={`min-h-[42px] rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer ${
                 active
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-sky-400 dark:bg-sky-500/20 dark:text-sky-200'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
+                  : 'border-white/60 bg-white/70 backdrop-blur-md text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-white/10/70 dark:text-slate-300'
               }`}
             >
               <span className="inline-block h-2 w-2 rounded-full mr-1.5" style={{ backgroundColor: s.color }} />
@@ -709,7 +709,7 @@ function SimulationTab() {
 
       {/* Temperature Sliders */}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-2.5 sm:p-3.5 dark:">
           <div className="mb-2 flex items-center justify-between">
             <label htmlFor="carnot-t1" className="text-sm font-medium text-slate-700 dark:text-slate-200">
               উৎস তাপমাত্রা (T₁)
@@ -732,13 +732,13 @@ function SimulationTab() {
             }}
             className="h-2 w-full cursor-pointer accent-rose-600"
           />
-          <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-400">
+          <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-600 dark:text-slate-300">
             <span>400 K</span>
             <span>1000 K</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-2.5 sm:p-3.5 dark:">
           <div className="mb-2 flex items-center justify-between">
             <label htmlFor="carnot-t2" className="text-sm font-medium text-slate-700 dark:text-slate-200">
               গ্রাহক তাপমাত্রা (T₂)
@@ -760,7 +760,7 @@ function SimulationTab() {
             }}
             className="h-2 w-full cursor-pointer accent-blue-600"
           />
-          <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-400">
+          <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-600 dark:text-slate-300">
             <span>150 K</span>
             <span>380 K (সর্বদা T₂ &lt; T₁)</span>
           </div>
@@ -785,13 +785,13 @@ const THERMO_DERIVATION = [
   },
   {
     title: 'ধাপ ৩: রুদ্ধতাপীয় সম্পর্কের প্রয়োগ',
-    formula: 'T<sub>1</sub>V<sub>2</sub><sup>γ−1</sup> = T<sub>2</sub>V<sub>3</sub><sup>γ−1</sup>   এবং   T<sub>1</sub>V<sub>1</sub><sup>γ−1</sup> = T<sub>2</sub>V<sub>4</sub><sup>γ−1</sup>  ⇒  V<sub>2</sub>/V<sub>1</sub> = V<sub>3</sub>/V<sub>4</sub>',
+    formula: 'T<sub>1</sub>V<sub>2</sub><sup>γ−1</sup> = T<sub>2</sub>V<sub>3</sub><sup>γ−1</sup> | T<sub>1</sub>V<sub>1</sub><sup>γ−1</sup> = T<sub>2</sub>V<sub>4</sub><sup>γ−1</sup> | ⇒ V<sub>2</sub>/V<sub>1</sub> = V<sub>3</sub>/V<sub>4</sub>',
     explanation:
       'দুটি রুদ্ধতাপীয় সমীকরণ ভাগ করলে পাওয়া যায় যে প্রসারণ ও সংকোচনের আয়তন অনুপাত সমান (V₂/V₁ = V₃/V₄)। তাই Q₂/Q₁ অনুপাতে লগারিদম অংশটি কেটে যায় এবং পাই Q₂/Q₁ = T₂/T₁।',
   },
   {
     title: 'ধাপ ৪: কার্নো ইঞ্জিনের কর্মদক্ষতা',
-    formula: 'η = (W / Q<sub>1</sub>) × 100% = (1 − Q<sub>2</sub>/Q<sub>1</sub>) × 100% = (1 − T<sub>2</sub>/T<sub>1</sub>) × 100%',
+    formula: 'η = (W / Q<sub>1</sub>) × 100% | = (1 − Q<sub>2</sub>/Q<sub>1</sub>) × 100% | = (1 − T<sub>2</sub>/T<sub>1</sub>) × 100%',
     explanation:
       'নীট কাজ W = Q₁ − Q₂ হওয়ায় কার্নো ইঞ্জিনের সর্বোচ্চ কর্মদক্ষতা কেবল উৎস (T₁) ও গ্রাহকের (T₂) পরম তাপমাত্রার ওপর নির্ভর করে, কার্যনির্বাহী পদার্থের ওপর নয়।',
   },
@@ -813,23 +813,23 @@ function DerivationTab() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             কার্নো কর্মদক্ষতা ও এনট্রপির প্রতিপাদন
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-700 dark:text-slate-200">
             ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(THERMO_DERIVATION.length)}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setVisible(THERMO_DERIVATION.length)}
             disabled={visible >= THERMO_DERIVATION.length}
-            className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-45 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle min-h-[38px] rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover: disabled:opacity-45 cursor-pointer dark: dark:text-slate-200"
           >
             সবগুলো দেখুন
           </button>
           <button
             type="button"
             onClick={() => setVisible(1)}
-            className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle min-h-[38px] rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover: cursor-pointer dark: dark:text-slate-200"
           >
             রিসেট
           </button>
@@ -840,7 +840,7 @@ function DerivationTab() {
         {THERMO_DERIVATION.slice(0, visible).map((step, i) => (
           <div
             key={step.title}
-            className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70"
+            className="glass-card rounded-xl p-3 sm:p-4 dark:"
           >
             <div className="mb-2 flex items-center gap-2">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-blue-100 font-mono text-xs font-bold text-blue-700 dark:bg-sky-900/60 dark:text-sky-300">
@@ -849,7 +849,7 @@ function DerivationTab() {
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{step.title}</h4>
             </div>
             <FormulaRenderer html={step.formula} label="" />
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
               {step.explanation}
             </p>
           </div>
@@ -898,13 +898,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70"
+            className="glass-card overflow-hidden rounded-xl dark:"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800"
+              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/50 cursor-pointer dark:hover:bg-white/10"
             >
               <span className="flex items-center gap-2.5 text-sm font-bold text-slate-900 dark:text-white">
                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-100 font-mono text-xs font-bold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
@@ -913,14 +913,14 @@ function WhyHowTab() {
                 {item.q}
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                className={`h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300 transition-transform ${
                   isOpen ? 'rotate-180 text-blue-600 dark:text-sky-400' : ''
                 }`}
               />
             </button>
             {isOpen && (
               <div className="border-t border-slate-100 px-4 pb-4 pt-3 dark:border-slate-700/70">
-                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item.a}</p>
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">{item.a}</p>
                 <div className="mt-3">
                   <FormulaRenderer html={item.formula} label="" />
                 </div>
@@ -979,7 +979,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <PracticalStepHeader
           step={1}
           title="পরীক্ষার মান ঠিক করুন"
@@ -1056,7 +1056,7 @@ function PracticalTab() {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <PracticalStepHeader
           step={3}
           title="পর্যবেক্ষণ সারণি ও গ্রাফ"
@@ -1077,35 +1077,35 @@ function PracticalTab() {
         </div>
 
         {rows.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-700 dark:text-slate-200 dark:border-slate-700 dark:bg-slate-900/50">
             ভিন্ন ভিন্ন T₁ (যেমন 400, 500, 650, 800, 1000, 1200 K) বেছে <strong>“রিডিং নিন”</strong> ক্লিক করুন।
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[400px] text-left text-xs">
+            <table className="w-full text-left text-[11px] sm:text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                  <th className="py-2 pr-2 font-semibold">ক্রম</th>
+                <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
+                  <th className="px-1.5 py-2 sm:px-2.5 font-semibold">ক্রম</th>
                   <th className="py-2 px-2 font-semibold">T₁ (K)</th>
                   <th className="py-2 px-2 font-semibold">T₂ (K)</th>
                   <th className="py-2 px-2 font-semibold">কর্মদক্ষতা η (%)</th>
-                  <th className="py-2 pl-2 text-right font-semibold">মুছুন</th>
+                  <th className="px-1.5 py-2 pl-2 text-right font-semibold">মুছুন</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-700/60">
                 {rows.map((r, i) => (
                   <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                    <td className="py-2 pr-2">{toBengaliNumber(i + 1)}</td>
+                    <td className="px-1.5 py-2 sm:px-2.5">{toBengaliNumber(i + 1)}</td>
                     <td className="py-2 px-2 font-semibold text-rose-700 dark:text-rose-400">{r.T1}</td>
                     <td className="py-2 px-2">{r.T2}</td>
                     <td className="py-2 px-2 font-bold text-emerald-700 dark:text-emerald-400">
                       {formatNum(r.eta, 1)}%
                     </td>
-                    <td className="py-2 pl-2 text-right">
+                    <td className="px-1.5 py-2 pl-2 text-right">
                       <button
                         type="button"
                         onClick={() => setRows((prev) => prev.filter((item) => item.id !== r.id))}
-                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        className="rounded p-1 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                         aria-label="মুছুন"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1120,7 +1120,7 @@ function PracticalTab() {
       </div>
 
       {/* Asymptotic SVG Curve */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             T₁ বনাম কর্মদক্ষতা (η%) লেখচিত্র (অসীমতট রেখা)
@@ -1243,17 +1243,17 @@ function ApplicationTab() {
   return (
     <div className="grid gap-4 md:grid-cols-3">
       {/* Card 1: Car Engine */}
-      <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card flex flex-col rounded-xl p-3 sm:p-4 dark:">
         <div className="mb-3 flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
             <Car className="h-5 w-5" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">গাড়ির অন্তর্দহন ইঞ্জিন</h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">অটো ও ডিজেল চক্র</p>
+            <p className="text-[11px] text-slate-700 dark:text-slate-200">অটো ও ডিজেল চক্র</p>
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           জ্বালানি দহনে সৃষ্ট উচ্চ তাপমাত্রার গ্যাস পিস্টনকে ধাক্কা দিয়ে যান্ত্রিক কাজ উৎপন্ন করে। ঘর্ষণ ও এক্সহস্টে তাপ ক্ষয়ের কারণে বাস্তব পেট্রোল ইঞ্জিনের দক্ষতা মাত্র ২৫–৩০%।
         </p>
         <div className="mt-auto pt-4">
@@ -1264,17 +1264,17 @@ function ApplicationTab() {
       </div>
 
       {/* Card 2: Refrigerator & AC (Reverse Carnot) */}
-      <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card flex flex-col rounded-xl p-3 sm:p-4 dark:">
         <div className="mb-3 flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-sky-900/40 dark:text-sky-300">
             <Snowflake className="h-5 w-5" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">রেফ্রিজারেটর ও এসি</h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">বিপরীত কার্নো চক্র</p>
+            <p className="text-[11px] text-slate-700 dark:text-slate-200">বিপরীত কার্নো চক্র</p>
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           বিদ্যুৎ শক্তির সাহায্যে কাজ (W) করে শীতল প্রকোষ্ঠ (T₂) থেকে তাপ শোষণ করে উষ্ণ কক্ষে (T₁) বর্জন করা হয়। এর কার্যসহগ K = T₂ / (T₁ − T₂)।
         </p>
         <div className="mt-auto pt-4">
@@ -1302,17 +1302,17 @@ function ApplicationTab() {
       </div>
 
       {/* Card 3: Steam Turbine Power Plant */}
-      <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card flex flex-col rounded-xl p-3 sm:p-4 dark:">
         <div className="mb-3 flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
             <Factory className="h-5 w-5" />
           </div>
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">তাপবিদ্যুৎ কেন্দ্রের স্টিম টারবাইন</h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">উচ্চ তাপমাত্রা ও দক্ষতা</p>
+            <p className="text-[11px] text-slate-700 dark:text-slate-200">উচ্চ তাপমাত্রা ও দক্ষতা</p>
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           বয়লারে অতি-উত্তপ্ত বাষ্প (প্রায় ৮০০–৯০০ K) তৈরি করে টারবাইন ঘোরানো হয় এবং কন্ডেনসারে শীতল (প্রায় ৩১০ K) করা হয়। দক্ষতা বাড়াতে প্রকৌশলীরা T₁ যতটা সম্ভব বেশি রাখেন।
         </p>
         <div className="mt-auto pt-4">

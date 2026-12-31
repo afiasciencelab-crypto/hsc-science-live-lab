@@ -5,6 +5,8 @@ export interface TopicWorkspaceProps {
   topic: TopicWithContext;
   onGoHome: () => void;
   onSelectSubject: (subjectId: SubjectId) => void;
+  onOpenSolvedExamples?: (topicId: string) => void;
+  simulationFocusNonce?: number;
 }
 
 export function TopicWorkspace(props: TopicWorkspaceProps): JSX.Element;

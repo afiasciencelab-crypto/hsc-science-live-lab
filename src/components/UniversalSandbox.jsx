@@ -332,16 +332,16 @@ function SimulationTab({ topic, values, onChange, onReset }) {
         <RelationshipCanvas evaluation={evaluation} currentX={currentX} isDark={isDark} />
 
         {/* (b) Highlighted Live Result + KaTeX Substituted Equation */}
-        <div className="rounded-2xl border border-sky-200/90 bg-sky-50/55 p-3.5 dark:border-sky-900/70 dark:bg-sky-950/30 sm:p-4">
+        <div className="rounded-2xl border border-sky-200/80 bg-sky-50/70 p-3.5 backdrop-blur-md dark:border-sky-400/25 dark:bg-sky-500/12 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
             <div>
-              <p className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
+              <p className="text-xs font-bold text-sky-800 dark:text-sky-200">
                 লাইভ ফলাফল — {evaluation.resultLabel}
               </p>
-              <p className="font-mono text-xl font-extrabold tabular-nums text-slate-900 dark:text-white sm:text-2xl">
+              <p className="font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white sm:text-2xl">
                 {evaluation.formattedValue}
                 {evaluation.unit ? (
-                  <span className="ml-1.5 text-sm font-semibold text-sky-700 dark:text-sky-300">
+                  <span className="ml-1.5 text-sm font-semibold text-sky-800 dark:text-sky-300">
                     {evaluation.unit}
                   </span>
                 ) : null}
@@ -350,7 +350,7 @@ function SimulationTab({ topic, values, onChange, onReset }) {
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="glass-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:hover:bg-slate-800"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>রিসেট করুন</span>
@@ -365,7 +365,7 @@ function SimulationTab({ topic, values, onChange, onReset }) {
       </div>
 
       {/* ONE clean slider control panel immediately below Canvas */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="glass-subtle rounded-2xl p-3.5 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           {variables.map((variable, index) => {
             const color = BAR_COLORS[index % BAR_COLORS.length];
@@ -378,16 +378,16 @@ function SimulationTab({ topic, values, onChange, onReset }) {
                 <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
                   <label
                     htmlFor={sliderId}
-                    className="min-w-0 font-medium text-slate-800 dark:text-slate-200"
+                    className="min-w-0 font-semibold text-slate-900 dark:text-white"
                   >
-                    <span className={`font-mono font-semibold ${color.text}`}>
+                    <span className={`font-mono font-bold ${color.text}`}>
                       {variable.symbol}
                     </span>{' '}
-                    <span className="text-slate-700 dark:text-slate-300">— {variable.name}</span>
+                    <span className="text-slate-700 dark:text-slate-200">— {variable.name}</span>
                   </label>
-                  <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-slate-900 dark:text-slate-50 sm:text-sm">
+                  <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-slate-900 dark:text-white sm:text-sm">
                     {formatNumeric(current)}{' '}
-                    <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                       {variable.unit}
                     </span>
                   </span>
@@ -404,7 +404,7 @@ function SimulationTab({ topic, values, onChange, onReset }) {
                   className="h-2.5 w-full cursor-pointer accent-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:accent-sky-400"
                 />
 
-                <div className="flex justify-between font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
+                <div className="flex justify-between font-mono text-[10.5px] font-medium tabular-nums text-slate-700 dark:text-slate-200">
                   <span>{formatNumeric(variable.min)} {variable.unit}</span>
                   <span>{formatNumeric(variable.max)} {variable.unit}</span>
                 </div>
@@ -413,11 +413,11 @@ function SimulationTab({ topic, values, onChange, onReset }) {
           })}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 dark:border-white/10">
+          <p className="text-xs font-normal text-slate-700 dark:text-slate-200">
             রিডিং টেবিল ও ব্যবহারিক গ্রাফ তৈরি করতে উপরের “ভার্চুয়াল ব্যবহারিক” ট্যাবে যান।
           </p>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-sky-300">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-800 dark:text-sky-300">
             <Activity className="h-3.5 w-3.5" aria-hidden="true" />
             <span>রিয়েল-টাইম গণনা সচল</span>
           </span>
@@ -445,10 +445,10 @@ function FormulaTab({ topic }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-50">
+          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             ধাপে ধাপে সূত্র বিশ্লেষণ
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
             প্রকাশিত ধাপ: {toBengaliNumber(revealedCount)} / {toBengaliNumber(totalSteps)}টি
           </p>
         </div>
@@ -458,7 +458,7 @@ function FormulaTab({ topic }) {
             <button
               type="button"
               onClick={() => setRevealedCount(1)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="glass-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors hover:bg-white dark:hover:bg-slate-800"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>আবার শুরু</span>
@@ -468,7 +468,7 @@ function FormulaTab({ topic }) {
             <button
               type="button"
               onClick={() => setRevealedCount(totalSteps)}
-              className="inline-flex min-h-[40px] items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="glass-pill inline-flex min-h-[40px] items-center rounded-xl px-3.5 py-2 text-xs font-bold transition-colors hover:bg-white dark:hover:bg-slate-800"
             >
               সব ধাপ দেখুন
             </button>
@@ -477,8 +477,8 @@ function FormulaTab({ topic }) {
       </div>
 
       {/* Step 1: Main Formula */}
-      <div className="rounded-2xl border border-sky-200/80 bg-sky-50/50 p-5 dark:border-sky-900/70 dark:bg-sky-950/25">
-        <p className="text-xs font-semibold text-sky-700 dark:text-sky-300">
+      <div className="rounded-2xl border border-sky-200/80 bg-sky-50/70 p-3.5 backdrop-blur-md dark:border-sky-400/25 dark:bg-sky-500/12 sm:p-5">
+        <p className="text-xs font-bold text-sky-800 dark:text-sky-200">
           ধাপ {toBengaliNumber(1)} · মূল সমীকরণ
         </p>
         <div className="mt-3">
@@ -490,29 +490,29 @@ function FormulaTab({ topic }) {
       {variables.slice(0, Math.max(0, revealedCount - 1)).map((variable, idx) => (
         <div
           key={variable.symbol}
-          className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+          className="glass-subtle flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4"
         >
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 font-mono text-base font-bold text-slate-900 dark:bg-slate-800 dark:text-slate-50">
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/85 font-mono text-base font-bold text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white">
               {variable.symbol}
             </span>
             <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                 ধাপ {toBengaliNumber(idx + 2)} · রাশির পরিচয়
               </p>
-              <h4 className="mt-0.5 text-[15px] font-bold text-slate-900 dark:text-slate-50">
+              <h4 className="mt-0.5 text-[15px] font-bold text-slate-900 dark:text-white">
                 {variable.name}
               </h4>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                সাধারণ মান: <span className="font-mono font-semibold">{formatNumeric(variable.defaultVal)}</span>{' '}
+              <p className="mt-0.5 text-xs font-normal text-slate-700 dark:text-slate-200">
+                সাধারণ মান: <span className="font-mono font-bold">{formatNumeric(variable.defaultVal)}</span>{' '}
                 {variable.unit} · ব্যাপ্তি: {formatNumeric(variable.min)} থেকে {formatNumeric(variable.max)} {variable.unit}
               </p>
             </div>
           </div>
 
           <div className="shrink-0 sm:text-right">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">SI / প্রচলিত একক</p>
-            <p className="font-mono text-sm font-semibold text-sky-700 dark:text-sky-300">
+            <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">SI / প্রচলিত একক</p>
+            <p className="font-mono text-sm font-bold text-sky-800 dark:text-sky-300">
               {variable.unit}
             </p>
           </div>
@@ -521,20 +521,20 @@ function FormulaTab({ topic }) {
 
       {/* Final step: Synthesis */}
       {revealedCount >= totalSteps && (
-        <div className="rounded-2xl border border-emerald-200/90 bg-emerald-50/60 p-5 dark:border-emerald-900/70 dark:bg-emerald-950/25">
+        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/75 p-4 backdrop-blur-md dark:border-emerald-400/25 dark:bg-emerald-500/12 sm:p-5">
           <div className="flex items-start gap-3">
             <CheckCircle2
-              className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"
+              className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300"
               aria-hidden="true"
             />
             <div>
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <p className="text-xs font-bold text-emerald-800 dark:text-emerald-200">
                 ধাপ {toBengaliNumber(totalSteps)} · সারসংক্ষেপ
               </p>
-              <p className="mt-1 text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
+              <p className="mt-1 text-sm font-normal leading-relaxed text-slate-900 dark:text-white sm:text-[15px]">
                 {topic.shortDesc}
               </p>
-              <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+              <p className="mt-2 text-xs font-normal text-slate-700 dark:text-slate-200">
                 পরীক্ষায় গাণিতিক সমস্যা সমাধানের সময় সবগুলো রাশির একক একই পদ্ধতিতে (SI এককে) রূপান্তর করে সূত্রটিতে মান বসাতে হয়।
               </p>
             </div>
@@ -547,7 +547,7 @@ function FormulaTab({ topic }) {
         <button
           type="button"
           onClick={() => setRevealedCount((prev) => Math.min(totalSteps, prev + 1))}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 active:scale-[0.99] sm:w-auto"
+          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 px-6 py-3 text-[15px] font-bold text-white shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 active:scale-[0.99] sm:w-auto"
         >
           <span>পরবর্তী ধাপ (Next Step)</span>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -598,46 +598,46 @@ function WhyHowTab({ topic }) {
         return (
           <div
             key={section.key}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="glass-subtle overflow-hidden rounded-2xl"
           >
             <button
               type="button"
               onClick={() => setOpenKey(isOpen ? '' : section.key)}
               aria-expanded={isOpen}
-              className="flex min-h-[64px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 dark:hover:bg-slate-800/60"
+              className="flex min-h-[60px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 dark:hover:bg-white/5 sm:px-5"
             >
-              <div className="flex items-center gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 font-mono text-sm font-semibold text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100/90 font-mono text-sm font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
                   {toBengaliNumber(idx + 1)}
                 </span>
                 <div>
-                  <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-50">
+                  <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
                     {section.title}
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{section.subtitle}</p>
+                  <p className="text-xs font-medium text-slate-700 dark:text-slate-200">{section.subtitle}</p>
                 </div>
               </div>
               {isOpen ? (
-                <ChevronDown className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
+                <ChevronDown className="h-5 w-5 shrink-0 text-slate-700 dark:text-slate-200" aria-hidden="true" />
               ) : (
-                <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+                <ChevronRight className="h-5 w-5 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
               )}
             </button>
 
             {isOpen && (
-              <div className="border-t border-slate-100 px-5 pb-5 pt-4 text-[15px] leading-relaxed text-slate-700 dark:border-slate-800 dark:text-slate-300">
+              <div className="border-t border-slate-200/70 px-4 pb-4 pt-3.5 text-sm font-normal leading-relaxed text-slate-800 dark:border-white/10 dark:text-slate-100 sm:px-5 sm:pb-5 sm:text-[15px]">
                 <p>{section.body}</p>
                 {section.key === 'how' && topic.variables?.length > 0 && (
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  <div className="mt-3.5 grid gap-2 sm:grid-cols-2">
                     {topic.variables.map((v) => (
                       <div
                         key={v.symbol}
-                        className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs dark:bg-slate-800/60"
+                        className="rounded-xl border border-white/70 bg-white/60 px-3 py-2 text-xs dark:border-white/10 dark:bg-white/5"
                       >
-                        <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="font-mono font-bold text-slate-900 dark:text-white">
                           {v.symbol}
                         </span>{' '}
-                        <span className="text-slate-600 dark:text-slate-300">
+                        <span className="text-slate-700 dark:text-slate-200">
                           ({v.name}): {formatNumeric(v.min)} – {formatNumeric(v.max)} {v.unit}
                         </span>
                       </div>
@@ -721,9 +721,9 @@ function PracticalTab({ topic, values, onChange }) {
     .join(' ');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Quick Adjust & Record Panel */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60 sm:p-5">
+      <div className="glass-subtle rounded-2xl p-3.5 sm:p-5">
         <PracticalStepHeader
           step={1}
           title="পরীক্ষার মান ঠিক করুন"
@@ -737,13 +737,13 @@ function PracticalTab({ topic, values, onChange }) {
             return (
               <div key={v.symbol} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <label htmlFor={id} className="font-medium text-slate-700 dark:text-slate-300">
-                    <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  <label htmlFor={id} className="font-semibold text-slate-800 dark:text-slate-100">
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">
                       {v.symbol}
                     </span>{' '}
                     ({v.name})
                   </label>
-                  <span className="font-mono font-semibold tabular-nums text-sky-700 dark:text-sky-300">
+                  <span className="font-mono font-bold tabular-nums text-sky-800 dark:text-sky-300">
                     {formatNumeric(current)} {v.unit}
                   </span>
                 </div>
@@ -755,49 +755,49 @@ function PracticalTab({ topic, values, onChange }) {
                   step={step}
                   value={current}
                   onChange={(e) => onChange(v.symbol, parseFloat(e.target.value))}
-                  className="h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-sky-600 dark:bg-slate-700 dark:accent-sky-400"
+                  className="h-2.5 w-full cursor-pointer accent-sky-600 dark:accent-sky-400"
                 />
               </div>
             );
           })}
         </div>
 
-        <div className="mt-5 border-t border-slate-200/80 pt-4 dark:border-slate-800">
+        <div className="mt-5 border-t border-slate-200/70 pt-4 dark:border-white/10">
           <PracticalStepHeader
             step={2}
             title="রিডিং সংগ্রহ করুন"
             hint="বর্তমান মান সারণি ও গ্রাফে যোগ করতে নিচের বাটনে চাপ দিন।"
           />
-            <div className="mb-3 rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 text-xs font-bold text-sky-900 dark:border-sky-900/70 dark:bg-sky-950/35 dark:text-sky-200">
-              বর্তমান গণনাকৃত ফলাফল: <span className="font-mono text-sm">{evaluation.formattedValue} {evaluation.unit}</span> ({evaluation.resultLabel})
-            </div>
+          <div className="mb-3 rounded-xl border border-sky-200/80 bg-sky-50/75 px-3.5 py-2 text-xs font-bold text-sky-950 backdrop-blur-md dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-100">
+            বর্তমান গণনাকৃত ফলাফল: <span className="font-mono text-sm">{evaluation.formattedValue} {evaluation.unit}</span> ({evaluation.resultLabel})
+          </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleRecord}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 active:scale-[0.98]"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>রিডিং নিন (Record Reading)</span>
             </button>
 
-          {readings.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setReadings([])}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              <span>টেবিল পরিষ্কার করুন</span>
-            </button>
-          )}
+            {readings.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setReadings([])}
+                className="glass-pill inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <span>টেবিল পরিষ্কার করুন</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       {/* Auto-updating SVG Chart */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+      <div className="glass-subtle rounded-2xl p-3.5 sm:p-5">
         <PracticalStepHeader
           step={3}
           title="পর্যবেক্ষণ সারণি ও গ্রাফ"
@@ -805,10 +805,10 @@ function PracticalTab({ topic, values, onChange }) {
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
               পর্যবেক্ষণ লেখচিত্র
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
               রেকর্ডকৃত মান: {toBengaliNumber(readings.length)}টি রিডিং
             </p>
           </div>
@@ -818,7 +818,7 @@ function PracticalTab({ topic, values, onChange }) {
               value={selectedSymbol}
               onChange={(e) => setSelectedSymbol(e.target.value)}
               aria-label="লেখচিত্রের রাশি নির্বাচন করুন"
-              className="h-10 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-800 focus:border-sky-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="glass-pill h-10 rounded-xl px-3 text-xs font-semibold text-slate-900 focus:border-sky-500 focus:outline-none dark:text-white"
             >
               <option value="__result">ফলাফল — {evaluation.resultLabel}</option>
               {variables.map((v) => (
@@ -828,15 +828,15 @@ function PracticalTab({ topic, values, onChange }) {
               ))}
             </select>
 
-            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
+            <div className="glass-pill inline-flex rounded-xl p-0.5">
               <button
                 type="button"
                 onClick={() => setChartType('line')}
                 aria-label="লাইন চার্ট"
-                className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2.5 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-colors ${
                   chartType === 'line'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white'
                 }`}
               >
                 <LineChart className="h-3.5 w-3.5" aria-hidden="true" />
@@ -846,10 +846,10 @@ function PracticalTab({ topic, values, onChange }) {
                 type="button"
                 onClick={() => setChartType('bar')}
                 aria-label="বার চার্ট"
-                className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2.5 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-colors ${
                   chartType === 'bar'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-700 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white'
                 }`}
               >
                 <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -860,8 +860,8 @@ function PracticalTab({ topic, values, onChange }) {
         </div>
 
         {readings.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
-            লেখচিত্র দেখতে স্লাইডার পরিবর্তন করে উপরের <strong className="font-semibold text-slate-700 dark:text-slate-200">“রিডিং নিন”</strong> বাটনে ক্লিক করুন।
+          <div className="mt-4 rounded-xl border border-dashed border-slate-300/90 bg-white/40 px-4 py-10 text-center text-sm font-normal text-slate-700 dark:border-white/20 dark:bg-white/5 dark:text-slate-200">
+            লেখচিত্র দেখতে স্লাইডার পরিবর্তন করে উপরের <strong className="font-bold text-slate-900 dark:text-white">“রিডিং নিন”</strong> বাটনে ক্লিক করুন।
           </div>
         ) : (
           <div className="mt-4 overflow-x-auto">
@@ -970,20 +970,20 @@ function PracticalTab({ topic, values, onChange }) {
       </div>
 
       {/* Observation Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-800 sm:px-5">
-          <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-50">
+      <div className="glass-subtle overflow-hidden rounded-2xl">
+        <div className="border-b border-slate-200/70 px-4 py-3 dark:border-white/10 sm:px-5">
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
             পর্যবেক্ষণ ছক
           </h3>
         </div>
         {readings.length === 0 ? (
-          <p className="px-5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+          <p className="px-5 py-6 text-center text-sm font-normal text-slate-700 dark:text-slate-200">
             এখনো কোনো রিডিং যুক্ত করা হয়নি।
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold text-slate-600 dark:bg-slate-800/70 dark:text-slate-300">
+              <thead className="bg-white/60 text-xs font-bold text-slate-800 dark:bg-white/5 dark:text-slate-100">
                 <tr>
                   <th className="px-4 py-3">ক্রম</th>
                   {variables.map((v) => (
@@ -991,13 +991,13 @@ function PracticalTab({ topic, values, onChange }) {
                       {v.symbol} ({v.unit})
                     </th>
                   ))}
-                  <th className="px-4 py-3 text-sky-700 dark:text-sky-300">
+                  <th className="px-4 py-3 text-sky-800 dark:text-sky-300">
                     {evaluation.resultLabel} {evaluation.unit ? `(${evaluation.unit})` : ''}
                   </th>
                   <th className="px-4 py-3 text-right">মুছুন</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-slate-200/60 dark:divide-white/10">
                 {readings.map((row, index) => (
                   <tr key={row.id} className="text-slate-800 dark:text-slate-200">
                     <td className="px-4 py-2.5 font-mono font-medium tabular-nums">
@@ -1016,7 +1016,7 @@ function PracticalTab({ topic, values, onChange }) {
                         type="button"
                         onClick={() => handleRemoveRow(row.id)}
                         aria-label={`রিডিং ${index + 1} মুছুন`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-slate-300 dark:hover:bg-rose-500/20 dark:hover:text-rose-300"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1061,38 +1061,38 @@ function ApplicationTab({ topic }) {
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="glass-subtle rounded-2xl p-3.5 sm:p-5">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </span>
-          <div>
-            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-50">
+          <div className="min-w-0">
+            <h3 className="font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
               {topic.title} — বাস্তব প্রয়োগ ও গুরুত্ব
             </h3>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {topic.shortDesc}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3.5 md:grid-cols-3 sm:gap-4">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.title}
-              className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+              className="glass-subtle rounded-2xl p-3.5 sm:p-5"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <span className="glass-pill flex h-10 w-10 items-center justify-center rounded-xl text-sky-700 dark:text-sky-300">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <h4 className="font-display mt-3.5 text-base font-bold text-slate-900 dark:text-slate-50">
+              <h4 className="font-display mt-3.5 text-base font-bold text-slate-900 dark:text-white">
                 {card.title}
               </h4>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-2 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
                 {card.text}
               </p>
             </div>

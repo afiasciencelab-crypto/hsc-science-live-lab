@@ -329,7 +329,7 @@ function LogicCircuitCanvas({ gate, inputA, inputB, outputY }) {
   return (
     <div
       ref={wrapperRef}
-      className="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
+      className="glass-subtle w-full overflow-hidden rounded-xl dark:"
     >
       <canvas ref={canvasRef} className="block w-full" aria-label={`${gate.name} সার্কিট সিমুলেশন`} />
     </div>
@@ -359,7 +359,7 @@ function SimulationTab() {
               className={`min-h-[42px] rounded-lg border text-sm font-bold transition-colors cursor-pointer ${
                 active
                   ? 'border-blue-600 bg-blue-600 text-white dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  : 'border-white/60 bg-white/70 backdrop-blur-md text-slate-700 hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-slate-200'
               }`}
             >
               {g.id}
@@ -383,7 +383,7 @@ function SimulationTab() {
               className={`flex min-h-[58px] items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
                 inputA === 1
                   ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:border-emerald-500/80 dark:bg-emerald-950/40 dark:text-emerald-200'
-                  : 'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  : 'border-white/60 bg-white/70 backdrop-blur-md text-slate-800 dark:border-white/15 dark:bg-white/10 dark:text-slate-200'
               }`}
             >
               <div>
@@ -408,7 +408,7 @@ function SimulationTab() {
                 className={`flex min-h-[58px] items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${
                   inputB === 1
                     ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:border-emerald-500/80 dark:bg-emerald-950/40 dark:text-emerald-200'
-                    : 'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    : 'border-white/60 bg-white/70 backdrop-blur-md text-slate-800 dark:border-white/15 dark:bg-white/10 dark:text-slate-200'
                 }`}
               >
                 <div>
@@ -430,10 +430,10 @@ function SimulationTab() {
         </div>
 
         {/* Formula + Synchronized Truth Table */}
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="glass-card flex flex-col gap-3 rounded-xl p-3 sm:p-4 dark:">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">{gate.name}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-1 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
               {gate.desc}
             </p>
           </div>
@@ -444,9 +444,9 @@ function SimulationTab() {
             <div className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-200">
               সত্যক সারণি (Truth Table)
             </div>
-            <table className="w-full text-center text-sm font-mono">
+            <table className="w-full text-center text-xs sm:text-sm font-mono">
               <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                <tr className="border-b border-slate-200 text-xs text-slate-700 dark:text-slate-200 dark:border-slate-700">
                   <th className="py-1.5">A</th>
                   {gate.inputs === 2 && <th className="py-1.5">B</th>}
                   <th className="py-1.5">আউটপুট Y</th>
@@ -467,9 +467,9 @@ function SimulationTab() {
                           : 'text-slate-700 dark:text-slate-300'
                       }
                     >
-                      <td className="py-2">{row.a}</td>
-                      {gate.inputs === 2 && <td className="py-2">{row.b}</td>}
-                      <td className="py-2">
+                      <td className="px-1.5 py-2">{row.a}</td>
+                      {gate.inputs === 2 && <td className="px-1.5 py-2">{row.b}</td>}
+                      <td className="px-1.5 py-2">
                         <span
                           className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold ${
                             row.y === 1
@@ -535,23 +535,23 @@ function DerivationTab() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             বুলিয়ান বীজগণিত ও ডি-মরগানের উপপাদ্য
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-700 dark:text-slate-200">
             ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(LOGIC_DERIVATION.length)}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setVisible(LOGIC_DERIVATION.length)}
             disabled={visible >= LOGIC_DERIVATION.length}
-            className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-45 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle min-h-[38px] rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover: disabled:opacity-45 cursor-pointer dark: dark:text-slate-200"
           >
             সবগুলো দেখুন
           </button>
           <button
             type="button"
             onClick={() => setVisible(1)}
-            className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle min-h-[38px] rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover: cursor-pointer dark: dark:text-slate-200"
           >
             রিসেট
           </button>
@@ -562,7 +562,7 @@ function DerivationTab() {
         {LOGIC_DERIVATION.slice(0, visible).map((step, i) => (
           <div
             key={step.title}
-            className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70"
+            className="glass-card rounded-xl p-3 sm:p-4 dark:"
           >
             <div className="mb-2 flex items-center gap-2">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-blue-100 font-mono text-xs font-bold text-blue-700 dark:bg-sky-900/60 dark:text-sky-300">
@@ -571,7 +571,7 @@ function DerivationTab() {
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{step.title}</h4>
             </div>
             <FormulaRenderer html={step.formula} label="" />
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
               {step.explanation}
             </p>
           </div>
@@ -620,13 +620,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70"
+            className="glass-card overflow-hidden rounded-xl dark:"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800"
+              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/50 cursor-pointer dark:hover:bg-white/10"
             >
               <span className="flex items-center gap-2.5 text-sm font-bold text-slate-900 dark:text-white">
                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-100 font-mono text-xs font-bold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
@@ -635,14 +635,14 @@ function WhyHowTab() {
                 {item.q}
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                className={`h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300 transition-transform ${
                   isOpen ? 'rotate-180 text-blue-600 dark:text-sky-400' : ''
                 }`}
               />
             </button>
             {isOpen && (
               <div className="border-t border-slate-100 px-4 pb-4 pt-3 dark:border-slate-700/70">
-                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item.a}</p>
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">{item.a}</p>
                 <div className="mt-3">
                   <FormulaRenderer html={item.formula} label="" />
                 </div>
@@ -684,7 +684,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <PracticalStepHeader
           step={1}
           title="পরীক্ষার মান ঠিক করুন"
@@ -768,7 +768,7 @@ function PracticalTab() {
       </div>
 
       {/* Verified Truth Table */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <PracticalStepHeader
           step={3}
           title="পর্যবেক্ষণ সারণি ও যাচাই"
@@ -798,26 +798,26 @@ function PracticalTab() {
         )}
 
         {loggedRows.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-700 dark:text-slate-200 dark:border-slate-700 dark:bg-slate-900/50">
             ইনপুট {gate.inputs === 1 ? '(0, 1)' : '(00, 01, 10, 11)'} পরিবর্তন করে <strong>“রিডিং নিন”</strong> ক্লিক করে সত্যক সারণি পূরণ করুন।
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[300px] text-center font-mono text-sm">
+            <table className="w-full text-center font-mono text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                  <th className="py-2">ইনপুট A</th>
-                  {gate.inputs === 2 && <th className="py-2">ইনপুট B</th>}
-                  <th className="py-2">আউটপুট Y</th>
-                  <th className="py-2">অবস্থা</th>
+                <tr className="border-b border-slate-200 text-xs text-slate-700 dark:text-slate-200 dark:border-slate-700">
+                  <th className="px-1.5 py-2">ইনপুট A</th>
+                  {gate.inputs === 2 && <th className="px-1.5 py-2">ইনপুট B</th>}
+                  <th className="px-1.5 py-2">আউটপুট Y</th>
+                  <th className="px-1.5 py-2">অবস্থা</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
                 {loggedRows.map((r) => (
                   <tr key={r.key} className="text-slate-800 dark:text-slate-200">
-                    <td className="py-2">{r.a}</td>
-                    {gate.inputs === 2 && <td className="py-2">{r.b}</td>}
-                    <td className="py-2 font-bold">
+                    <td className="px-1.5 py-2">{r.a}</td>
+                    {gate.inputs === 2 && <td className="px-1.5 py-2">{r.b}</td>}
+                    <td className="px-1.5 py-2 font-bold">
                       <span
                         className={`inline-flex h-6 w-6 items-center justify-center rounded text-xs font-bold ${
                           r.y === 1 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
@@ -826,7 +826,7 @@ function PracticalTab() {
                         {r.y}
                       </span>
                     </td>
-                    <td className="py-2 font-sans text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    <td className="px-1.5 py-2 font-sans text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                       ✓ যাচাইকৃত
                     </td>
                   </tr>
@@ -848,7 +848,7 @@ function ApplicationTab() {
   return (
     <div className="grid gap-4 md:grid-cols-3">
       {/* Card 1: Smartphone Processor */}
-      <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card flex flex-col rounded-xl p-3 sm:p-4 dark:">
         <div className="mb-3 flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-sky-900/40 dark:text-sky-300">
             <Cpu className="h-5 w-5" />
@@ -857,16 +857,16 @@ function ApplicationTab() {
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">
               স্মার্টফোন প্রসেসর ও ক্যালকুলেটর
             </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">কোটি কোটি লজিক গেট</p>
+            <p className="text-[11px] text-slate-700 dark:text-slate-200">কোটি কোটি লজিক গেট</p>
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           আধুনিক স্মার্টফোনের CPU চিপে বিলিয়ন বিলিয়ন ক্ষুদ্র ট্রানজিস্টর AND, OR, XOR ও NAND গেট হিসেবে কাজ করে যোগ-বিয়োগ, ছবি প্রসেসিং ও অ্যাপ পরিচালনার প্রতিটি সিদ্ধান্ত নেয়।
         </p>
       </div>
 
       {/* Card 2: Interactive Fire Alarm (OR Gate Logic) */}
-      <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card flex flex-col rounded-xl p-3 sm:p-4 dark:">
         <div className="mb-3 flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
             <Flame className="h-5 w-5" />
@@ -875,10 +875,10 @@ function ApplicationTab() {
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">
               স্বয়ংক্রিয় ফায়ার অ্যালার্ম
             </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">OR গেট সেফটি সার্কিট</p>
+            <p className="text-[11px] text-slate-700 dark:text-slate-200">OR গেট সেফটি সার্কিট</p>
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           ধোঁয়া সেন্সর অথবা তাপমাত্রা সেন্সরের যেকোনো একটি সক্রিয় (১) হলেই OR গেটের মাধ্যমে অ্যালার্ম বেজে ওঠে।
         </p>
         <div className="mt-auto pt-3 space-y-2">
@@ -920,7 +920,7 @@ function ApplicationTab() {
       </div>
 
       {/* Card 3: Traffic Signal Controller */}
-      <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card flex flex-col rounded-xl p-3 sm:p-4 dark:">
         <div className="mb-3 flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
             <TrafficCone className="h-5 w-5" />
@@ -929,10 +929,10 @@ function ApplicationTab() {
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">
               ট্রাফিক সিগন্যাল কন্ট্রোলার
             </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">সমন্বিত লজিক নিয়ন্ত্রণ</p>
+            <p className="text-[11px] text-slate-700 dark:text-slate-200">সমন্বিত লজিক নিয়ন্ত্রণ</p>
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
           সড়কের চার মোড়ে কখনো যেন দুটি বিপরীত দিক একসাথে সবুজ বাতি না জ্বালায়, তা নিশ্চিত করতে NOT ও AND গেটের সমন্বয়ে ইন্টারলকিং লজিক সার্কিট ব্যবহৃত হয়।
         </p>
       </div>

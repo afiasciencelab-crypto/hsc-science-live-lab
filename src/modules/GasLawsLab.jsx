@@ -398,7 +398,7 @@ function SimulationTab() {
   return (
     <div className="space-y-4">
       {/* Mode selector */}
-      <div className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-200 bg-slate-100 p-1.5 dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-3">
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/60 bg-white/55 p-1.5 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/55">
         {[
           { id: 'boyle', label: 'বয়েলের সূত্র (T স্থির)' },
           { id: 'charles', label: 'চার্লসের সূত্র (P স্থির)' },
@@ -408,10 +408,10 @@ function SimulationTab() {
             key={m.id}
             type="button"
             onClick={() => handleMode(m.id)}
-            className={`min-h-[42px] rounded-xl px-3 text-xs font-bold transition-colors ${
+            className={`min-h-[42px] flex-1 basis-[155px] rounded-xl px-3 text-xs font-bold transition-all ${
               mode === m.id
-                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                : 'text-slate-600 dark:text-slate-400'
+                ? 'bg-white/95 text-slate-900 shadow-sm dark:bg-slate-800/95 dark:text-white'
+                : 'text-slate-700 hover:bg-white/50 dark:text-slate-300 dark:hover:bg-slate-800/50'
             }`}
           >
             {m.label}
@@ -422,10 +422,10 @@ function SimulationTab() {
       <GuidedBanner
         text={
           mode === 'boyle'
-            ? 'স্থির তাপমাত্রায় চাপ (P) বাড়ালে পিস্টনে ওজন বাড়ে ও আয়তন (V) কমে — নিচের P-V গ্রাফের বিন্দুটি পর্যবেক্ষণ করুন।'
+            ? 'তাপমাত্রা স্থির রেখে চাপ (P) বাড়িয়ে দেখুন পিস্টনে ওজন বাড়ে ও গ্যাসের আয়তন (V) কমে যায়—নিচের P-V লেখচিত্রে বিন্দুটির সরণ লক্ষ করুন।'
             : mode === 'charles'
-              ? 'স্থির চাপে তাপমাত্রা (T) বাড়ালে বা কমালে অণুগুলোর গতি ও গ্যাসের আয়তন (V) সমানুপাতিকভাবে পরিবর্তিত হয়।'
-              : 'চাপ (P) ও তাপমাত্রা (T) একসাথে বদলে PV = nRT সমীকরণ ও সমোষ্ণ বক্ররেখার পরিবর্তন যাচাই করুন।'
+              ? 'চাপ স্থির রেখে তাপমাত্রা (T) বাড়ালে বা কমালে অণুগুলোর ছোটাছুটি ও গ্যাসের আয়তন (V) সমানুপাতে কেমন বদলায়, তা দেখে নিন।'
+              : 'চাপ (P) ও তাপমাত্রা (T) একসাথে বদলে PV = nRT সমীকরণ আর সমোষ্ণ বক্ররেখার পরিবর্তন পরীক্ষা করুন।'
         }
       />
 
@@ -433,28 +433,28 @@ function SimulationTab() {
 
       {/* Live digital readouts right below Canvas */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">চাপ (P)</p>
-          <p className="font-mono text-base font-bold tabular-nums text-sky-600 dark:text-sky-400">
+        <div className="min-w-0 rounded-xl border border-white/60 bg-white/75 px-3 py-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:px-3.5 sm:py-3">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">চাপ (P)</p>
+          <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-sky-700 dark:text-sky-300 sm:text-base">
             {formatBn(P, 2)} atm
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">আয়তন (V)</p>
-          <p className="font-mono text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+        <div className="min-w-0 rounded-xl border border-white/60 bg-white/75 px-3 py-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:px-3.5 sm:py-3">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">আয়তন (V)</p>
+          <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-300 sm:text-base">
             {formatBn(V, 2)} L
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">তাপমাত্রা (T)</p>
-          <p className="font-mono text-base font-bold tabular-nums text-orange-600 dark:text-orange-400">
+        <div className="min-w-0 rounded-xl border border-white/60 bg-white/75 px-3 py-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:px-3.5 sm:py-3">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">তাপমাত্রা (T)</p>
+          <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-orange-700 dark:text-orange-300 sm:text-base">
             {toBengaliNumber(T)} K
           </p>
-          <p className="text-[10px] text-slate-500 dark:text-slate-400">{formatBn(tempC, 1)} °C</p>
+          <p className="text-[10px] text-slate-600 dark:text-slate-300">{formatBn(tempC, 1)} °C</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">গুণফল (P × V)</p>
-          <p className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
+        <div className="min-w-0 rounded-xl border border-white/60 bg-white/75 px-3 py-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:px-3.5 sm:py-3">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">গুণফল (P × V)</p>
+          <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white sm:text-base">
             {formatBn(PV, 2)} L·atm
           </p>
         </div>
@@ -462,9 +462,9 @@ function SimulationTab() {
 
       {/* Sliders & Play/Pause/Reset */}
       <div className="grid gap-3 md:grid-cols-[1fr_auto]">
-        <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80 sm:grid-cols-2">
+        <div className="grid gap-3 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:grid-cols-2 sm:p-5">
           <label className={mode === 'charles' ? 'opacity-50' : ''}>
-            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>চাপ P {mode === 'charles' ? '(স্থির)' : ''}</span>
               <span className="font-mono">{P.toFixed(1)} atm</span>
             </div>
@@ -481,7 +481,7 @@ function SimulationTab() {
           </label>
 
           <label className={mode === 'boyle' ? 'opacity-50' : ''}>
-            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>তাপমাত্রা T {mode === 'boyle' ? '(স্থির)' : ''}</span>
               <span className="font-mono">{T} K ({Math.round(tempC)} °C)</span>
             </div>
@@ -498,11 +498,11 @@ function SimulationTab() {
           </label>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
-            className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-4 text-xs font-bold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
+            className="inline-flex min-h-[46px] flex-1 basis-[115px] items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-4 text-xs font-bold text-white shadow-xs hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
           >
             {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
             <span>{isPlaying ? 'বিরতি' : 'চালান'}</span>
@@ -510,7 +510,7 @@ function SimulationTab() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+            className="inline-flex min-h-[46px] flex-1 basis-[105px] items-center justify-center gap-1.5 rounded-xl border border-white/60 bg-white/75 px-4 text-xs font-bold text-slate-800 backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>রিসেট</span>
@@ -519,8 +519,8 @@ function SimulationTab() {
       </div>
 
       {/* Secondary Live SVG Graph placed neatly below controls */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
-        <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+      <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
+        <p className="mb-2 text-xs font-bold text-slate-900 dark:text-white">
           {mode === 'charles'
             ? 'চার্লসের রেখাচিত্র: আয়তন (V) বনাম তাপমাত্রা (°C) — পরম শূন্য (−২৭৩.১৫°C)'
             : `সমোষ্ণ বক্ররেখা (P বনাম V Isotherm, T = ${toBengaliNumber(T)} K)`}
@@ -629,21 +629,21 @@ function DerivationTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/75 px-3 py-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:px-4">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             বয়েল, চার্লস ও অ্যাভোগাড্রো থেকে PV = nRT প্রতিপাদন
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(STEPS.length)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             disabled={visible <= 1}
             onClick={() => setVisible((s) => Math.max(1, s - 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 disabled:opacity-45 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/60 bg-white/65 px-3 text-xs font-semibold text-slate-800 disabled:opacity-45 dark:border-white/15 dark:bg-slate-800/65 dark:text-slate-100"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>পূর্ববর্তী</span>
@@ -652,7 +652,7 @@ function DerivationTab() {
             type="button"
             disabled={visible >= STEPS.length}
             onClick={() => setVisible((s) => Math.min(STEPS.length, s + 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 text-xs font-bold text-white disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 text-xs font-bold text-white shadow-xs disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950"
           >
             <span>পরবর্তী ধাপ</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -660,7 +660,7 @@ function DerivationTab() {
         </div>
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/80">
         <div
           className="h-full rounded-full bg-sky-600 transition-all duration-300 dark:bg-sky-400"
           style={{ width: `${(visible / STEPS.length) * 100}%` }}
@@ -671,7 +671,7 @@ function DerivationTab() {
         {STEPS.slice(0, visible).map((item) => (
           <div
             key={item.step}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-800/80"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2.5">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 font-mono text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950">
@@ -679,11 +679,11 @@ function DerivationTab() {
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
             </div>
-            <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {item.explanation}
             </p>
-            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
-            <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3 text-[13px] sm:text-base" />
+            <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">{item.note}</p>
           </div>
         ))}
       </div>
@@ -699,17 +699,17 @@ const WHY_ITEMS = [
   {
     id: 'pressure-volume',
     q: 'চাপ বাড়ালে গ্যাসের আয়তন কমে যায় কেন (আণবিক সংঘর্ষের ব্যাখ্যা)?',
-    a: 'গ্যাসের অণুগুলোর মধ্যে প্রচুর ফাঁকা স্থান থাকে। বাইরে থেকে পিস্টনের ওপর চাপ বাড়ালে অণুগুলো কাছাকাছি চলে আসে ও ফাঁকা স্থান সংকুচিত হয়। একই সংখ্যক অণু ছোট আয়তনে আবদ্ধ হওয়ায় প্রতি একক ক্ষেত্রফলে দেয়ালের সাথে সংঘর্ষের হার বাড়ে—ফলে ভেতরের চাপও বেড়ে বাহ্যিক চাপের সমান হয়।',
+    a: 'গ্যাসের অণুগুলোর মাঝখানে প্রচুর ফাঁকা জায়গা থাকে। বাইরে থেকে পিস্টনে চাপ দিলে অণুগুলো কাছাকাছি চলে আসে ও ফাঁকা জায়গা ছোট হয়ে যায়। একই সংখ্যক অণু কম জায়গায় থাকায় প্রতি সেকেন্ডে পাত্রের দেয়ালে ধাক্কা খাওয়ার হার বেড়ে যায়—ফলে ভেতরের চাপও বেড়ে বাইরের চাপের সমান হয়।',
   },
   {
     id: 'temp-expand',
     q: 'তাপমাত্রা বাড়ালে পাত্রের ভেতরে গ্যাস প্রসারিত হয় কেন?',
-    a: 'তাপমাত্রা বাড়ালে গ্যাসের অণুগুলোর গড় গতিশক্তি (½mc² = ³⁄₂kT) বৃদ্ধি পায়। অণুগুলো দ্রুত বেগে ছুটতে থাকে এবং পিস্টনে আরও জোরে ও ঘনঘন ধাক্কা দেয়। চাপ স্থির রাখতে হলে পিস্টনকে ওপরের দিকে সরে গিয়ে আয়তন বাড়িয়ে দিতে হয়—এটাই চার্লসের সূত্রের আণবিক কারণ।',
+    a: 'তাপমাত্রা বাড়ালে গ্যাসের অণুগুলোর গড় গতিশক্তি (½mc² = ³⁄₂kT) বেড়ে যায়। তখন অণুগুলো আরও জোরে ছুটতে থাকে আর পিস্টনে ঘনঘন ধাক্কা দেয়। ভেতরের চাপটা আগের মতো স্থির রাখতে হলে পিস্টন ওপরের দিকে উঠে গিয়ে আয়তন বাড়িয়ে দেয়—এটাই চার্লসের সূত্রের মূল কারণ।',
   },
   {
     id: 'absolute-zero',
     q: 'পরম শূন্য তাপমাত্রা (0 K বা −273.15°C)-এর নিচে তাপমাত্রা নামতে পারে না কেন?',
-    a: 'তাপমাত্রা হলো অণুর গড় গতিশক্তির পরিমাপ। 0 K বা −273.15°C তাপমাত্রায় তাত্ত্বিকভাবে গ্যাসের অণুর সমস্ত তাপীয় গতিশক্তি শূন্য হয়ে যায় এবং আয়তন শূন্যের দিকে যায়। গতিশক্তি কখনো ঋণাত্মক হতে পারে না বলেই 0 K-এর নিচে কোনো তাপমাত্রা বাস্তবে অসম্ভব।',
+    a: 'তাপমাত্রা আসলে অণুগুলোর গড় গতিশক্তিরই প্রকাশ। তাত্ত্বিকভাবে 0 K বা −273.15°C তাপমাত্রায় গ্যাসের অণুর সমস্ত তাপীয় গতিশক্তি শূন্যে নেমে আসে এবং আয়তনও শূন্যের কাছাকাছি চলে যায়। গতিশক্তি যেহেতু কখনো ঋণাত্মক হতে পারে না, তাই 0 K-এর নিচে কোনো তাপমাত্রা পাওয়া সম্ভব নয়।',
   },
 ];
 
@@ -723,16 +723,16 @@ function WhyHowTab() {
         return (
           <div
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? '' : item.id)}
               aria-expanded={isOpen}
-              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-white/60 dark:hover:bg-slate-800/60 sm:px-4"
             >
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100/90 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                   {toBengaliNumber(idx + 1)}
                 </span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white">{item.q}</span>
@@ -745,7 +745,7 @@ function WhyHowTab() {
               />
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/40 dark:text-slate-300">
+              <div className="border-t border-white/50 bg-white/50 px-3 py-3 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -810,7 +810,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="space-y-4 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div>
           <PracticalStepHeader
             step={1}
@@ -818,7 +818,7 @@ function PracticalTab() {
             hint="বয়েলের সূত্র যাচাই (স্থির T = ৩০০ K, n = ১ mol)"
           />
           <label className="block">
-            <div className="mb-1 flex flex-wrap justify-between gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <div className="mb-1 flex flex-wrap justify-between gap-1 text-xs font-semibold text-slate-800 dark:text-slate-100">
               <span>চাপ (P) পরিবর্তন করুন</span>
               <span className="font-mono">
                 P = {P.toFixed(1)} atm → V = {V.toFixed(2)} L (P×V = {kConst.toFixed(2)})
@@ -836,13 +836,13 @@ function PracticalTab() {
           </label>
         </div>
 
-        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+        <div className="border-t border-white/50 pt-3 dark:border-white/10">
           <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={addReading}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>রিডিং নিন</span>
@@ -850,14 +850,14 @@ function PracticalTab() {
             <button
               type="button"
               onClick={fillSeries}
-              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+              className="min-h-[42px] rounded-xl border border-white/60 bg-white/75 px-3.5 text-xs font-semibold text-slate-800 hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
             >
               আদর্শ বক্ররেখা তৈরি করুন
             </button>
             <button
               type="button"
               onClick={() => setReadings([])}
-              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-white/60 bg-white/60 px-3 text-xs font-semibold text-slate-600 hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-300"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>রিসেট</span>
@@ -867,9 +867,9 @@ function PracticalTab() {
       </div>
 
       {/* Step 3: P vs V hyperbola SVG */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
+      <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" />
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[320px]">
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[300px]">
           {[1, 2, 3, 4, 5].map((pTick) => (
             <g key={pTick}>
               <line x1={padL} y1={toY(pTick)} x2={svgW - padR} y2={toY(pTick)} stroke="#94a3b8" strokeOpacity="0.22" strokeDasharray="3 3" />
@@ -891,23 +891,23 @@ function PracticalTab() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
-        <table className="w-full min-w-[440px] text-left text-xs">
-          <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-400">
+      <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70">
+        <table className="w-full text-left text-xs sm:text-sm">
+          <thead className="bg-white/60 text-slate-700 dark:bg-slate-950/50 dark:text-slate-300">
             <tr>
-              <th className="px-3.5 py-2.5 font-semibold">P (atm)</th>
-              <th className="px-3.5 py-2.5 font-semibold">V (L)</th>
-              <th className="px-3.5 py-2.5 font-semibold">P × V (ধ্রুবক)</th>
-              <th className="px-3.5 py-2.5 font-semibold">1 / V (L⁻¹)</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">P (atm)</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">V (L)</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">P×V</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">1/V</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/70">
+          <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700/60">
             {sorted.map((row) => (
               <tr key={row.uid}>
-                <td className="px-3.5 py-2 font-mono font-bold text-slate-900 dark:text-white">{row.P.toFixed(2)}</td>
-                <td className="px-3.5 py-2 font-mono tabular-nums text-slate-700 dark:text-slate-300">{row.V.toFixed(2)}</td>
-                <td className="px-3.5 py-2 font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{row.pv.toFixed(2)}</td>
-                <td className="px-3.5 py-2 font-mono tabular-nums text-slate-600 dark:text-slate-300">{row.invV.toFixed(4)}</td>
+                <td className="px-2 py-2 font-mono font-semibold text-slate-900 dark:text-white sm:px-3">{row.P.toFixed(2)}</td>
+                <td className="px-2 py-2 font-mono tabular-nums text-slate-700 dark:text-slate-200 sm:px-3">{row.V.toFixed(2)}</td>
+                <td className="px-2 py-2 font-mono font-semibold tabular-nums text-emerald-700 dark:text-emerald-300 sm:px-3">{row.pv.toFixed(2)}</td>
+                <td className="px-2 py-2 font-mono tabular-nums text-slate-700 dark:text-slate-200 sm:px-3">{row.invV.toFixed(3)}</td>
               </tr>
             ))}
           </tbody>
@@ -923,38 +923,38 @@ function PracticalTab() {
 
 function ApplicationTab() {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+    <div className="grid gap-3 md:grid-cols-3">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-orange-600 dark:text-orange-400">
           <Flame className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">প্রেশার কুকারে রান্না</h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          প্রেশার কুকারের আয়তন স্থির থাকে। তাপ দিলে ভেতরে জলীয় বাষ্পের চাপ বৃদ্ধি পায় (P ∝ T), ফলে পানির স্ফুটনাঙ্ক ১০০°C থেকে বেড়ে প্রায় ১২০°C হয়ে যায়। বেশি তাপমাত্রায় খাবার অনেক দ্রুত সেদ্ধ হয়।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          প্রেশার কুকারের আয়তন থাকে স্থির। চুলায় তাপ দিলে ভেতরে বাষ্পের চাপ বেড়ে যায় (P ∝ T), আর তাতে পানির স্ফুটনাঙ্ক ১০০°C ছাড়িয়ে প্রায় ১২০°C-এ ওঠে। বেশি তাপে রান্নাও তাই দ্রুত হয়ে যায়!
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-sky-600 dark:text-sky-400">
           <Gauge className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             সাইকেলের পাম্প ও গাড়ির টায়ারের চাপ
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          পাম্পে হাতল চাপলে ভেতরের বাতাসের আয়তন কমে ও চাপ বেড়ে (বয়েলের সূত্র) টায়ারে প্রবেশ করে। আবার গরম রোদে দীর্ঘ পথ চালালে টায়ারের ভেতরের বাতাস উত্তপ্ত হয়ে চাপ বেড়ে যায় বলে অতিরিক্ত হাওয়া দিলে টায়ার ফেটে যাওয়ার ঝুঁকি থাকে।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          পাম্পের হাতলে চাপ দিলে ভেতরের বাতাস সংকুচিত হয়ে চাপে টায়ারে ঢোকে (বয়েলের সূত্র)। আবার গরম রোদে অনেকক্ষণ গাড়ি চালালে টায়ারের ভেতরের বাতাস তেতে ওঠে ও চাপ বাড়ায়—তাই আগে থেকে বাড়তি হাওয়া ভরলে টায়ার ফেটে যাওয়ার ভয় থাকে।
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
           <Wind className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             গরম বাতাসের বেলুন ও স্কুবা ডাইভিং
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          বার্নারে বাতাস গরম করলে চার্লসের সূত্র অনুসারে বেলুনের বাতাস প্রসারিত হয়ে ঘনত্ব কমে এবং বেলুন ওপরে ওঠে। আর স্কুবা ডাইভাররা গভীর পানিতে উচ্চ চাপে শ্বাস নিয়ে দ্রুত উপরে উঠলে ফুসফুসের বাতাস প্রসারিত (বয়েলের সূত্র) হয়ে বিপদ ঘটাতে পারে।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          বার্নারে বাতাস গরম করলে চার্লসের সূত্র মেনে বেলুনের বাতাস ফুলে হালকা হয়ে যায় ও বেলুন আকাশে ওড়ে। আর স্কুবা ডাইভাররা গভীর পানিতে উচ্চ চাপে শ্বাস নিয়ে হুট করে ওপরে উঠলে ফুসফুসের বাতাস প্রসারিত (বয়েলের সূত্র) হয়ে বিপদ ঘটাতে পারে।
         </p>
       </div>
     </div>

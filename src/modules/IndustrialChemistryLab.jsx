@@ -566,14 +566,14 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-1.5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/60 bg-white/55 p-1.5 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/55">
         <button
           type="button"
           onClick={() => setMode('contact')}
-          className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
+          className={`flex min-h-[42px] flex-1 basis-[150px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:text-sm ${
             mode === 'contact'
-              ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              ? 'bg-white/95 text-slate-900 shadow-sm dark:bg-slate-800/95 dark:text-white'
+              : 'text-slate-700 hover:bg-white/50 dark:text-slate-300 dark:hover:bg-slate-800/50'
           }`}
         >
           <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -582,10 +582,10 @@ function SimulationTab() {
         <button
           type="button"
           onClick={() => setMode('urea')}
-          className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
+          className={`flex min-h-[42px] flex-1 basis-[150px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:text-sm ${
             mode === 'urea'
-              ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              ? 'bg-white/95 text-slate-900 shadow-sm dark:bg-slate-800/95 dark:text-white'
+              : 'text-slate-700 hover:bg-white/50 dark:text-slate-300 dark:hover:bg-slate-800/50'
           }`}
         >
           <Sprout className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -611,19 +611,19 @@ function SimulationTab() {
               isPlaying={isPlaying}
               isDark={isDark}
             />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {contactReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80"
+                  className="min-w-0 rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-sm font-semibold tabular-nums sm:text-base ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                      <span className="ml-1 text-[11px] font-normal text-slate-600 dark:text-slate-300">
                         {item.unit}
                       </span>
                     ) : null}
@@ -640,19 +640,19 @@ function SimulationTab() {
               isPlaying={isPlaying}
               isDark={isDark}
             />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {ureaReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80"
+                  className="min-w-0 rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-sm font-semibold tabular-nums sm:text-base ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                      <span className="ml-1 text-[11px] font-normal text-slate-600 dark:text-slate-300">
                         {item.unit}
                       </span>
                     ) : null}
@@ -665,17 +665,17 @@ function SimulationTab() {
       </div>
 
       {/* Controls immediately below Canvas */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         {mode === 'contact' ? (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setCatalystOn((v) => !v)}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all ${
                   catalystOn
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-500/80 dark:bg-emerald-500/20 dark:text-emerald-200'
-                    : 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-500/15 dark:text-rose-200'
+                    ? 'border-emerald-500 bg-emerald-50/90 text-emerald-900 shadow-xs dark:border-emerald-500/80 dark:bg-emerald-500/20 dark:text-emerald-100'
+                    : 'border-rose-300/80 bg-rose-50/80 text-rose-800 dark:border-rose-700/80 dark:bg-rose-500/15 dark:text-rose-200'
                 }`}
               >
                 <Zap className="h-3.5 w-3.5" />
@@ -685,7 +685,7 @@ function SimulationTab() {
               <button
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-700"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-sky-700"
               >
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>{isPlaying ? 'থামান' : 'প্ল্যান্ট চালু'}</span>
@@ -694,9 +694,9 @@ function SimulationTab() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
                   <span>চুল্লির তাপমাত্রা (T)</span>
-                  <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                  <span className="font-mono tabular-nums text-amber-700 dark:text-amber-300">
                     {tempC}°C
                   </span>
                 </div>
@@ -709,7 +709,7 @@ function SimulationTab() {
                   onChange={(e) => setTempC(parseInt(e.target.value, 10))}
                   className="h-2.5 w-full cursor-pointer accent-amber-500"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400">
+                <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                   <span>250°C</span>
                   <span>450°C (আদর্শ)</span>
                   <span>650°C</span>
@@ -717,9 +717,9 @@ function SimulationTab() {
               </label>
 
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
                   <span>চাপ (P)</span>
-                  <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
+                  <span className="font-mono tabular-nums text-sky-700 dark:text-sky-300">
                     {pressureAtm} atm
                   </span>
                 </div>
@@ -732,7 +732,7 @@ function SimulationTab() {
                   onChange={(e) => setPressureAtm(parseInt(e.target.value, 10))}
                   className="h-2.5 w-full cursor-pointer accent-sky-600"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400">
+                <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                   <span>1 atm</span>
                   <span>10 atm</span>
                 </div>
@@ -745,7 +745,7 @@ function SimulationTab() {
               <button
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-700"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-sky-700"
               >
                 {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>{isPlaying ? 'থামান' : 'প্ল্যান্ট চালু'}</span>
@@ -753,9 +753,9 @@ function SimulationTab() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
                   <span>রিয়েক্টর তাপমাত্রা (T)</span>
-                  <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                  <span className="font-mono tabular-nums text-amber-700 dark:text-amber-300">
                     {ureaTemp}°C
                   </span>
                 </div>
@@ -768,7 +768,7 @@ function SimulationTab() {
                   onChange={(e) => setUreaTemp(parseInt(e.target.value, 10))}
                   className="h-2.5 w-full cursor-pointer accent-amber-500"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400">
+                <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                   <span>120°C</span>
                   <span>190°C (আদর্শ)</span>
                   <span>240°C</span>
@@ -776,9 +776,9 @@ function SimulationTab() {
               </label>
 
               <label className="block space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex justify-between text-xs font-semibold text-slate-800 dark:text-slate-100">
                   <span>রিয়েক্টর চাপ (P)</span>
-                  <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
+                  <span className="font-mono tabular-nums text-sky-700 dark:text-sky-300">
                     {ureaPress} atm
                   </span>
                 </div>
@@ -791,7 +791,7 @@ function SimulationTab() {
                   onChange={(e) => setUreaPress(parseInt(e.target.value, 10))}
                   className="h-2.5 w-full cursor-pointer accent-sky-600"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400">
+                <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                   <span>50 atm</span>
                   <span>140 atm (আদর্শ)</span>
                   <span>200 atm</span>
@@ -810,59 +810,60 @@ function DerivationTab() {
     {
       num: '১',
       title: 'স্পর্শ পদ্ধতি — ধাপ ১: সালফার দহন (বার্নার)',
-      desc: 'শুদ্ধ সালফার বা সালফাইড আকরিককে অতিরিক্ত বায়ুতে পুড়িয়ে SO₂ গ্যাস উৎপাদন করা হয়।',
+      desc: 'শুদ্ধ সালফার বা সালফাইড আকরিককে পর্যাপ্ত বাতাসে পুড়িয়ে প্রথমে সালফার ডাই-অক্সাইড (SO₂) গ্যাস তৈরি করা হয়।',
       latex: '\\text{S}(s) + \\text{O}_2(g) \\rightarrow \\text{SO}_2(g)',
     },
     {
       num: '২',
       title: 'ধাপ ২: প্রভাবকীয় জারণ (মূল তাপোৎপাদী বিক্রিয়া)',
-      desc: 'ভ্যানাডিয়াম পেন্টোক্সাইড (V₂O₅) প্রভাবক, ৪৫০°C তাপমাত্রা ও ২ atm চাপে SO₂ জারিত হয়ে SO₃ হয়।',
-      latex: '2\\text{SO}_2(g) + \\text{O}_2(g) \\xrightleftharpoons[\\text{450}^\\circ\\text{C, 2 atm}]{\\text{V}_2\\text{O}_5} 2\\text{SO}_3(g) | \\Delta H = -196\\text{ kJ}',
+      desc: 'ভ্যানাডিয়াম পেন্টোক্সাইড (V₂O₅) প্রভাবক, ৪৫০°C তাপমাত্রা ও ২ atm চাপে SO₂ জারিত হয়ে SO₃ গ্যাস তৈরি করে।',
+      latex: '2\\text{SO}_2(g) + \\text{O}_2(g) ; \\xrightleftharpoons[\\text{450}^\\circ\\text{C, 2 atm}]{\\text{V}_2\\text{O}_5} 2\\text{SO}_3(g) | \\Delta H = -196\\text{ kJ}',
     },
     {
       num: '৩',
       title: 'ধাপ ৩: ওলিয়াম গঠন (নিরাপদ শোষণ)',
-      desc: 'SO₃ গ্যাসকে সরাসরি পানিতে না দিয়ে ৯৮% গাঢ় H₂SO₄ এ শোষণ করে ধূমায়মান ওলিয়াম (H₂S₂O₇) তৈরি করা হয়।',
-      latex: '\\text{SO}_3(g) + \\text{H}_2\\text{SO}_4(l) \\rightarrow \\text{H}_2\\text{S}_2\\text{O}_7(l)\\text{ (ওলিয়াম)}',
+      desc: 'SO₃ গ্যাসকে সরাসরি পানিতে না দিয়ে ৯৮% গাঢ় H₂SO₄ এ শোষণ করলে ঘন ধূমায়মান ওলিয়াম (H₂S₂O₇) তৈরি হয়।',
+      latex: '\\text{SO}_3(g) + \\text{H}_2\\text{SO}_4(l) ; \\rightarrow \\text{H}_2\\text{S}_2\\text{O}_7(l)\\text{ (ওলিয়াম)}',
     },
     {
       num: '৪',
       title: 'ধাপ ৪: ওলিয়ামের লঘুকরণ',
-      desc: 'ওলিয়ামে নিয়ন্ত্রিত পরিমাণ পানি যোগ করলেই বিশুদ্ধ ৯৮% সালফিউরিক এসিড পাওয়া যায়।',
+      desc: 'এই ওলিয়ামে হিসাবমতো পানি মেশালেই আমরা বিশুদ্ধ ৯৮% সালফিউরিক এসিড পাই।',
       latex: '\\text{H}_2\\text{S}_2\\text{O}_7(l) + \\text{H}_2\\text{O}(l) \\rightarrow 2\\text{H}_2\\text{SO}_4(l)',
     },
     {
       num: '৫',
       title: 'ইউরিয়া সার সংশ্লেষণ (দুই ধাপ)',
-      desc: '১৯০°C ও ১৪০ atm চাপে অ্যামোনিয়া ও CO₂ প্রথমে অ্যামোনিয়াম কার্বামেট এবং পরে তাপের প্রভাবে ভেঙে ইউরিয়া (৪৬% N) ও পানি তৈরি করে।',
-      latex: '2\\text{NH}_3 + \\text{CO}_2 \\rightleftharpoons \\text{NH}_2\\text{COONH}_4 \\rightarrow \\text{NH}_2\\text{CONH}_2 + \\text{H}_2\\text{O}',
+      desc: '১৯০°C ও ১৪০ atm চাপে অ্যামোনিয়া ও CO₂ মিলে প্রথমে অ্যামোনিয়াম কার্বামেট বানায়, এরপর তাপে সেটা ভেঙে ইউরিয়া (৪৬% N) ও পানি দেয়।',
+      latex: '2\\text{NH}_3 + \\text{CO}_2 \\rightleftharpoons \\text{NH}_2\\text{COONH}_4 ; \\rightarrow \\text{NH}_2\\text{CONH}_2 + \\text{H}_2\\text{O}',
     },
   ];
 
   return (
     <div className="space-y-3">
       <FormulaRenderer
-        latex="2\text{SO}_2 + \text{O}_2 \rightleftharpoons 2\text{SO}_3 | 2\text{NH}_3 + \text{CO}_2 \rightarrow \text{CO(NH}_2)_2 + \text{H}_2\text{O}"
+        latex="2\text{SO}_2 + \text{O}_2 \rightleftharpoons 2\text{SO}_3 | 2\text{NH}_3 + \text{CO}_2 ; \rightarrow \text{CO(NH}_2)_2 + \text{H}_2\text{O}"
         label="মূল শিল্প সমীকরণসমূহ"
+        className="py-2.5 text-[13px] sm:text-base"
       />
       <div className="space-y-3">
         {steps.map((s) => (
           <div
             key={s.num}
-            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100/90 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
                 {s.num}
               </span>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 {s.title}
               </h4>
             </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-2.5 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {s.desc}
             </p>
-            <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
+            <FormulaRenderer latex={s.latex} label="" className="py-2.5 text-[13px] sm:py-3 sm:text-base" />
           </div>
         ))}
       </div>
@@ -875,15 +876,15 @@ function WhyHowTab() {
   const items = [
     {
       q: 'SO₃-কে সরাসরি পানিতে না মিশিয়ে গাঢ় H₂SO₄-এ শোষণ করে ওলিয়াম বানানো হয় কেন?',
-      a: 'SO₃ ও পানির বিক্রিয়া অত্যন্ত তীব্র তাপোৎপাদী। সরাসরি পানিতে দিলে উৎপন্ন তাপে সালফিউরিক এসিডের ঘন কুয়াশা (acid mist) তৈরি হয় যা পাইপ ও টাওয়ারে জমে ক্ষয় করে এবং সহজে ঘনীভূত করা যায় না। তাই নিরাপদে ৯৮% গাঢ় H₂SO₄-এ শোষণ করে প্রথমে ওলিয়াম (H₂S₂O₇) বানানো হয়, পরে তাতে নিয়ন্ত্রিত পানি মিশিয়ে বিশুদ্ধ এসিড পাওয়া যায়।',
+      a: 'SO₃ আর পানির বিক্রিয়ায় প্রচুর তাপ বের হয়। সরাসরি পানিতে দিলে সেই তাপে সালফিউরিক এসিডের ঘন কুয়াশা (acid mist) তৈরি হয়, যা পাইপ ও টাওয়ারে জমে ক্ষয় করে এবং সহজে তরল করা যায় না। তাই নিরাপদে ৯৮% গাঢ় H₂SO₄-এ শোষণ করে আগে ওলিয়াম (H₂S₂O₇) বানানো হয়, পরে তাতে হিসাবমতো পানি মিশিয়ে বিশুদ্ধ এসিড পাওয়া যায়।',
     },
     {
       q: 'প্লাটিনামের বদলে V₂O₅ প্রভাবক ব্যবহার করা হয় কেন?',
-      a: 'প্লাটিনাম (Pt) অত্যন্ত ব্যয়বহুল ধাতু এবং সামান্য আর্সেনিক বা ধূলিকণা অবিশুদ্ধির সংস্পর্শেই এর কার্যকারিতা নষ্ট হয়ে যায় (প্রভাবক বিষ)। বিপরীতে ভ্যানাডিয়াম পেন্টোক্সাইড (V₂O₅) তুলনামূলক সস্তা, দীর্ঘস্থায়ী এবং অবিশুদ্ধিতে সহজে নষ্ট হয় না—তাই আধুনিক সব কারখানায় V₂O₅ ব্যবহৃত হয়।',
+      a: 'প্লাটিনাম (Pt) খুব দামি ধাতু, আর সামান্য আর্সেনিক বা ধুলোবালি মিশলেই এর কার্যক্ষমতা নষ্ট হয়ে যায় (প্রভাবক বিষ)। অন্যদিকে ভ্যানাডিয়াম পেন্টোক্সাইড (V₂O₅) দামে সস্তা, টেকসই এবং ভেজালে সহজে নষ্ট হয় না—তাই আধুনিক সব কারখানায় V₂O₅ ব্যবহার করা হয়।',
     },
     {
       q: 'প্রাকৃতিক গ্যাস থেকে কীভাবে ইউরিয়া সার তৈরি হয়?',
-      a: 'বাংলাদেশের সার কারখানায় প্রাকৃতিক গ্যাসের মিথেন (CH₄) থেকে স্টিম রিফরমিংয়ের মাধ্যমে হাইড্রোজেন (H₂) ও CO₂ তৈরি করা হয়। পরে বাতাসের নাইট্রোজেনের সাথে হেবার-বশ পদ্ধতিতে NH₃ উৎপাদন করে সেই NH₃ ও CO₂-কে উচ্চ চাপে (১৪০ atm) ও ১৯০°C তাপমাত্রায় বিক্রিয়া ঘটিয়ে ইউরিয়া সার [CO(NH₂)₂] বানানো হয়।',
+      a: 'বাংলাদেশের সার কারখানায় প্রাকৃতিক গ্যাসের মিথেন (CH₄) থেকে স্টিম রিফরমিংয়ের মাধ্যমে হাইড্রোজেন (H₂) ও CO₂ তৈরি হয়। এরপর বাতাসের নাইট্রোজেনের সাথে হেবার-বশ পদ্ধতিতে NH₃ বানিয়ে, সেই NH₃ আর CO₂-কে ১৪০ atm চাপে ও ১৯০°C তাপমাত্রায় বিক্রিয়া করিয়ে ইউরিয়া সার [CO(NH₂)₂] উৎপাদন করা হয়।',
     },
   ];
 
@@ -894,13 +895,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/70 sm:text-sm"
+              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-3 py-3 text-left text-sm font-bold text-slate-900 transition-colors hover:bg-white/60 dark:text-white dark:hover:bg-slate-800/60 sm:px-4"
             >
               <span>{item.q}</span>
               {isOpen ? (
@@ -910,7 +911,7 @@ function WhyHowTab() {
               )}
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300 sm:text-sm">
+              <div className="border-t border-white/50 bg-white/50 px-3 py-3 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -962,16 +963,16 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={1}
           title="চুল্লির তাপমাত্রা (T) পরিবর্তন করে রিডিং নিন"
           hint="V₂O₅ চালু ও P = 2 atm স্থির রেখে 250°C–650°C এর মধ্যে ৪৫০°C আদর্শ বিন্দু খুঁজে বের করুন।"
         />
         <label className="block max-w-md space-y-1">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <div className="flex flex-wrap justify-between gap-1 text-xs font-semibold text-slate-800 dark:text-slate-100">
             <span>চুল্লির তাপমাত্রা (T)</span>
-            <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
+            <span className="font-mono tabular-nums text-amber-700 dark:text-amber-300">
               {tVal}°C → উৎপাদ {formatNum(calcContactMetrics(tVal, 2, true).yieldPct, 1)}%
             </span>
           </div>
@@ -986,11 +987,11 @@ function PracticalTab() {
           />
         </label>
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={addReading}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-sky-700"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>রিডিং নিন</span>
@@ -998,56 +999,56 @@ function PracticalTab() {
           <button
             type="button"
             onClick={loadSample}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/60 bg-white/75 px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-white/95 dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100"
           >
             নমুনা ৭টি রিডিং
           </button>
           <button
             type="button"
             onClick={() => setRows([])}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-500/10 dark:text-rose-300"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-300/70 bg-rose-50/80 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800/60 dark:bg-rose-500/15 dark:text-rose-300"
           >
             সব মুছুন
           </button>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={2}
           title="পর্যবেক্ষণ ছক (T, বিক্রিয়ার হার, SO₃ উৎপাদন %)"
           hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং সংরক্ষিত আছে।`}
         />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[360px] text-left text-xs">
+          <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                <th className="py-2 pr-2">#</th>
-                <th className="py-2 pr-2">T (°C)</th>
-                <th className="py-2 pr-2">বিক্রিয়ার হার (%)</th>
-                <th className="py-2 pr-2">SO₃ উৎপাদন (%)</th>
-                <th className="py-2 text-right">মুছুন</th>
+              <tr className="border-b border-slate-200/70 text-slate-600 dark:border-slate-700/70 dark:text-slate-300">
+                <th className="px-2 py-2 font-semibold">#</th>
+                <th className="px-2 py-2 font-semibold">T (°C)</th>
+                <th className="px-2 py-2 font-semibold">হার (%)</th>
+                <th className="px-2 py-2 font-semibold">SO₃ উৎপাদ</th>
+                <th className="px-2 py-2 text-right font-semibold">মুছুন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-slate-800/70">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-4 text-center font-sans text-slate-400">
+                  <td colSpan={5} className="px-2 py-4 text-center font-sans text-slate-500 dark:text-slate-400">
                     কোনো রিডিং নেই — উপরের &quot;রিডিং নিন&quot; বাটনে ক্লিক করুন।
                   </td>
                 </tr>
               ) : (
                 rows.map((r, idx) => (
                   <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                    <td className="py-2 pr-2">{idx + 1}</td>
-                    <td className="py-2 pr-2 font-bold text-amber-600 dark:text-amber-400">
+                    <td className="px-2 py-2">{idx + 1}</td>
+                    <td className="px-2 py-2 font-semibold text-amber-700 dark:text-amber-300">
                       {r.t}°C {r.t >= 430 && r.t <= 470 ? '★' : ''}
                     </td>
-                    <td className="py-2 pr-2 text-sky-600 dark:text-sky-400">{r.ratePct}%</td>
-                    <td className="py-2 pr-2 font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="px-2 py-2 text-sky-700 dark:text-sky-300">{r.ratePct}%</td>
+                    <td className="px-2 py-2 font-semibold text-emerald-700 dark:text-emerald-300">
                       {formatNum(r.yieldPct, 1)}%
                     </td>
-                    <td className="py-2 text-right">
+                    <td className="px-2 py-2 text-right">
                       <button
                         type="button"
                         aria-label="রিডিং মুছুন"
@@ -1065,7 +1066,7 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={3}
           title="T বনাম SO₃ উৎপাদন (%) — ৪৫০°C আদর্শ শিল্প বিন্দু"
@@ -1155,43 +1156,43 @@ function ApplicationTab() {
       title: 'ঘোড়াশাল ও যমুনা ইউরিয়া সার কারখানা',
       tag: 'বাংলাদেশের কৃষি অর্থনীতি',
       accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-      desc: 'প্রাকৃতিক গ্যাস থেকে ইউরিয়া সার উৎপাদন করে বাংলাদেশের ঘোড়াশাল-পলাশ ও যমুনা ফার্টিলাইজার কারখানা আমাদের ধান ও ফসল উৎপাদনে স্বয়ংসম্পূর্ণতা বজায় রাখে।',
+      desc: 'প্রাকৃতিক গ্যাস থেকে ইউরিয়া সার তৈরি করে ঘোড়াশাল-পলাশ ও যমুনা ফার্টিলাইজার কারখানা দেশের ধান ও ফসল উৎপাদনে বড় ভূমিকা রাখছে।',
     },
     {
       icon: Building2,
       title: 'কাচ ও সিমেন্ট শিল্প',
       tag: 'অবকাঠামো ও নির্মাণ',
       accent: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
-      desc: 'সিলিকা, চুনাপাথর ও সোডা অ্যাশের তাপীয় বিক্রিয়ায় কাচ তৈরি হয় এবং ক্লিঙ্কার ও জিপসাম মিশিয়ে আধুনিক সেতু ও ভবন নির্মাণের শক্তিশালী সিমেন্ট উৎপাদিত হয়।',
+      desc: 'সিলিকা, চুনাপাথর ও সোডা অ্যাশ গলিয়ে তৈরি হয় কাচ; আর ক্লিঙ্কার ও জিপসাম মিশিয়ে বানানো হয় সেতু ও ভবনের মজবুত সিমেন্ট।',
     },
     {
       icon: BatteryCharging,
       title: 'চামড়া ও ব্যাটারি শিল্প',
       tag: 'রসায়নের রাজা H₂SO₄',
       accent: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-      desc: 'গাড়ি ও আইপিএস-এর লেড-অ্যাসিড ব্যাটারিতে তড়িৎ বিশ্লেষ্য হিসেবে এবং ট্যানারি, রঙ ও সার শিল্পে কাঁচামাল হিসেবে বিপুল পরিমাণ H₂SO₄ ব্যবহৃত হয়।',
+      desc: 'গাড়ি ও আইপিএস-এর লেড-অ্যাসিড ব্যাটারিতে তড়িৎ বিশ্লেষ্য হিসেবে এবং ট্যানারি, রঙ ও সার কারখানায় কাঁচামাল হিসেবে বিপুল পরিমাণ H₂SO₄ লাগে।',
     },
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-3 md:grid-cols-3">
       {apps.map((app) => {
         const Icon = app.icon;
         return (
           <div
             key={app.title}
-            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+            className="flex flex-col rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
               {app.tag}
             </p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-slate-50">
+            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">
               {app.title}
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+            <p className="mt-2 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {app.desc}
             </p>
           </div>

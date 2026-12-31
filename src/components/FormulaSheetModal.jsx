@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  BookOpenText,
+  BookOpenCheck,
   Check,
   Copy,
   FlaskConical,
@@ -13,6 +13,7 @@ import { useProgress } from '../context/ProgressContext';
 import { SUBJECTS, toBengaliNumber } from '../data/subjects';
 import { syllabusData } from '../data/syllabusData';
 import { FormulaRenderer } from './FormulaRenderer';
+import { ChapterIcon, SubjectToolIcon, getChapterPastelTheme } from './SubjectChapterIcons';
 
 const FILTER_OPTIONS = [
   { id: 'all', label: 'সবগুলো' },
@@ -29,9 +30,18 @@ function stripTags(html) {
   return String(html ?? '').replace(/<[^>]*>/g, '');
 }
 
-function FormulaCard({ topic, paperId, onOpenTopic, isBookmarked, onToggleBookmark }) {
+function FormulaCard({
+  topic,
+  paperId,
+  pastelIndex = 0,
+  onOpenTopic,
+  onOpenSolved,
+  isBookmarked,
+  onToggleBookmark,
+}) {
   const [copied, setCopied] = useState(false);
   const meta = subjectMetaMap.get(paperId);
+  const pastel = getChapterPastelTheme(pastelIndex);
 
   const handleCopy = async () => {
     try {
@@ -44,26 +54,28 @@ function FormulaCard({ topic, paperId, onOpenTopic, isBookmarked, onToggleBookma
   };
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
+    <article
+      className={`flex flex-col justify-between rounded-2xl border p-3.5 shadow-[0_6px_22px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-colors hover:border-sky-400/80 dark:shadow-[0_6px_24px_rgba(0,0,0,0.4)] sm:p-4 ${pastel.card}`}
+    >
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <h4 className="text-[14.5px] font-bold leading-snug text-slate-900 dark:text-slate-50">
+            <h4 className="text-[14.5px] font-bold leading-snug text-slate-900 dark:text-white">
               {topic.title}
             </h4>
             {topic.hasLiveLab && (
-              <p className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-400">
+              <p className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-300">
                 <FlaskConical className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>লাইভ সিমুলেশন</span>
+                <span>লাইভ ল্যাব</span>
               </p>
             )}
           </div>
           <button
             type="button"
             onClick={() => onToggleBookmark(topic.id)}
-            aria-label={isBookmarked ? 'বুকমার্ক সরান' : 'বুকমার্ক করুন'}
+            aria-label={isBookmarked ? 'সংরক্ষণ সরান' : 'সংরক্ষণ করুন'}
             aria-pressed={isBookmarked}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-white/70 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-300 dark:hover:bg-white/10"
           >
             <Star
               className={`h-4 w-4 ${
@@ -74,27 +86,50 @@ function FormulaCard({ topic, paperId, onOpenTopic, isBookmarked, onToggleBookma
           </button>
         </div>
 
-        <div className="formula-scroll-area mt-3 w-full max-w-full overflow-x-auto rounded-lg bg-slate-50 px-3 py-2.5 text-center dark:bg-slate-950/70">
+        {/* Centered KaTeX Equation at Top */}
+        <div className="mt-2.5 w-full max-w-full rounded-xl border border-white/85 bg-white/80 px-2.5 py-2.5 text-center shadow-xs backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/70">
           <FormulaRenderer
             latex={topic.formulaLatex}
             html={topic.formulaHtml}
             inline
             display
-            className="mx-auto flex min-w-fit flex-col items-center justify-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50 sm:text-[15px]"
+            className="justify-center text-[13px] font-semibold text-slate-900 dark:text-white sm:text-sm"
           />
         </div>
 
-        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        {/* Clear, Readable Variable Definitions Right Below */}
+        {Array.isArray(topic.variables) && topic.variables.length > 0 && (
+          <ul className="mt-2.5 space-y-1 rounded-xl border border-white/70 bg-white/55 px-2.5 py-2 dark:border-white/10 dark:bg-slate-900/45">
+            {topic.variables.map((v) => (
+              <li
+                key={v.symbol}
+                className="flex flex-wrap items-baseline gap-x-1.5 text-xs leading-snug text-slate-800 dark:text-slate-100"
+              >
+                <span className="font-mono font-bold text-sky-800 dark:text-sky-300">
+                  {v.symbol}
+                </span>
+                <span className="font-medium">= {v.name}</span>
+                {v.unit ? (
+                  <span className="text-[11px] text-slate-700 dark:text-slate-200">
+                    ({v.unit})
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <p className="mt-2 text-xs font-normal leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[13px]">
           {topic.shortDesc}
         </p>
       </div>
 
-      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-900/10 pt-2.5 dark:border-white/10">
         <button
           type="button"
           onClick={handleCopy}
           aria-label={`${topic.title} সূত্র কপি করুন`}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-white/70 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
         >
           {copied ? (
             <>
@@ -109,22 +144,40 @@ function FormulaCard({ topic, paperId, onOpenTopic, isBookmarked, onToggleBookma
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => onOpenTopic(topic.id)}
-          className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-3 text-xs font-semibold transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800 ${
-            meta?.accentText ?? 'text-sky-700 dark:text-sky-300'
-          }`}
-        >
-          <span className="whitespace-nowrap">ল্যাবে খুলুন</span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {onOpenSolved && (
+            <button
+              type="button"
+              onClick={() => onOpenSolved(topic.id)}
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-indigo-200/80 bg-indigo-50/85 px-2.5 text-xs font-bold text-indigo-900 transition-colors hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-indigo-100 dark:hover:bg-indigo-500/30"
+            >
+              <BookOpenCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="whitespace-nowrap">বোর্ড অঙ্ক ও উদাহরণ</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onOpenTopic(topic.id)}
+            className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-bold transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-white/10 ${
+              meta?.accentText ?? 'text-sky-800 dark:text-sky-300'
+            }`}
+          >
+            <span className="whitespace-nowrap">ল্যাব</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </article>
   );
 }
 
-export function FormulaSheetModal({ isOpen, onClose, onSelectTopic }) {
+export function FormulaSheetModal({
+  isOpen,
+  onClose,
+  onSelectTopic,
+  onOpenSolvedExamples,
+}) {
   const { isBookmarked, toggleBookmark, bookmarkedTopics } = useProgress();
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [query, setQuery] = useState('');
@@ -227,7 +280,7 @@ export function FormulaSheetModal({ isOpen, onClose, onSelectTopic }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="formula-sheet-title"
@@ -235,23 +288,23 @@ export function FormulaSheetModal({ isOpen, onClose, onSelectTopic }) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-slate-50 shadow-2xl dark:border-slate-800 dark:bg-slate-950 sm:h-[90vh] sm:rounded-2xl">
+      <div className="glass-modal flex h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl sm:h-[90vh] sm:rounded-3xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-6 sm:py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 bg-white/50 px-3.5 py-3.5 dark:border-white/12 dark:bg-slate-900/40 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300">
-              <BookOpenText className="h-5 w-5" aria-hidden="true" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-200/80 bg-violet-50/85 p-1 dark:border-violet-400/25 dark:bg-violet-950/50">
+              <SubjectToolIcon id="formula-sheet" className="h-8 w-8" />
             </span>
             <div className="min-w-0">
               <h2
                 id="formula-sheet-title"
-                className="font-display truncate text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-xl"
+                className="font-display text-lg font-bold leading-snug tracking-tight text-slate-900 dark:text-white sm:text-xl"
               >
-                সূত্র ভান্ডার (Formula Sheet)
+                সূত্র ভান্ডার
               </h2>
-              <p className="text-xs text-slate-600 tabular-nums dark:text-slate-400">
-                মোট {toBengaliNumber(filterCounts.all)}টি সূত্র · দেখানো হচ্ছে{' '}
-                {toBengaliNumber(totalVisible)}টি
+              <p className="text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                মোট {toBengaliNumber(filterCounts.all)}টি সূত্রের মধ্যে{' '}
+                {toBengaliNumber(totalVisible)}টি দেখানো হচ্ছে
               </p>
             </div>
           </div>
@@ -259,33 +312,33 @@ export function FormulaSheetModal({ isOpen, onClose, onSelectTopic }) {
             type="button"
             onClick={onClose}
             aria-label="সূত্র ভান্ডার বন্ধ করুন"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/60 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="space-y-3 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+        <div className="space-y-2.5 border-b border-slate-200/70 bg-white/40 px-3.5 py-3 dark:border-white/12 dark:bg-slate-900/30 sm:px-6">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-slate-300"
               aria-hidden="true"
             />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="সূত্র, টপিক বা চলকের নাম লিখে খুঁজুন..."
+              placeholder="সূত্র, পাঠ বা রাশির নাম লিখে খুঁজুন..."
               aria-label="সূত্র খুঁজুন"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-sky-400"
+              className="h-11 w-full rounded-xl border border-white/80 bg-white/80 pl-10 pr-10 text-sm font-medium text-slate-900 placeholder:text-slate-600 backdrop-blur-md focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/25 dark:border-white/15 dark:bg-slate-800/75 dark:text-white dark:placeholder:text-slate-300 dark:focus:border-sky-400"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                aria-label="সার্চ মুছে ফেলুন"
-                className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                aria-label="খোঁজা মুছুন"
+                className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -295,7 +348,7 @@ export function FormulaSheetModal({ isOpen, onClose, onSelectTopic }) {
           <div
             role="tablist"
             aria-label="পত্র অনুযায়ী ফিল্টার"
-            className="flex gap-1.5 overflow-x-auto pb-0.5"
+            className="flex flex-wrap gap-1.5"
           >
             {FILTER_OPTIONS.map((option) => {
               const active = selectedFilter === option.id;
@@ -307,16 +360,16 @@ export function FormulaSheetModal({ isOpen, onClose, onSelectTopic }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedFilter(option.id)}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                     active
-                      ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-500 dark:bg-sky-500'
-                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                      ? 'border border-sky-600 bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-xs dark:border-sky-400 dark:from-sky-500 dark:to-indigo-500'
+                      : 'glass-pill hover:bg-white dark:hover:bg-slate-800'
                   }`}
                 >
                   <span>{option.label}</span>
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
-                      active ? 'text-sky-100' : 'text-slate-500 dark:text-slate-400'
+                      active ? 'text-sky-100' : 'text-slate-700 dark:text-slate-200'
                     }`}
                   >
                     {toBengaliNumber(count)}
@@ -330,17 +383,17 @@ export function FormulaSheetModal({ isOpen, onClose, onSelectTopic }) {
         {/* Formula Content List */}
         <div
           ref={scrollContainerRef}
-          className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
+          className="glass-scroll min-h-0 flex-1 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5"
         >
           {groupedPapers.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-14 text-center dark:border-slate-700 dark:bg-slate-900">
-              <Search className="h-7 w-7 text-slate-400" aria-hidden="true" />
-              <p className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
+            <div className="glass-card flex flex-col items-center justify-center rounded-2xl border-dashed px-4 py-14 text-center">
+              <Search className="h-7 w-7 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+              <p className="mt-3 text-base font-bold text-slate-900 dark:text-white">
                 {selectedFilter === 'bookmarked' && !query
                   ? 'এখনো কোনো সূত্র বুকমার্ক করা হয়নি'
                   : 'কোনো সূত্র পাওয়া যায়নি'}
               </p>
-              <p className="mt-1 max-w-sm text-sm text-slate-600 dark:text-slate-400">
+              <p className="mt-1 max-w-sm text-sm font-normal text-slate-700 dark:text-slate-200">
                 {selectedFilter === 'bookmarked' && !query
                   ? 'যেকোনো সূত্রের পাশে তারকা আইকনে চাপ দিয়ে পরীক্ষার জন্য দ্রুত সংরক্ষণ করুন।'
                   : 'অন্য কোনো শব্দ বা পত্র নির্বাচন করে আবার চেষ্টা করুন।'}
@@ -352,51 +405,54 @@ export function FormulaSheetModal({ isOpen, onClose, onSelectTopic }) {
                     setSelectedFilter('all');
                     setQuery('');
                   }}
-                  className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-sky-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-sky-500"
+                  className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-sky-600 px-4 text-xs font-bold text-white transition-colors hover:bg-sky-500"
                 >
                   সব সূত্র দেখুন
                 </button>
               )}
             </div>
           ) : (
-            <div className="space-y-8">
+            <div className="space-y-7">
               {groupedPapers.map((paper) => {
                 const meta = subjectMetaMap.get(paper.id);
                 return (
-                  <section key={paper.id} className="space-y-5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-2.5 dark:border-slate-800">
+                  <section key={paper.id} className="space-y-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-300/60 pb-2 dark:border-white/15">
                       <h3
                         className={`font-display text-lg font-bold tracking-tight sm:text-xl ${
-                          meta?.accentText ?? 'text-slate-900 dark:text-slate-50'
+                          meta?.accentText ?? 'text-slate-900 dark:text-white'
                         }`}
                       >
                         {paper.title}
                       </h3>
-                      <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">
                         {toBengaliNumber(paper.chapters.length)}টি অধ্যায় ·{' '}
                         {toBengaliNumber(paper.visibleCount)}টি সূত্র
                       </span>
                     </div>
 
-                    <div className="space-y-6">
-                      {paper.chapters.map((chapter) => (
-                        <div key={chapter.id} className="space-y-3">
-                          <h4 className="flex items-baseline gap-2 text-sm font-bold text-slate-800 dark:text-slate-200 sm:text-[15px]">
-                            <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                    <div className="space-y-5">
+                      {paper.chapters.map((chapter, chIdx) => (
+                        <div key={chapter.id} className="space-y-2.5">
+                          <h4 className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900 dark:text-white sm:text-[15px]">
+                            <ChapterIcon chapterId={chapter.id} className="h-5 w-5 shrink-0" />
+                            <span className="font-mono text-xs font-bold tabular-nums text-slate-700 dark:text-slate-200">
                               অধ্যায় {toBengaliNumber(chapter.chapterNumber)} ·
                             </span>
-                            <span>{chapter.title}</span>
+                            <span className="whitespace-normal leading-snug">{chapter.title}</span>
                           </h4>
 
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {chapter.topics.map((topic) => (
+                            {chapter.topics.map((topic, tIdx) => (
                               <FormulaCard
                                 key={topic.id}
                                 topic={topic}
                                 paperId={paper.id}
+                                pastelIndex={chIdx + tIdx}
                                 isBookmarked={isBookmarked(topic.id)}
                                 onToggleBookmark={toggleBookmark}
                                 onOpenTopic={handleOpenTopic}
+                                onOpenSolved={onOpenSolvedExamples}
                               />
                             ))}
                           </div>

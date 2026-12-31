@@ -508,11 +508,11 @@ function SimulationTab() {
       <GuidedBanner text="ভোল্টেজ (V) ও রোধ (R) পরিবর্তন করে তড়িৎ প্রবাহ (I), ক্ষমতার ক্ষয় (P) ও ইলেকট্রনের বেগের পরিবর্তন পর্যবেক্ষণ করুন।" />
       {/* Playback Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
+        <div className="text-xs font-medium text-slate-700 dark:text-slate-200">
           বর্তনী অবস্থা: <span className={`font-bold ${thermalState.tone}`}>{thermalState.label}</span>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setIsPlaying((v) => !v)}
@@ -524,7 +524,7 @@ function SimulationTab() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover: cursor-pointer dark: dark:text-slate-200"
           >
             <RotateCcw className="h-4 w-4" />
             রিসেট
@@ -535,33 +535,33 @@ function SimulationTab() {
       {/* Responsive DPR Canvas */}
       <div
         ref={wrapperRef}
-        className="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
+        className="glass-subtle w-full overflow-hidden rounded-xl dark:"
       >
         <canvas ref={canvasRef} className="block w-full" aria-label="ওহমের সূত্র ও ডিসি বর্তনী লাইভ সিমুলেশন" />
       </div>
 
       {/* Live Digital Readouts */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="text-xs text-slate-500 dark:text-slate-400">তড়িৎ প্রবাহ (I = V/R)</div>
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
+          <div className="text-xs text-slate-700 dark:text-slate-200">তড়িৎ প্রবাহ (I = V/R)</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
             {toBengaliNumber(formatNum(current, 2))} <span className="text-xs font-normal">A</span>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="text-xs text-slate-500 dark:text-slate-400">ক্ষমতা (P = I²R)</div>
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
+          <div className="text-xs text-slate-700 dark:text-slate-200">ক্ষমতা (P = I²R)</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-amber-700 dark:text-amber-400">
             {toBengaliNumber(formatNum(power, 2))} <span className="text-xs font-normal">W</span>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="text-xs text-slate-500 dark:text-slate-400">বিভব পার্থক্য (V)</div>
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
+          <div className="text-xs text-slate-700 dark:text-slate-200">বিভব পার্থক্য (V)</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-blue-700 dark:text-sky-400">
             {toBengaliNumber(formatNum(voltage, 1))} <span className="text-xs font-normal">V</span>
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <div className="text-xs text-slate-500 dark:text-slate-400">রোধ (R)</div>
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
+          <div className="text-xs text-slate-700 dark:text-slate-200">রোধ (R)</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-rose-700 dark:text-rose-400">
             {toBengaliNumber(resistance)} <span className="text-xs font-normal">Ω</span>
           </div>
@@ -570,7 +570,7 @@ function SimulationTab() {
 
       {/* Interactive Sliders */}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-2.5 sm:p-3.5 dark:">
           <div className="mb-2 flex items-center justify-between">
             <label htmlFor="ohm-v" className="text-sm font-medium text-slate-700 dark:text-slate-200">
               বিভব পার্থক্য (V)
@@ -589,13 +589,13 @@ function SimulationTab() {
             onChange={(e) => setVoltage(Number(e.target.value))}
             className="h-2 w-full cursor-pointer accent-blue-600 dark:accent-sky-400"
           />
-          <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-400">
+          <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-600 dark:text-slate-300">
             <span>1 V</span>
             <span>24 V</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="glass-subtle rounded-xl p-2.5 sm:p-2.5 sm:p-3.5 dark:">
           <div className="mb-2 flex items-center justify-between">
             <label htmlFor="ohm-r" className="text-sm font-medium text-slate-700 dark:text-slate-200">
               বৈদ্যুতিক রোধ (R)
@@ -614,7 +614,7 @@ function SimulationTab() {
             onChange={(e) => setResistance(Number(e.target.value))}
             className="h-2 w-full cursor-pointer accent-rose-600"
           />
-          <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-400">
+          <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-600 dark:text-slate-300">
             <span>1 Ω</span>
             <span>50 Ω</span>
           </div>
@@ -645,7 +645,7 @@ const OHM_DERIVATION = [
   },
   {
     title: 'ধাপ ৪: বৈদ্যুতিক ক্ষমতা (P)',
-    formula: 'P = W / t = V I = I<sup>2</sup>R = V<sup>2</sup> / R',
+    formula: 'P = W / t = VI | = I<sup>2</sup>R = V<sup>2</sup> / R',
     explanation:
       't সময়ে V বিভব পার্থক্যের মধ্য দিয়ে Q = It চার্জ প্রবাহিত হলে কৃতকাজ W = VQ = VIt। একক সময়ে ব্যয়িত এই শক্তিই ক্ষমতা P = VI = I²R।',
   },
@@ -667,23 +667,23 @@ function DerivationTab() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             ওহমের সূত্র, রোধ ও জুলের তাপীয় সূত্র প্রতিপাদন
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-700 dark:text-slate-200">
             ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(OHM_DERIVATION.length)}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setVisible(OHM_DERIVATION.length)}
             disabled={visible >= OHM_DERIVATION.length}
-            className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-45 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle min-h-[38px] rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover: disabled:opacity-45 cursor-pointer dark: dark:text-slate-200"
           >
             সবগুলো দেখুন
           </button>
           <button
             type="button"
             onClick={() => setVisible(1)}
-            className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="glass-subtle min-h-[38px] rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover: cursor-pointer dark: dark:text-slate-200"
           >
             রিসেট
           </button>
@@ -694,7 +694,7 @@ function DerivationTab() {
         {OHM_DERIVATION.slice(0, visible).map((step, i) => (
           <div
             key={step.title}
-            className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70"
+            className="glass-card rounded-xl p-3 sm:p-4 dark:"
           >
             <div className="mb-2 flex items-center gap-2">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-blue-100 font-mono text-xs font-bold text-blue-700 dark:bg-sky-900/60 dark:text-sky-300">
@@ -703,7 +703,7 @@ function DerivationTab() {
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{step.title}</h4>
             </div>
             <FormulaRenderer html={step.formula} label="" />
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
               {step.explanation}
             </p>
           </div>
@@ -752,13 +752,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.q}
-            className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70"
+            className="glass-card overflow-hidden rounded-xl dark:"
           >
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800"
+              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-white/50 cursor-pointer dark:hover:bg-white/10"
             >
               <span className="flex items-center gap-2.5 text-sm font-bold text-slate-900 dark:text-white">
                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-100 font-mono text-xs font-bold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
@@ -767,14 +767,14 @@ function WhyHowTab() {
                 {item.q}
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                className={`h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300 transition-transform ${
                   isOpen ? 'rotate-180 text-blue-600 dark:text-sky-400' : ''
                 }`}
               />
             </button>
             {isOpen && (
               <div className="border-t border-slate-100 px-4 pb-4 pt-3 dark:border-slate-700/70">
-                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{item.a}</p>
+                <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-200">{item.a}</p>
                 <div className="mt-3">
                   <FormulaRenderer html={item.formula} label="" />
                 </div>
@@ -841,7 +841,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <PracticalStepHeader
           step={1}
           title="পরীক্ষার মান ঠিক করুন"
@@ -861,7 +861,7 @@ function PracticalTab() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>
             <div className="mb-1 flex justify-between text-xs">
-              <label htmlFor="prac-ohm-r" className="text-slate-600 dark:text-slate-300">
+              <label htmlFor="prac-ohm-r" className="text-slate-700 dark:text-slate-200">
                 স্থির পরীক্ষামূলক রোধ (R)
               </label>
               <span className="font-mono font-bold text-rose-600">{toBengaliNumber(targetR)} Ω</span>
@@ -883,7 +883,7 @@ function PracticalTab() {
 
           <div>
             <div className="mb-1 flex justify-between text-xs">
-              <label htmlFor="prac-ohm-v" className="text-slate-600 dark:text-slate-300">
+              <label htmlFor="prac-ohm-v" className="text-slate-700 dark:text-slate-200">
                 বিভব পার্থক্য (V) পরিবর্তন করুন
               </label>
               <span className="font-mono font-bold text-blue-600">{toBengaliNumber(varV)} V</span>
@@ -924,7 +924,7 @@ function PracticalTab() {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <PracticalStepHeader
           step={3}
           title="পর্যবেক্ষণ সারণি ও গ্রাফ"
@@ -945,25 +945,25 @@ function PracticalTab() {
         </div>
 
         {rows.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-700 dark:text-slate-200 dark:border-slate-700 dark:bg-slate-900/50">
             ভিন্ন ভিন্ন ভোল্টেজ (যেমন 4, 8, 12, 16, 20, 24 V) নির্বাচন করে <strong>“রিডিং নিন”</strong> ক্লিক করুন।
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[400px] text-left text-xs">
+            <table className="w-full text-left text-[11px] sm:text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                  <th className="py-2 pr-2 font-semibold">ক্রম</th>
+                <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
+                  <th className="px-1.5 py-2 sm:px-2.5 font-semibold">ক্রম</th>
                   <th className="py-2 px-2 font-semibold">ভোল্টেজ V (V)</th>
                   <th className="py-2 px-2 font-semibold">প্রবাহ I (A)</th>
                   <th className="py-2 px-2 font-semibold">V / I (Ω)</th>
-                  <th className="py-2 pl-2 text-right font-semibold">মুছুন</th>
+                  <th className="px-1.5 py-2 pl-2 text-right font-semibold">মুছুন</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-mono tabular-nums dark:divide-slate-700/60">
                 {rows.map((r, i) => (
                   <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                    <td className="py-2 pr-2">{toBengaliNumber(i + 1)}</td>
+                    <td className="px-1.5 py-2 sm:px-2.5">{toBengaliNumber(i + 1)}</td>
                     <td className="py-2 px-2 font-semibold text-blue-700 dark:text-sky-400">
                       {formatNum(r.V, 1)}
                     </td>
@@ -971,11 +971,11 @@ function PracticalTab() {
                     <td className="py-2 px-2 font-bold text-emerald-700 dark:text-emerald-400">
                       {formatNum(r.R, 2)}
                     </td>
-                    <td className="py-2 pl-2 text-right">
+                    <td className="px-1.5 py-2 pl-2 text-right">
                       <button
                         type="button"
                         onClick={() => setRows((prev) => prev.filter((item) => item.id !== r.id))}
-                        className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        className="rounded p-1 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                         aria-label="মুছুন"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -990,7 +990,7 @@ function PracticalTab() {
       </div>
 
       {/* Live V vs I Straight-Line Graph */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <h4 className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
           V বনাম I লেখচিত্র (ঢাল = R = ΔV / ΔI)
         </h4>
@@ -1214,7 +1214,7 @@ function ApplicationTab() {
   return (
     <div className="space-y-4">
       {/* Interactive Ceiling Fan Regulator Mini-Simulator */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-sky-900/40 dark:text-sky-300">
@@ -1224,7 +1224,7 @@ function ApplicationTab() {
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 সিলিং ফ্যানের রেগুলেটর (মিনি-সিমুলেটর)
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-700 dark:text-slate-200">
                 শ্রেণি সংযোগের রোধ কমিয়ে-বাড়িয়ে ফ্যানের গতি নিয়ন্ত্রণ
               </p>
             </div>
@@ -1235,7 +1235,7 @@ function ApplicationTab() {
         </div>
 
         <div className="grid items-center gap-4 md:grid-cols-[210px_1fr]">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/70">
+          <div className="glass-subtle rounded-xl p-2.5 sm:p-3 dark:">
             <FanRegulatorCanvas rpm={fanInfo.rpm} />
           </div>
 
@@ -1274,19 +1274,19 @@ function ApplicationTab() {
 
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="rounded-lg bg-slate-50 p-2.5 dark:bg-slate-900/60">
-                <div className="text-slate-500 dark:text-slate-400">রেগুলেটর রোধ</div>
+                <div className="text-slate-700 dark:text-slate-200">রেগুলেটর রোধ</div>
                 <div className="mt-0.5 font-mono text-sm font-bold text-rose-700 dark:text-rose-400">
                   {fanInfo.regOhm === null ? '∞ Ω (খোলা)' : `${toBengaliNumber(fanInfo.regOhm)} Ω`}
                 </div>
               </div>
               <div className="rounded-lg bg-slate-50 p-2.5 dark:bg-slate-900/60">
-                <div className="text-slate-500 dark:text-slate-400">ঘূর্ণন গতি</div>
+                <div className="text-slate-700 dark:text-slate-200">ঘূর্ণন গতি</div>
                 <div className="mt-0.5 font-mono text-sm font-bold text-blue-700 dark:text-sky-400">
                   {toBengaliNumber(fanInfo.rpm)} RPM
                 </div>
               </div>
               <div className="rounded-lg bg-slate-50 p-2.5 dark:bg-slate-900/60">
-                <div className="text-slate-500 dark:text-slate-400">তড়িৎ প্রবাহ</div>
+                <div className="text-slate-700 dark:text-slate-200">তড়িৎ প্রবাহ</div>
                 <div className="mt-0.5 font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400">
                   {toBengaliNumber(formatNum(fanInfo.currentA, 2))} A
                 </div>
@@ -1298,32 +1298,32 @@ function ApplicationTab() {
 
       {/* Supporting Real-World Cards */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
           <div className="mb-2.5 flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
               <Flame className="h-5 w-5" />
             </div>
             <div>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">বৈদ্যুতিক হিটার ও ইস্ত্রি</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">জুলের তাপীয় ক্রিয়া (H = I²Rt)</p>
+              <p className="text-[11px] text-slate-700 dark:text-slate-200">জুলের তাপীয় ক্রিয়া (H = I²Rt)</p>
             </div>
           </div>
-          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             নাইক্রোম (নিকেল-ক্রোমিয়াম সংকর) তারের আপেক্ষিক রোধ ও গলনাঙ্ক অনেক বেশি। এর ভেতর দিয়ে তড়িৎ প্রবাহ চালনা করলে এটি গলে না গিয়ে প্রচুর তাপশক্তি উৎপন্ন করে।
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="glass-card rounded-xl p-3 sm:p-4 dark:">
           <div className="mb-2.5 flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
               <ShieldAlert className="h-5 w-5" />
             </div>
             <div>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">সেফটি ফিউজ (Safety Fuse)</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">অতিরিক্ত প্রবাহ সুরক্ষা</p>
+              <p className="text-[11px] text-slate-700 dark:text-slate-200">অতিরিক্ত প্রবাহ সুরক্ষা</p>
             </div>
           </div>
-          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
             ফিউজ তার টিন ও সিসার তৈরি কম গলনাঙ্কের সংকর ধাতু। শর্ট-সার্কিট হলে অতিরিক্ত প্রবাহে H = I²Rt বেড়ে তারটি গলে যায় এবং বর্তনী বিচ্ছিন্ন করে বাড়ির যন্ত্রপাতি রক্ষা করে।
           </p>
           <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:bg-slate-900/60 dark:text-slate-300">

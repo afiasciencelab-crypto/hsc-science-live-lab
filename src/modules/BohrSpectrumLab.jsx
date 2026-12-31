@@ -682,53 +682,53 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
-      <GuidedBanner text="নিচের যেকোনো শক্তি শোষণ বা বিকিরণ বোতামে ট্যাপ করে ইলেকট্রনের কক্ষপথ স্থানান্তর ও হাইড্রোজেনের বর্ণালি রেখা দেখুন।" />
+      <GuidedBanner text="নিচের যেকোনো শক্তি শোষণ বা বিকিরণ বোতামে ট্যাপ করে দেখুন—কীভাবে ইলেকট্রন এক কক্ষপথ থেকে আরেকটিতে লাফ দেয় এবং রঙিন বর্ণালি তৈরি করে!" />
 
       {/* Bohr Atom HTML5 Canvas */}
       <BohrCanvas simStateRef={simStateRef} isDark={isDark} />
 
       {/* Live Readout Strip */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">ইলেকট্রন স্থানান্তর</p>
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">ইলেকট্রন স্থানান্তর</p>
           <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
             n={toBengaliNumber(activeTransition.from)} → n={toBengaliNumber(activeTransition.to)}
           </p>
-          <p className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+          <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300">
             {SHELL_LABELS[activeTransition.from - 1]} → {SHELL_LABELS[activeTransition.to - 1]} স্তর
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">তরঙ্গদৈর্ঘ্য (λ)</p>
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">তরঙ্গদৈর্ঘ্য (λ)</p>
           <p
             className="mt-0.5 font-mono text-base font-bold tabular-nums"
             style={{ color: meta.color }}
           >
             {formatBn(physics.lambdaNm, 1)} nm
           </p>
-          <p className="text-[10.5px] text-slate-500 dark:text-slate-400">{meta.code}</p>
+          <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300">{meta.code}</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
             শক্তির পার্থক্য (ΔE)
           </p>
-          <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
+          <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-slate-800 dark:text-slate-100">
             {physics.isEmission ? '−' : '+'}
             {formatBn(physics.deltaE, 2)} eV
           </p>
-          <p className="text-[10.5px] text-slate-500 dark:text-slate-400">
+          <p className="text-[10.5px] text-slate-600 dark:text-slate-300">
             {physics.isEmission ? 'বিকিরিত ফোটন' : 'শোষিত ফোটন'}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">কম্পাঙ্ক (ν)</p>
-          <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
+        <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">কম্পাঙ্ক (ν)</p>
+          <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-slate-800 dark:text-slate-100">
             {formatBn(physics.freqHz / 1e14, 2)} ×10¹⁴
           </p>
-          <p className="truncate text-[10.5px] text-slate-500 dark:text-slate-400">
+          <p className="truncate text-[10.5px] text-slate-600 dark:text-slate-300">
             Hz · {meta.region}
           </p>
         </div>
@@ -740,12 +740,12 @@ function SimulationTab() {
       {/* Interactive Transition Buttons */}
       <div className="grid gap-3 md:grid-cols-2">
         {/* Absorption */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
           <div className="mb-2.5 flex items-center gap-2 text-sm font-bold text-sky-700 dark:text-sky-300">
             <Zap className="h-4 w-4" aria-hidden="true" />
             <span>শক্তি শোষণ (Excite)</span>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
+          <div className="flex flex-wrap gap-1.5">
             {EXCITE_TRANSITIONS.map((item) => {
               const selected = activeTransition.id === item.id;
               return (
@@ -753,14 +753,14 @@ function SimulationTab() {
                   key={item.id}
                   type="button"
                   onClick={() => triggerTransition(item, false)}
-                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                  className={`min-h-[44px] flex-1 min-w-[130px] rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                     selected
-                      ? 'border-sky-500 bg-sky-50 text-sky-900 dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-100'
-                      : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+                      ? 'border-sky-500 bg-sky-50/90 text-sky-900 dark:border-sky-400 dark:bg-sky-950/70 dark:text-sky-100'
+                      : 'border-white/60 bg-white/60 text-slate-800 hover:bg-white/90 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
                   <span className="block font-mono text-xs font-bold">{item.label}</span>
-                  <span className="block text-[10.5px] text-slate-500 dark:text-slate-400">
+                  <span className="block text-[10.5px] text-slate-600 dark:text-slate-300">
                     {item.desc}
                   </span>
                 </button>
@@ -770,12 +770,12 @@ function SimulationTab() {
         </div>
 
         {/* Emission */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+        <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
           <div className="mb-2.5 flex items-center gap-2 text-sm font-bold text-amber-700 dark:text-amber-300">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             <span>শক্তি বিকিরণ (Emit Photon)</span>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-1.5">
             {EMIT_TRANSITIONS.map((item) => {
               const selected = activeTransition.id === item.id;
               return (
@@ -783,10 +783,10 @@ function SimulationTab() {
                   key={item.id}
                   type="button"
                   onClick={() => triggerTransition(item, true)}
-                  className={`flex min-h-[44px] items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                  className={`flex min-h-[44px] flex-1 min-w-[140px] items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                     selected
                       ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                      : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+                      : 'border-white/60 bg-white/60 text-slate-800 hover:bg-white/90 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
                   <span
@@ -800,7 +800,7 @@ function SimulationTab() {
                       className={`block truncate text-[10.5px] ${
                         selected
                           ? 'text-slate-300 dark:text-slate-600'
-                          : 'text-slate-500 dark:text-slate-400'
+                          : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {item.shortTag}
@@ -814,21 +814,21 @@ function SimulationTab() {
       </div>
 
       {/* Live Rydberg Equation Calculation Breakdown */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/70">
-        <p className="mb-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
+        <p className="mb-1.5 text-xs font-bold text-slate-900 dark:text-white">
           রিডবার্গ সমীকরণে তাৎক্ষণিক হিসাব ({meta.series})
         </p>
-        <div className="text-sm text-slate-700 dark:text-slate-300">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
           <FormulaRenderer
             inline
             latex={`\\frac{1}{\\lambda} = R_H\\left(\\frac{1}{${physics.n1}^2} - \\frac{1}{${physics.n2}^2}\\right)`}
             html={`1 / λ = R<sub>H</sub> (1 / ${toBengaliNumber(physics.n1)}<sup>2</sup> − 1 / ${toBengaliNumber(physics.n2)}<sup>2</sup>)`}
           />
-          <span className="mx-2 text-slate-400">⇒</span>
+          <span className="text-slate-400">⇒</span>
           <span className="font-mono font-bold text-slate-900 dark:text-white">
             λ = {formatBn(physics.lambdaNm, 1)} nm
           </span>
-          <span className="mx-2 text-slate-400">|</span>
+          <span className="text-slate-400">|</span>
           <span className="font-mono font-semibold text-slate-800 dark:text-slate-100">
             ΔE = {formatBn(physics.deltaE, 2)} eV
           </span>
@@ -847,16 +847,16 @@ const DERIVATION_STEPS = [
     step: 1,
     title: 'কৌণিক ভরবেগের কোয়ান্টায়ন ও কেন্দ্রমুখী বলের সমতা',
     explanation:
-      'বোরের প্রস্তাবনা অনুযায়ী নিউক্লিয়াস ও ইলেকট্রনের মধ্যে স্থির বৈদ্যুতিক আকর্ষণ বলই প্রয়োজনীয় কেন্দ্রমুখী বল জোগায়। পাশাপাশি ইলেকট্রনের কৌণিক ভরবেগ h / 2π-এর পূর্ণ সংখ্যার গুণিতক।',
+      'নীলস বোরের মডেল বলে, ইলেকট্রন নিউক্লিয়াসের চারদিকে ঘোরার সময় স্থির বৈদ্যুতিক আকর্ষণ বল থেকেই প্রয়োজনীয় কেন্দ্রমুখী বল পায়। আর কৌণিক ভরবেগ সবসময় h / 2π-এর পূর্ণ সংখ্যার গুণিতক হয়।',
     formulaHtml: 'mv<sup>2</sup> / r = e<sup>2</sup> / r<sup>2</sup>  এবং  mvr = nh / (2π)',
     formulaLatex: '\\frac{mv^2}{r} = \\frac{e^2}{r^2} ; mvr = \\frac{nh}{2\\pi}',
-    note: 'CGS এককে হাইড্রোজেন (Z = 1) পরমাণুর জন্য প্রযোজ্য। SI এককে ডান পাশে 1 / (4πε₀) গুণ হয়।',
+    note: 'CGS এককে হাইড্রোজেন (Z = 1) পরমাণুর জন্য প্রযোজ্য; SI এককে ডান পাশে 1 / (4πε₀) গুণ হয়।',
   },
   {
     step: 2,
     title: 'n-তম কক্ষপথের ব্যাসার্ধ (rₙ) নির্ণয়',
     explanation:
-      'দ্বিতীয় সমীকরণ থেকে বেগ v = nh / (2πmr) বের করে প্রথম সমীকরণে বসালে n-তম অনুমোদিত কক্ষপথের ব্যাসার্ধ পাওয়া যায়।',
+      'দ্বিতীয় সমীকরণ থেকে বেগ v = nh / (2πmr) বের করে প্রথম সমীকরণে বসালেই n-তম অনুমোদিত কক্ষপথের ব্যাসার্ধ পাওয়া যায়।',
     formulaHtml: 'r<sub>n</sub> = (n<sup>2</sup> h<sup>2</sup>) / (4π<sup>2</sup> m e<sup>2</sup>)',
     formulaLatex: 'r_n = \\frac{n^2 h^2}{4\\pi^2 m e^2}',
     note: 'প্রথম কক্ষপথের (n = 1) ব্যাসার্ধই বোর ব্যাসার্ধ r₁ ≈ 0.529 Å।',
@@ -865,25 +865,25 @@ const DERIVATION_STEPS = [
     step: 3,
     title: 'ইলেকট্রনের মোট শক্তি (Eₙ) হিসাব',
     explanation:
-      'মোট শক্তি Eₙ = গতিশক্তি (½mv²) + স্থিতিশক্তি (−e²/r) = −e² / (2rₙ)। এখন rₙ-এর মান বসালে কক্ষপথের নির্দিষ্ট শক্তির সমীকরণ পাওয়া যায়।',
+      'মোট শক্তি Eₙ = গতিশক্তি (½mv²) + স্থিতিশক্তি (−e²/r) = −e² / (2rₙ)। এখানে rₙ-এর মান বসালে প্রতিটি কক্ষপথের নির্দিষ্ট শক্তির সমীকরণ পাওয়া যায়।',
     formulaHtml: 'E<sub>n</sub> = −(2π<sup>2</sup> m e<sup>4</sup>) / (n<sup>2</sup> h<sup>2</sup>) = −13.6 / n<sup>2</sup> eV',
-    formulaLatex: 'E_n = -\\frac{2\\pi^2 m e^4}{n^2 h^2} = -\\frac{13.6}{n^2}\\,\\text{eV}',
+    formulaLatex: 'E_n = -\\frac{2\\pi^2 m e^4}{n^2 h^2} ; E_n = -\\frac{13.6}{n^2}\\,\\text{eV}',
     note: 'ঋণাত্মক চিহ্ন বোঝায় ইলেকট্রনটি নিউক্লিয়াসের আকর্ষণে আবদ্ধ; n বাড়লে শক্তি বাড়ে (কম ঋণাত্মক হয়)।',
   },
   {
     step: 4,
     title: 'দুটি শক্তিস্তরের পার্থক্য ও বিকিরিত ফোটনের কম্পাঙ্ক',
     explanation:
-      'ইলেকট্রন উচ্চ শক্তিস্তর n₂ থেকে নিম্ন শক্তিস্তর n₁-এ লাফ দিলে ΔE = E₂ − E₁ শক্তির একটি ফোটন বিকিরিত হয়, যার শক্তি ΔE = hν = hc / λ।',
+      'ইলেকট্রন উচ্চ শক্তিস্তর n₂ থেকে নিম্ন শক্তিস্তর n₁-এ নেমে এলে ΔE = E₂ − E₁ পরিমাণ শক্তি ফোটন হিসেবে বের হয়, যার শক্তি ΔE = hν = hc / λ।',
     formulaHtml: 'hc / λ = E<sub>2</sub> − E<sub>1</sub> = (2π<sup>2</sup> m e<sup>4</sup> / h<sup>2</sup>)(1 / n<sub>1</sub><sup>2</sup> − 1 / n<sub>2</sub><sup>2</sup>)',
-    formulaLatex: '\\frac{hc}{\\lambda} = E_2 - E_1 = \\frac{2\\pi^2 m e^4}{h^2}\\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)',
-    note: 'n₂ > n₁ হলে শক্তি বিকিরিত হয় (উৎসর্জন বর্ণালি) এবং n₁ → n₂ হলে শক্তি শোষিত হয়।',
+    formulaLatex: '\\frac{hc}{\\lambda} = E_2 - E_1 ; \\frac{hc}{\\lambda} = \\frac{2\\pi^2 m e^4}{h^2}\\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)',
+    note: 'n₂ > n₁ হলে শক্তি বিকিরিত হয় (উৎসর্জন বর্ণালি) আর n₁ → n₂ হলে শক্তি শোষিত হয়।',
   },
   {
     step: 5,
     title: 'রিডবার্গ সমীকরণ (Rydberg Equation)',
     explanation:
-      'উভয় পক্ষকে hc দিয়ে ভাগ করে ধ্রুবক অংশটিকে রিডবার্গ ধ্রুবক R_H হিসেবে লিখলে হাইড্রোজেনের বর্ণালি রেখার তরঙ্গদৈর্ঘ্য নির্ণয়ের চূড়ান্ত সমীকরণ পাওয়া যায়।',
+      'উভয় পক্ষকে hc দিয়ে ভাগ করে ধ্রুবক অংশটিকে রিডবার্গ ধ্রুবক R_H লিখলে হাইড্রোজেনের বর্ণালি রেখার তরঙ্গদৈর্ঘ্য বের করার চূড়ান্ত সমীকরণ পাওয়া যায়।',
     formulaHtml: '1 / λ = R<sub>H</sub> (1 / n<sub>1</sub><sup>2</sup> − 1 / n<sub>2</sub><sup>2</sup>)',
     formulaLatex: '\\frac{1}{\\lambda} = R_H\\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)',
     note: 'R_H = (2π² m e⁴) / (c h³) ≈ 1.097 × 10⁷ m⁻¹ (SI এককে R_H = m e⁴ / 8ε₀² c h³)।',
@@ -895,21 +895,21 @@ function DerivationTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/75 px-3 py-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:px-5">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             ধাপে ধাপে শক্তি ও রিডবার্গ সমীকরণের প্রতিপাদন
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             অগ্রগতি: {toBengaliNumber(visibleSteps)} / {toBengaliNumber(DERIVATION_STEPS.length)} ধাপ
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             disabled={visibleSteps <= 1}
             onClick={() => setVisibleSteps((s) => Math.max(1, s - 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-45 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/60 bg-white/70 px-3 text-xs font-semibold text-slate-800 transition-colors hover:bg-white disabled:opacity-45 dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-100"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>পূর্ববর্তী</span>
@@ -929,7 +929,7 @@ function DerivationTab() {
       </div>
 
       {/* Progress bar */}
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/80">
         <div
           className="h-full rounded-full bg-sky-600 transition-all duration-300 dark:bg-sky-400"
           style={{ width: `${(visibleSteps / DERIVATION_STEPS.length) * 100}%` }}
@@ -940,7 +940,7 @@ function DerivationTab() {
         {DERIVATION_STEPS.slice(0, visibleSteps).map((item) => (
           <div
             key={item.step}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-800/80"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2.5">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 font-mono text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950">
@@ -948,11 +948,16 @@ function DerivationTab() {
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
             </div>
-            <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {item.explanation}
             </p>
-            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
-            <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
+            <FormulaRenderer
+              latex={item.formulaLatex}
+              html={item.formulaHtml}
+              label=""
+              className="py-3 text-[13px] sm:text-base"
+            />
+            <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">{item.note}</p>
           </div>
         ))}
       </div>
@@ -961,7 +966,7 @@ function DerivationTab() {
         <button
           type="button"
           onClick={() => setVisibleSteps(DERIVATION_STEPS.length)}
-          className="w-full min-h-[42px] rounded-xl border border-dashed border-sky-400/70 bg-sky-50/70 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-100 dark:border-sky-500/50 dark:bg-sky-950/30 dark:text-sky-300"
+          className="w-full min-h-[42px] rounded-xl border border-dashed border-sky-400/70 bg-sky-50/75 text-xs font-semibold text-sky-800 backdrop-blur-sm transition-colors hover:bg-sky-100 dark:border-sky-500/50 dark:bg-sky-950/40 dark:text-sky-200"
         >
           এক ক্লিকে সবগুলো ধাপ দেখুন
         </button>
@@ -1002,13 +1007,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? '' : item.id)}
               aria-expanded={isOpen}
-              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-3.5 py-3.5 text-left transition-colors hover:bg-white/60 dark:hover:bg-slate-800/60 sm:px-4"
             >
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
@@ -1024,7 +1029,7 @@ function WhyHowTab() {
               />
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/40 dark:text-slate-300">
+              <div className="border-t border-white/50 bg-white/45 px-3.5 py-3.5 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -1471,13 +1476,13 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={1}
           title="পরীক্ষার মান ঠিক করুন"
-          hint="শিখা পরীক্ষার জন্য একটি লবণ দ্রবণ নির্বাচন করুন"
+          hint="শিখা পরীক্ষার জন্য একটি লবণ দ্রবণ বেছে নিন"
         />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="flex flex-wrap gap-1.5">
           {FLAME_SALTS.map((salt) => {
             const active = salt.id === selectedId;
             return (
@@ -1485,10 +1490,10 @@ function PracticalTab() {
                 key={salt.id}
                 type="button"
                 onClick={() => handleSelectSalt(salt.id)}
-                className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border px-2.5 py-2 text-center transition-colors ${
+                className={`flex min-h-[46px] flex-1 min-w-[100px] flex-col items-center justify-center rounded-xl border px-2.5 py-2 text-center transition-colors ${
                   active
                     ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                    : 'border-white/60 bg-white/60 text-slate-800 hover:bg-white/90 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200'
                 }`}
               >
                 <span className="flex items-center gap-1.5 font-mono text-sm font-bold">
@@ -1501,7 +1506,7 @@ function PracticalTab() {
                 </span>
                 <span
                   className={`text-[10.5px] ${
-                    active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'
+                    active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {salt.name}
@@ -1513,41 +1518,41 @@ function PracticalTab() {
       </div>
 
       {/* Animated Bunsen Burner */}
-      <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="space-y-2.5 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={2}
           title="রিডিং সংগ্রহ করুন"
-          hint="দ্রবণে ডুবিয়ে শিখায় ধরুন এবং পর্যবেক্ষণ রেকর্ড করুন"
+          hint="দ্রবণে ডুবিয়ে শিখায় ধরুন এবং পর্যবেক্ষণ খাতায় টুকে রাখুন"
         />
         <FlameTestCanvas selectedSalt={selectedSalt} loopStage={loopStage} />
 
         {/* Control Buttons */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={handleDip}
-            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            className="min-h-[44px] flex-1 min-w-[130px] rounded-xl border border-white/60 bg-white/70 px-3 text-xs font-bold text-slate-800 transition-colors hover:bg-white dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-100"
           >
             ১. দ্রবণে ডোবান
           </button>
           <button
             type="button"
             onClick={handleHoldFlame}
-            className="min-h-[44px] rounded-xl bg-orange-600 px-3 text-xs font-bold text-white transition-colors hover:bg-orange-700 dark:bg-orange-500 dark:text-slate-950"
+            className="min-h-[44px] flex-1 min-w-[130px] rounded-xl bg-orange-600 px-3 text-xs font-bold text-white transition-colors hover:bg-orange-700 dark:bg-orange-500 dark:text-slate-950"
           >
             ২. শিখায় ধরুন
           </button>
           <button
             type="button"
             onClick={() => setLoopStage('idle')}
-            className="min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
+            className="min-h-[44px] flex-1 min-w-[120px] rounded-xl border border-white/60 bg-white/55 px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-white/85 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200"
           >
             শিখা থেকে সরান
           </button>
           <button
             type="button"
             onClick={handleRecordReading}
-            className="min-h-[44px] rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+            className="min-h-[44px] flex-1 min-w-[120px] rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
           >
             রিডিং নিন
           </button>
@@ -1555,18 +1560,18 @@ function PracticalTab() {
       </div>
 
       {/* Observation Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-700">
+      <div className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/50 px-3 py-3 dark:border-white/10 sm:px-5">
           <PracticalStepHeader
             step={3}
-            title={`পর্যবেক্ষণ সারণি ও গ্রাফ (${toBengaliNumber(readings.length)}টি রিডিং)`}
+            title={`পর্যবেক্ষণ সারণি (${toBengaliNumber(readings.length)}টি রিডিং)`}
             className="mb-0"
           />
           {readings.length > 0 && (
             <button
               type="button"
               onClick={() => setReadings([])}
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-white/60 bg-white/60 px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-white dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>রিসেট</span>
@@ -1575,28 +1580,28 @@ function PracticalTab() {
         </div>
 
         {readings.length === 0 ? (
-          <p className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
-            যেকোনো লবণ নির্বাচন করে প্লাটিনাম লুপটি শিখায় ধরুন এবং <strong>“রিডিং নিন”</strong> বাটনে চাপ দিন।
+          <p className="px-4 py-6 text-center text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+            যেকোনো লবণ বেছে নিয়ে প্লাটিনাম তারের লুপটি শিখায় ধরুন এবং <strong>“রিডিং নিন”</strong> বোতামে চাপ দিন।
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[460px] text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-400">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-white/60 text-slate-700 dark:bg-slate-950/40 dark:text-slate-200">
                 <tr>
-                  <th className="px-3.5 py-2.5 font-semibold">আয়ন / লবণ</th>
-                  <th className="px-3.5 py-2.5 font-semibold">শিখার বর্ণ</th>
-                  <th className="px-3.5 py-2.5 font-semibold">প্রধান λ</th>
-                  <th className="px-3.5 py-2.5 font-semibold">সনাক্তকরণ মন্তব্য</th>
+                  <th className="px-2 py-2 font-semibold">আয়ন / লবণ</th>
+                  <th className="px-2 py-2 font-semibold">শিখার বর্ণ</th>
+                  <th className="px-2 py-2 font-semibold">প্রধান λ</th>
+                  <th className="px-2 py-2 font-semibold">শনাক্তকরণ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700/70">
+              <tbody className="divide-y divide-slate-200/60 dark:divide-white/10">
                 {readings.map((row) => (
                   <tr key={row.uid}>
-                    <td className="px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="px-2 py-2 font-mono font-bold text-slate-900 dark:text-white">
                       {row.ion} ({row.salt})
                     </td>
-                    <td className="px-3.5 py-2.5">
-                      <span className="inline-flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200">
+                    <td className="px-2 py-2">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-100">
                         <span
                           className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/15"
                           style={{ backgroundColor: row.hex }}
@@ -1604,10 +1609,10 @@ function PracticalTab() {
                         {row.colorName}
                       </span>
                     </td>
-                    <td className="px-3.5 py-2.5 font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                    <td className="px-2 py-2 font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-100">
                       {row.lambdaNm}
                     </td>
-                    <td className="px-3.5 py-2.5 text-slate-600 dark:text-slate-300">{row.remark}</td>
+                    <td className="px-2 py-2 text-slate-700 dark:text-slate-200">{row.remark}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1616,8 +1621,8 @@ function PracticalTab() {
         )}
       </div>
 
-      <p className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
-        <strong>ল্যাব টিপস:</strong> প্রতিটি পরীক্ষার আগে প্লাটিনাম তারটি গাঢ় HCl দ্রবণে পরিষ্কার করে নিতে হয় যাতে আগের লবণের দাগ না থাকে। সোডিয়ামের তীব্র হলুদ আলো আড়াল করে পটাশিয়ামের বেগুনি শিখা দেখতে কোবাল্ট ব্লু গ্লাস ব্যবহার করা হয়।
+      <p className="rounded-xl border border-amber-300/60 bg-amber-50/75 px-3.5 py-2.5 text-sm font-normal leading-relaxed text-amber-900 backdrop-blur-sm dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-100">
+        <strong>ল্যাব টিপস:</strong> প্রতিটি পরীক্ষার আগে প্লাটিনাম তারটি গাঢ় HCl দ্রবণে ভালো করে পরিষ্কার করে নিতে হয়, যেন আগের লবণের দাগ না থাকে। আর সোডিয়ামের উজ্জ্বল হলুদ আলো আড়াল করে পটাশিয়ামের বেগুনি শিখা দেখতে কোবাল্ট ব্লু গ্লাস ব্যবহার করা হয়।
       </p>
     </div>
   );
@@ -1651,15 +1656,15 @@ function ApplicationTab() {
   return (
     <div className="grid gap-4 md:grid-cols-3">
       {/* Card 1: Spectroscopy */}
-      <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="flex flex-col rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-indigo-700 dark:text-indigo-300">
           <Stars className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             নক্ষত্রের রাসায়নিক উপাদান শনাক্তকরণ
           </h4>
         </div>
-        <p className="mb-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          প্রতিটি মৌলের পরমাণুর বর্ণালি রেখা মানুষের আঙুলের ছাপের মতো অনন্য। কোটি আলোকবর্ষ দূরের নক্ষত্রের আলো প্রিজম/স্পেক্ট্রোস্কোপ দিয়ে বিশ্লেষণ করে বিজ্ঞানীরা তাতে কোন গ্যাস আছে তা বের করেন।
+        <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          প্রতিটি মৌলের বর্ণালি রেখা মানুষের আঙুলের ছাপের মতোই অনন্য! কোটি আলোকবর্ষ দূরের নক্ষত্রের আলো স্পেক্ট্রোস্কোপে বিশ্লেষণ করে বিজ্ঞানীরা বলে দিতে পারেন—নক্ষত্রটির ভেতরে কোন কোন গ্যাস আছে।
         </p>
 
         <div className="mt-auto space-y-2.5">
@@ -1672,7 +1677,7 @@ function ApplicationTab() {
                 className={`min-h-[34px] rounded-lg px-2.5 text-[11px] font-bold transition-colors ${
                   starEl === el.id
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300'
+                    : 'bg-white/70 text-slate-800 hover:bg-white dark:bg-slate-800/70 dark:text-slate-200'
                 }`}
               >
                 {el.id.toUpperCase()}
@@ -1692,53 +1697,53 @@ function ApplicationTab() {
               />
             ))}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
             <strong>{activeStar.name}:</strong> {activeStar.desc}
           </p>
         </div>
       </div>
 
       {/* Card 2: Neon & Sodium Lamps */}
-      <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="flex flex-col rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-amber-600 dark:text-amber-300">
           <Lightbulb className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             নিয়ন সাইনবোর্ড ও সোডিয়াম স্ট্রিট লাইট
           </h4>
         </div>
-        <p className="mb-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          কাচের নলে নিম্ন চাপে গ্যাস রেখে উচ্চ বিভব প্রয়োগ করলে পরমাণু উত্তেজিত হয় এবং নিজস্ব শক্তিস্তরের পার্থক্য অনুযায়ী নির্দিষ্ট রঙের আলো বিকিরণ করে।
+        <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          কাচের নলে নিম্ন চাপে গ্যাস রেখে উচ্চ বিভব দিলে পরমাণুগুলো উত্তেজিত হয়, আর নিজের শক্তিস্তরের ব্যবধান অনুযায়ী উজ্জ্বল রঙের আলো ছড়ায়।
         </p>
 
         <div className="mt-auto space-y-2">
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-950 px-3 py-2.5 dark:border-slate-700">
+          <div className="flex items-center justify-between rounded-xl border border-slate-700/70 bg-slate-950 px-3 py-2.5">
             <span className="text-xs font-semibold text-slate-200">নিয়ন (Ne) গ্যাস</span>
             <span className="h-3 w-16 rounded-full bg-orange-500 shadow-[0_0_12px_#f97316]" />
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-950 px-3 py-2.5 dark:border-slate-700">
+          <div className="flex items-center justify-between rounded-xl border border-slate-700/70 bg-slate-950 px-3 py-2.5">
             <span className="text-xs font-semibold text-slate-200">সোডিয়াম বাষ্প (Na)</span>
             <span className="h-3 w-16 rounded-full bg-yellow-400 shadow-[0_0_12px_#facc15]" />
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-950 px-3 py-2.5 dark:border-slate-700">
+          <div className="flex items-center justify-between rounded-xl border border-slate-700/70 bg-slate-950 px-3 py-2.5">
             <span className="text-xs font-semibold text-slate-200">পারদ বাষ্প (Hg)</span>
             <span className="h-3 w-16 rounded-full bg-sky-300 shadow-[0_0_12px_#7dd3fc]" />
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            সোডিয়ামের ৫৮৯ nm হলুদ আলো কুয়াশা ভেদ করে সহজেই দেখা যায় বলে মহাসড়কে ব্যবহৃত হয়।
+          <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+            সোডিয়ামের ৫৮৯ nm হলুদ আলো কুয়াশা ভেদ করে দূরে দেখা যায় বলে মহাসড়কে ব্যবহার করা হয়।
           </p>
         </div>
       </div>
 
       {/* Card 3: Fireworks */}
-      <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="flex flex-col rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-rose-600 dark:text-rose-300">
           <Sparkles className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             আতশবাজির রঙিন আলো (Fireworks)
           </h4>
         </div>
-        <p className="mb-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          বিস্ফোরণের প্রচণ্ড তাপে ধাতব লবণের ইলেকট্রন উচ্চ শক্তিস্তরে উঠে যায় এবং নিচে নামার সময় রঙিন ফোটন ছড়িয়ে দেয়—ঠিক শিখা পরীক্ষার মতোই!
+        <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          বিস্ফোরণের প্রচণ্ড তাপে ধাতব লবণের ইলেকট্রন উচ্চ শক্তিস্তরে লাফ দিয়ে ওঠে, আর নিচে নামার সময় আকাশ জুড়ে রঙিন আলোর ঝলকানি ছড়ায়!
         </p>
 
         <div className="mt-auto space-y-2.5">
@@ -1768,10 +1773,10 @@ function ApplicationTab() {
                 key={fw.id}
                 type="button"
                 onClick={() => setFwId(fw.id)}
-                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   fwId === fw.id
                     ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                    : 'border-white/60 bg-white/60 text-slate-800 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
                 }`}
               >
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: fw.color }} />
@@ -1779,8 +1784,8 @@ function ApplicationTab() {
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            ব্যবহৃত লবণ: <span className="font-mono font-semibold">{activeFw.salt}</span>
+          <p className="text-xs font-medium text-slate-700 dark:text-slate-200">
+            ব্যবহৃত লবণ: <span className="font-mono font-semibold text-slate-900 dark:text-white">{activeFw.salt}</span>
           </p>
         </div>
       </div>

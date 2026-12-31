@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Anek Bangla", "Hind Siliguri", system-ui, sans-serif;
+  --font-display: "Hind Siliguri", "Anek Bangla", system-ui, sans-serif;
   --font-sans: "Hind Siliguri", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -11,35 +11,100 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
   h2,
   h3,
+  h4,
   .font-display {
     font-family: var(--font-display);
   }
 
   body {
     overflow-x: hidden;
+    font-family: var(--font-sans);
+    background-color: #e0f2fe;
+    background-image:
+      radial-gradient(at 10% 8%, rgba(56, 189, 248, 0.24) 0px, transparent 48%),
+      radial-gradient(at 88% 12%, rgba(99, 102, 241, 0.2) 0px, transparent 46%),
+      radial-gradient(at 78% 82%, rgba(20, 184, 166, 0.22) 0px, transparent 50%),
+      radial-gradient(at 18% 88%, rgba(165, 180, 252, 0.22) 0px, transparent 48%),
+      linear-gradient(135deg, #e0f2fe 0%, #eef2ff 50%, #ccfbf1 100%);
+    background-attachment: fixed;
+    color: #0f172a;
+  }
+
+  .dark body {
+    background-color: #020617;
+    background-image:
+      radial-gradient(at 12% 10%, rgba(14, 165, 233, 0.16) 0px, transparent 46%),
+      radial-gradient(at 85% 15%, rgba(99, 102, 241, 0.2) 0px, transparent 48%),
+      radial-gradient(at 80% 85%, rgba(20, 184, 166, 0.14) 0px, transparent 48%),
+      radial-gradient(at 15% 88%, rgba(59, 130, 246, 0.14) 0px, transparent 46%),
+      linear-gradient(135deg, #020617 0%, #1e1b4b 50%, #0f172a 100%);
+    color: #f8fafc;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply border border-white/70 bg-white/75 shadow-[0_8px_30px_rgba(15,23,42,0.07)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)];
+  }
+
+  .glass-panel {
+    @apply border border-white/65 bg-white/70 shadow-[0_4px_24px_rgba(15,23,42,0.06)] backdrop-blur-xl dark:border-white/12 dark:bg-slate-900/65 dark:shadow-[0_6px_28px_rgba(0,0,0,0.4)];
+  }
+
+  .glass-subtle {
+    @apply border border-white/70 bg-white/60 backdrop-blur-md dark:border-white/12 dark:bg-slate-950/50;
+  }
+
+  .glass-pill {
+    @apply border border-white/80 bg-white/82 text-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.05)] backdrop-blur-md dark:border-white/15 dark:bg-slate-800/75 dark:text-slate-100 dark:shadow-[0_2px_12px_rgba(0,0,0,0.32)];
+  }
+
+  .glass-modal {
+    @apply border border-white/75 bg-white/88 shadow-[0_20px_60px_rgba(15,23,42,0.18)] backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/86 dark:shadow-[0_24px_70px_rgba(0,0,0,0.65)];
   }
 }
 
 /* KaTeX textbook formula refinements for mobile & dark mode */
 .katex-display {
   margin: 0 !important;
+  max-width: 100%;
   overflow: visible !important;
 }
 
 .katex {
   color: inherit;
-  font-size: 1.02em;
-  line-height: 1.35;
+  font-size: 1em;
+  line-height: 1.4;
 }
 
 .katex .text,
 .katex .textrm {
   font-family: var(--font-sans);
+}
+
+/* Responsive scaling so formulas remain legible without clipping on 360px phones */
+.formula-katex-responsive .katex {
+  font-size: 0.9em;
+}
+
+@media (min-width: 420px) {
+  .formula-katex-responsive .katex {
+    font-size: 0.96em;
+  }
+}
+
+@media (min-width: 640px) {
+  .formula-katex-responsive .katex {
+    font-size: 1.04em;
+  }
 }
 
 .formula-scroll-area {
@@ -48,16 +113,100 @@
 }
 
 .formula-scroll-area::-webkit-scrollbar {
-  height: 5px;
+  height: 4px;
 }
 
 .formula-scroll-area::-webkit-scrollbar-thumb {
-  background-color: rgba(100, 116, 139, 0.35);
+  background-color: rgba(71, 85, 105, 0.35);
   border-radius: 9999px;
 }
 
 .dark .formula-scroll-area::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 163, 184, 0.35);
+  background-color: rgba(148, 163, 184, 0.4);
+}
+
+/* Subtle custom scrollbars for sidebar & modals */
+.glass-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(71, 85, 105, 0.28) transparent;
+}
+
+.dark .glass-scroll {
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
+/* Subtle custom icon animations for subject & chapter SVG icons */
+@keyframes iconOrbitSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes iconFloatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.2px); }
+}
+
+@keyframes iconPendulumSwing {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
+}
+
+@keyframes iconPulseGlow {
+  0%, 100% { opacity: 0.72; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes iconWaveShift {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(2.4px); }
+}
+
+@keyframes iconBubbleRise {
+  0% { transform: translateY(2px) scale(0.85); opacity: 0.35; }
+  50% { transform: translateY(-1.5px) scale(1.05); opacity: 0.95; }
+  100% { transform: translateY(-4px) scale(0.8); opacity: 0.25; }
+}
+
+.anim-orbit-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iconOrbitSlow 12s linear infinite;
+}
+
+.anim-orbit-reverse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iconOrbitSlow 16s linear infinite reverse;
+}
+
+.anim-float-gentle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iconFloatGentle 3.2s ease-in-out infinite;
+}
+
+.anim-pendulum {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: iconPendulumSwing 2.6s ease-in-out infinite;
+}
+
+.anim-pulse-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iconPulseGlow 2.6s ease-in-out infinite;
+}
+
+.anim-wave-shift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iconWaveShift 2.8s ease-in-out infinite;
+}
+
+.anim-bubble-up {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iconBubbleRise 2.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -519,7 +519,7 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-quiz-title"
@@ -527,21 +527,21 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-h-[90vh] sm:rounded-2xl">
+      <div className="glass-modal flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:max-h-[90vh] sm:rounded-3xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-slate-800 sm:px-6 sm:py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200/70 bg-white/45 px-3.5 py-3.5 dark:border-white/12 dark:bg-slate-900/40 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white dark:from-teal-500 dark:to-emerald-500">
               <HelpCircle className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <h2
                 id="quick-quiz-title"
-                className="font-display truncate text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50"
+                className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white"
               >
                 কুইজ চ্যালেঞ্জ
               </h2>
-              <p className="text-xs text-slate-600 tabular-nums dark:text-slate-400">
+              <p className="text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">
                 {isFinished
                   ? 'ফলাফল ও পর্যালোচনা'
                   : `প্রশ্ন ${toBengaliNumber(currentIndex + 1)} / ${toBengaliNumber(totalQuestions)} · সঠিক: ${toBengaliNumber(score)}`}
@@ -552,14 +552,14 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
             type="button"
             onClick={onClose}
             aria-label="কুইজ বন্ধ করুন"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/60 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Subject filter tabs */}
-        <div className="flex gap-1.5 overflow-x-auto border-b border-slate-100 bg-slate-50/75 px-4 py-2 dark:border-slate-800 dark:bg-slate-950/50 sm:px-6">
+        {/* Subject filter tabs (wrapped so none hide off-screen) */}
+        <div className="flex flex-wrap gap-1.5 border-b border-slate-200/70 bg-white/35 px-3.5 py-2.5 dark:border-white/12 dark:bg-slate-950/30 sm:px-6">
           {[
             { id: 'all', label: `সবগুলো (${toBengaliNumber(QUIZ_QUESTIONS.length)})` },
             { id: 'physics', label: `পদার্থবিজ্ঞান (${toBengaliNumber(physicsCount)})` },
@@ -571,10 +571,10 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                 key={tab.id}
                 type="button"
                 onClick={() => handleFilterChange(tab.id)}
-                className={`min-h-[34px] shrink-0 rounded-lg border px-3 text-xs font-bold whitespace-nowrap transition-colors ${
+                className={`min-h-[36px] rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-all ${
                   active
-                    ? 'border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-500'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                    ? 'border border-teal-600 bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-xs dark:border-teal-400 dark:from-teal-500 dark:to-emerald-500'
+                    : 'glass-pill hover:bg-white dark:hover:bg-slate-800'
                 }`}
               >
                 {tab.label}
@@ -585,55 +585,55 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
 
         {/* Progress Bar */}
         {!isFinished && (
-          <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800">
+          <div className="h-1.5 w-full bg-slate-900/10 dark:bg-white/12">
             <div
-              className="h-full bg-teal-600 transition-all duration-300 dark:bg-teal-500"
+              className="h-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all duration-300 dark:from-teal-400 dark:to-emerald-400"
               style={{ width: `${progressPct}%` }}
             />
           </div>
         )}
 
         {/* Body */}
-        <div ref={bodyScrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+        <div ref={bodyScrollRef} className="glass-scroll min-h-0 flex-1 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5">
           {isFinished ? (
-            <div className="space-y-6">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center dark:border-slate-800 dark:bg-slate-950/70 sm:p-7">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+            <div className="space-y-5">
+              <div className="glass-subtle rounded-2xl p-4 text-center sm:p-6">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-100/90 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
                   <Award className="h-7 w-7" aria-hidden="true" />
                 </span>
                 <p className={`mt-4 font-display text-xl font-bold sm:text-2xl ${feedback.tone}`}>
                   {feedback.title}
                 </p>
-                <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mx-auto mt-1.5 max-w-md text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
                   {feedback.subtitle}
                 </p>
 
-                <dl className="mx-auto mt-5 grid max-w-md grid-cols-3 divide-x divide-slate-200 border-t border-slate-200 pt-4 dark:divide-slate-800 dark:border-slate-800">
+                <dl className="mx-auto mt-5 grid max-w-md grid-cols-3 divide-x divide-slate-300/60 border-t border-slate-200/70 pt-4 dark:divide-white/15 dark:border-white/12">
                   <div className="pr-2">
-                    <dt className="text-xs text-slate-500 dark:text-slate-400">মোট স্কোর</dt>
-                    <dd className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
+                    <dt className="text-xs font-semibold text-slate-700 dark:text-slate-200">মোট স্কোর</dt>
+                    <dd className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                       {toBengaliNumber(score)}/{toBengaliNumber(totalQuestions)}
                     </dd>
                   </div>
                   <div className="px-2">
-                    <dt className="text-xs text-slate-500 dark:text-slate-400">সঠিকতা</dt>
-                    <dd className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
+                    <dt className="text-xs font-semibold text-slate-700 dark:text-slate-200">সঠিকতা</dt>
+                    <dd className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                       {toBengaliNumber(accuracyPct)}%
                     </dd>
                   </div>
                   <div className="pl-2">
-                    <dt className="text-xs text-slate-500 dark:text-slate-400">ভুল উত্তর</dt>
-                    <dd className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-slate-50">
+                    <dt className="text-xs font-semibold text-slate-700 dark:text-slate-200">ভুল উত্তর</dt>
+                    <dd className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                       {toBengaliNumber(totalQuestions - score)}টি
                     </dd>
                   </div>
                 </dl>
 
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleRestart}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:bg-teal-500 dark:hover:bg-teal-400"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 px-5 text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span>আবার খেলুন</span>
@@ -641,18 +641,18 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    className="glass-pill inline-flex min-h-[44px] items-center justify-center rounded-xl px-5 text-sm font-bold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800"
                   >
-                    ড্যাশবোর্ডে ফিরুন
+                    মূল পাতায় ফিরুন
                   </button>
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                <h3 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
                   সকল প্রশ্নের সংক্ষিপ্ত পর্যালোচনা
                 </h3>
-                <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950/40">
+                <ul className="glass-subtle divide-y divide-slate-200/70 rounded-2xl dark:divide-white/10">
                   {filteredQuestions.map((q, idx) => {
                     const entry = answers.find((a) => a.questionId === q.id);
                     const ok = entry?.isCorrect;
@@ -674,15 +674,15 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                             <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
                               {toBengaliNumber(idx + 1)}. {q.question}
                             </p>
-                            <p className="mt-0.5 text-[11.5px] text-slate-600 dark:text-slate-400">
-                              সঠিক উত্তর: <span className="font-semibold text-slate-800 dark:text-slate-200">{q.options[q.correctIndex]}</span>
+                            <p className="mt-0.5 text-[11.5px] font-medium text-slate-700 dark:text-slate-200">
+                              সঠিক উত্তর: <span className="font-bold text-slate-900 dark:text-white">{q.options[q.correctIndex]}</span>
                             </p>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleOpenLab(q.topicId)}
-                          className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2 text-[11.5px] font-semibold text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-950/60"
+                          className="glass-pill inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11.5px] font-semibold text-sky-700 hover:bg-white dark:text-sky-300 dark:hover:bg-slate-800"
                         >
                           <span className="whitespace-nowrap">ল্যাব</span>
                           <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -694,12 +694,12 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
               </div>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-4 sm:space-y-5">
               <div>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   {currentQuestion.paperLabel}
                 </p>
-                <h3 className="font-display mt-1.5 text-lg font-bold leading-snug text-slate-900 dark:text-slate-50 sm:text-xl">
+                <h3 className="font-display mt-1.5 text-lg font-bold leading-snug text-slate-900 dark:text-white sm:text-xl">
                   {currentQuestion.question}
                 </h3>
               </div>
@@ -710,18 +710,18 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                   const isRight = idx === currentQuestion.correctIndex;
 
                   let styleClasses =
-                    'border-slate-200 bg-white text-slate-800 hover:border-sky-400 hover:bg-sky-50/40 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:hover:border-sky-500 dark:hover:bg-slate-800';
+                    'border-white/75 bg-white/75 text-slate-900 hover:border-sky-400 hover:bg-white dark:border-white/15 dark:bg-slate-800/65 dark:text-slate-100 dark:hover:border-sky-400/70 dark:hover:bg-slate-800';
 
                   if (hasAnswered) {
                     if (isRight) {
                       styleClasses =
-                        'border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-100';
+                        'border-emerald-500 bg-emerald-50/90 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-100';
                     } else if (isPicked && !isRight) {
                       styleClasses =
-                        'border-rose-500 bg-rose-50 text-rose-950 dark:border-rose-500 dark:bg-rose-950/50 dark:text-rose-100';
+                        'border-rose-500 bg-rose-50/90 text-rose-950 dark:border-rose-400 dark:bg-rose-950/60 dark:text-rose-100';
                     } else {
                       styleClasses =
-                        'border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-500';
+                        'border-white/50 bg-white/40 text-slate-600 dark:border-white/10 dark:bg-slate-900/40 dark:text-slate-300';
                     }
                   }
 
@@ -731,10 +731,10 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                       type="button"
                       disabled={hasAnswered}
                       onClick={() => handleSelectOption(idx)}
-                      className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-[14.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-default ${styleClasses}`}
+                      className={`flex min-h-[50px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left text-[14.5px] font-semibold backdrop-blur-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-default ${styleClasses}`}
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900/8 font-mono text-xs font-bold text-slate-800 dark:bg-white/15 dark:text-white">
                           {OPTION_LABELS[idx]}
                         </span>
                         <span className="leading-snug">{option}</span>
@@ -758,13 +758,13 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
               </div>
 
               {hasAnswered && (
-                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950/70">
+                <div className="glass-subtle space-y-3 rounded-2xl p-3.5 sm:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p
                       className={`inline-flex items-center gap-1.5 text-sm font-bold ${
                         selectedOption === currentQuestion.correctIndex
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-rose-700 dark:text-rose-400'
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : 'text-rose-700 dark:text-rose-300'
                       }`}
                     >
                       {selectedOption === currentQuestion.correctIndex ? (
@@ -783,23 +783,23 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                     <button
                       type="button"
                       onClick={() => handleOpenLab(currentQuestion.topicId)}
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-100/70 dark:text-sky-300 dark:hover:bg-sky-950"
+                      className="glass-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-sky-800 transition-colors hover:bg-white dark:text-sky-200 dark:hover:bg-slate-800"
                     >
                       <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
                       <span className="whitespace-nowrap">লাইভ ল্যাবে দেখুন</span>
                     </button>
                   </div>
 
-                  <div className="formula-scroll-area w-full max-w-full overflow-x-auto rounded-lg bg-white px-3 py-2.5 text-center dark:bg-slate-900">
+                  <div className="glass-card w-full max-w-full rounded-xl px-2.5 py-2.5 text-center">
                     <FormulaRenderer
                       html={currentQuestion.formulaHtml}
                       inline
                       display
-                      className="mx-auto flex min-w-fit flex-col items-center justify-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100"
+                      className="justify-center text-[13px] font-semibold text-slate-900 dark:text-white sm:text-sm"
                     />
                   </div>
 
-                  <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                  <p className="text-sm font-normal leading-relaxed text-slate-800 dark:text-slate-100">
                     {currentQuestion.explanation}
                   </p>
                 </div>
@@ -810,15 +810,15 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
 
         {/* Footer action bar while quiz is running */}
         {!isFinished && (
-          <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/60 sm:px-6">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 bg-white/45 px-3.5 py-3 dark:border-white/12 dark:bg-slate-900/40 sm:px-6">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
               {hasAnswered ? 'ব্যাখ্যা পড়ে পরের প্রশ্নে যান' : 'যেকোনো একটি অপশন নির্বাচন করুন'}
             </p>
             <button
               type="button"
               disabled={!hasAnswered}
               onClick={handleNext}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:bg-teal-500 dark:hover:bg-teal-400 dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 px-5 text-sm font-bold text-white shadow-xs transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-600 dark:disabled:from-slate-800 dark:disabled:to-slate-800 dark:disabled:text-slate-400"
             >
               <span className="whitespace-nowrap">
                 {isLastQuestion ? 'ফলাফল দেখুন' : 'পরের প্রশ্ন'}

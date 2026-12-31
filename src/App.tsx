@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
 import { AuthModal } from './components/AuthModal';
+import {
+  ChemistryReferenceModal,
+  type ChemistryRefTab,
+} from './components/ChemistryReferenceModal';
 import { Dashboard } from './components/Dashboard';
 import { Footer } from './components/Footer';
 import { FormulaSheetModal } from './components/FormulaSheetModal';
 import { Header } from './components/Header';
 import { QuickQuizModal } from './components/QuickQuizModal';
 import { Sidebar } from './components/Sidebar';
+import { SolvedExamplesModal } from './components/SolvedExamplesModal';
 import { TopicWorkspace } from './components/TopicWorkspace';
 import { ProgressProvider } from './context/ProgressContext';
 import type { SubjectId } from './data/subjects';
@@ -32,6 +37,11 @@ function AppShell() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isFormulaSheetOpen, setIsFormulaSheetOpen] = useState(false);
   const [isQuizOpen, setIsQuizOpen] = useState(false);
+  const [isSolvedModalOpen, setIsSolvedModalOpen] = useState(false);
+  const [solvedModalTopicId, setSolvedModalTopicId] = useState<string | null>(null);
+  const [isChemRefOpen, setIsChemRefOpen] = useState(false);
+  const [chemRefTab, setChemRefTab] = useState<ChemistryRefTab>('elements');
+  const [simulationFocusNonce, setSimulationFocusNonce] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectId | null>(null);
   const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
@@ -73,8 +83,25 @@ function AppShell() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenSolvedExamples = (topicId: string | null = null) => {
+    setIsFormulaSheetOpen(false);
+    setSolvedModalTopicId(topicId);
+    setIsSolvedModalOpen(true);
+  };
+
+  const handleJumpToSimulation = (topicId: string) => {
+    setIsSolvedModalOpen(false);
+    handleSelectTopic(topicId);
+    setSimulationFocusNonce((prev) => prev + 1);
+  };
+
+  const handleOpenChemistryRef = (tab: ChemistryRefTab) => {
+    setChemRefTab(tab);
+    setIsChemRefOpen(true);
+  };
+
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col bg-gradient-to-br from-sky-100/90 via-indigo-50/90 to-teal-100/90 text-slate-900 transition-colors duration-200 dark:from-slate-950/95 dark:via-indigo-950/90 dark:to-slate-900/95 dark:text-slate-100">
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -98,18 +125,22 @@ function AppShell() {
           onSelectTopic={handleSelectTopic}
           onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
           onOpenQuiz={() => setIsQuizOpen(true)}
+          onOpenChemistryRef={handleOpenChemistryRef}
+          onOpenSolvedExamples={handleOpenSolvedExamples}
           isMobileOpen={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
           isDesktopOpen={isDesktopSidebarOpen}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-2.5 py-4 sm:px-6 sm:py-7 lg:px-8">
             {activeTopic ? (
               <TopicWorkspace
                 topic={activeTopic}
                 onGoHome={handleGoHome}
                 onSelectSubject={(id) => handleSelectSubject(id)}
+                onOpenSolvedExamples={(id) => handleOpenSolvedExamples(id)}
+                simulationFocusNonce={simulationFocusNonce}
               />
             ) : (
               <Dashboard
@@ -118,6 +149,8 @@ function AppShell() {
                 onSelectTopic={handleSelectTopic}
                 onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
                 onOpenQuiz={() => setIsQuizOpen(true)}
+                onOpenChemistryRef={handleOpenChemistryRef}
+                onOpenSolvedExamples={handleOpenSolvedExamples}
               />
             )}
           </main>
@@ -131,11 +164,23 @@ function AppShell() {
         isOpen={isFormulaSheetOpen}
         onClose={() => setIsFormulaSheetOpen(false)}
         onSelectTopic={handleSelectTopic}
+        onOpenSolvedExamples={(id) => handleOpenSolvedExamples(id)}
       />
       <QuickQuizModal
         isOpen={isQuizOpen}
         onClose={() => setIsQuizOpen(false)}
         onSelectTopic={handleSelectTopic}
+      />
+      <SolvedExamplesModal
+        isOpen={isSolvedModalOpen}
+        topicId={solvedModalTopicId}
+        onClose={() => setIsSolvedModalOpen(false)}
+        onJumpToSimulation={handleJumpToSimulation}
+      />
+      <ChemistryReferenceModal
+        isOpen={isChemRefOpen}
+        initialTab={chemRefTab}
+        onClose={() => setIsChemRefOpen(false)}
       />
     </div>
   );

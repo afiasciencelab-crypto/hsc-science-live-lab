@@ -403,7 +403,7 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/60 bg-white/55 p-1.5 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/55">
         {ISOMER_PAIRS.map((p) => (
           <button
             key={p.id}
@@ -412,10 +412,10 @@ function SimulationTab() {
               setPairId(p.id);
               setShowMirror(p.id === 'optical');
             }}
-            className={`min-h-[44px] rounded-xl border px-2.5 py-2 text-center text-xs font-bold transition-colors ${
+            className={`min-h-[42px] flex-1 basis-[135px] rounded-xl px-2.5 py-2 text-center text-xs font-bold transition-all ${
               pairId === p.id
-                ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
+                ? 'bg-white/95 text-slate-900 shadow-sm dark:bg-slate-800/95 dark:text-white'
+                : 'text-slate-700 hover:bg-white/50 dark:text-slate-300 dark:hover:bg-slate-800/50'
             }`}
           >
             {p.tabLabel}
@@ -423,20 +423,20 @@ function SimulationTab() {
         ))}
       </div>
 
-      <GuidedBanner text="উপরের যেকোনো সমাণু জোড়া বেছে নিয়ে পাশাপাশি গাঠনিক সংকেত, স্ফুটনাঙ্ক (BP), পোলারিটি ও দর্পণ প্রতিবিম্ব তুলনা করুন।" />
+      <GuidedBanner text="উপরের যেকোনো সমাণু জোড়া বেছে নিয়ে পাশাপাশি গাঠনিক সংকেত, স্ফুটনাঙ্ক (BP), পোলারিটি আর দর্পণ প্রতিবিম্বের তফাৎ দেখে নিন।" />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/75 px-3 py-2.5 backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:px-4">
         <div className="text-xs">
           <span className="font-bold text-slate-900 dark:text-white">{pair.type}</span>
-          <span className="ml-2 font-mono text-sky-600 dark:text-sky-400">({pair.formula})</span>
+          <span className="ml-2 font-mono font-semibold text-sky-700 dark:text-sky-300">({pair.formula})</span>
         </div>
         <button
           type="button"
           onClick={() => setShowMirror((m) => !m)}
-          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold ${
+          className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-all ${
             showMirror
-              ? 'border-sky-500 bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200'
-              : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300'
+              ? 'border-sky-500 bg-sky-50/90 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200'
+              : 'border-white/60 bg-white/65 text-slate-700 hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/65 dark:text-slate-200'
           }`}
         >
           <FlipHorizontal2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -450,27 +450,27 @@ function SimulationTab() {
         {[pair.left, pair.right].map((item) => (
           <div
             key={item.name}
-            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.name}</h4>
-            <p className="mt-1 font-mono text-xs font-semibold text-sky-600 dark:text-sky-400">
+            <p className="mt-1 font-mono text-xs font-semibold text-sky-700 dark:text-sky-300">
               {item.struct}
             </p>
             <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11px]">
-              <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-900/70">
-                <span className="block text-slate-500 dark:text-slate-400">স্ফুটনাঙ্ক (BP)</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">{item.bp}</span>
+              <div className="rounded-xl border border-white/60 bg-white/65 p-2.5 dark:border-white/15 dark:bg-slate-800/60">
+                <span className="block text-slate-600 dark:text-slate-300">স্ফুটনাঙ্ক (BP)</span>
+                <span className="font-mono font-semibold text-slate-900 dark:text-white">{item.bp}</span>
               </div>
-              <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-900/70">
-                <span className="block text-slate-500 dark:text-slate-400">বৈশিষ্ট্য</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{item.polarity}</span>
+              <div className="rounded-xl border border-white/60 bg-white/65 p-2.5 dark:border-white/15 dark:bg-slate-800/60">
+                <span className="block text-slate-600 dark:text-slate-300">বৈশিষ্ট্য</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-100">{item.polarity}</span>
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      <p className="rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-xs text-sky-900 dark:border-sky-800/60 dark:bg-sky-950/30 dark:text-sky-200">
+      <p className="rounded-xl border border-sky-200/80 bg-sky-50/75 px-3.5 py-2.5 text-xs leading-relaxed text-sky-950 backdrop-blur-md dark:border-sky-800/60 dark:bg-sky-950/35 dark:text-sky-100">
         <strong>মূল পর্যবেক্ষণ:</strong> {pair.note}
       </p>
     </div>
@@ -486,27 +486,27 @@ const STEPS = [
     step: 1,
     title: 'সমাণুতার সংজ্ঞা ও শ্রেণিবিভাগ',
     explanation:
-      'যেসব জৈব যৌগের আণবিক সংকেত একই কিন্তু গাঠনিক বা ত্রিমাত্রিক বিন্যাস ভিন্ন হওয়ায় ভৌত ও রাসায়নিক ধর্মে পার্থক্য থাকে, তাদের পরস্পরের সমাণু বলে। প্রধানত ২ প্রকার: গাঠনিক ও স্টেরিও (ত্রিমাত্রিক)।',
+      'যেসব জৈব যৌগের আণবিক সংকেত একই, কিন্তু গঠন বা ত্রিমাত্রিক সাজানোর ধরন আলাদা হওয়ায় ভৌত ও রাসায়নিক ধর্মে পার্থক্য দেখা যায়, তাদের পরস্পরের সমাণু বলে। এটি প্রধানত ২ প্রকার: গাঠনিক ও স্টেরিও (ত্রিমাত্রিক)।',
     formulaHtml: 'সমাণুতা → গাঠনিক (চেইন, অবস্থান, কার্যকরী) | স্টেরিও (জ্যামিতিক, আলোক)',
     formulaLatex: '\\text{সমাণুতা} \\rightarrow \\text{গাঠনিক (চেইন, অবস্থান, কার্যকরী)} ; \\text{স্টেরিও (জ্যামিতিক, আলোক)}',
-    note: 'জৈব যৌগের বিপুল বৈচিত্র্যের অন্যতম কারণ এই সমাণুতা।',
+    note: 'জৈব যৌগের এত বিশাল বৈচিত্র্যের পেছনে বড় ভূমিকা রাখে এই সমাণুতা।',
   },
   {
     step: 2,
     title: 'কার্যকরী মূলক ও চেইন সমাণুতা',
     explanation:
-      'কার্যকরী মূলক ভিন্ন হলে কার্যকরী মূলক সমাণুতা (যেমন −OH বনাম −O−), আর কার্বন শিকলের শাখা-বিন্যাস ভিন্ন হলে চেইন সমাণুতা গঠিত হয়।',
+      'কার্যকরী মূলক আলাদা হলে কার্যকরী মূলক সমাণুতা (যেমন −OH বনাম −O−), আর কার্বন শিকলের শাখা-বিন্যাস বদলে গেলে চেইন সমাণুতা তৈরি হয়।',
     formulaHtml: 'C<sub>2</sub>H<sub>6</sub>O : CH<sub>3</sub>CH<sub>2</sub>OH (−OH)  vs  CH<sub>3</sub>OCH<sub>3</sub> (−O−)',
-    formulaLatex: '\\text{C}_2\\text{H}_6\\text{O}:\\; \\text{CH}_3\\text{CH}_2\\text{OH}\\;(-\\text{OH}) \\;\\text{vs}\\; \\text{CH}_3\\text{OCH}_3\\;(-\\text{O}-)',
-    note: 'উভয়ের আণবিক ভর ৪৬ হলেও রাসায়নিক বিক্রিয়া সম্পূর্ণ ভিন্ন।',
+    formulaLatex: '\\text{C}_2\\text{H}_6\\text{O}:\\; \\text{CH}_3\\text{CH}_2\\text{OH}\\;(-\\text{OH}) ; \\text{vs}\\; \\text{CH}_3\\text{OCH}_3\\;(-\\text{O}-)',
+    note: 'দুই যৌগেরই আণবিক ভর ৪৬, অথচ এদের রাসায়নিক বিক্রিয়া সম্পূর্ণ আলাদা।',
   },
   {
     step: 3,
     title: 'IUPAC নামকরণের মূল নিয়ম',
     explanation:
-      'সর্বোচ্চ সংখ্যক কার্বন ও প্রধান কার্যকরী মূলকযুক্ত দীর্ঘতম শিকল বেছে নিয়ে কার্যকরী মূলককে সর্বনিম্ন অবস্থান নম্বর দিয়ে নামকরণ করা হয়।',
+      'সর্বোচ্চ সংখ্যক কার্বন আর প্রধান কার্যকরী মূলকওয়ালা দীর্ঘতম শিকল বেছে নিয়ে কার্যকরী মূলককে সবচেয়ে ছোট অবস্থান নম্বর দিয়ে নামকরণ করা হয়।',
     formulaHtml: 'উপসর্গ (শাখা) + মূলশব্দ (কার্বন সংখ্যা) + প্রত্যয় (কার্যকরী মূলক)',
-    formulaLatex: '\\text{উপসর্গ (শাখা)} + \\text{মূলশব্দ (কার্বন)} + \\text{প্রত্যয় (কার্যকরী মূলক)}',
+    formulaLatex: '\\text{উপসর্গ (শাখা)} + \\text{মূলশব্দ (কার্বন)} ; + \\text{প্রত্যয় (কার্যকরী মূলক)}',
     note: 'অগ্রাধিকার ক্রম: −COOH > −CHO > −CO− > −OH > C=C।',
   },
   {
@@ -515,17 +515,17 @@ const STEPS = [
     explanation:
       'কার্বন-কার্বন দ্বিবন্ধন (C=C) বা চক্রের কারণে মুক্ত ঘূর্ণন বন্ধ থাকতে হবে এবং দ্বিবন্ধনের প্রতিটি কার্বনে দুটি ভিন্ন মূলক যুক্ত থাকতে হবে।',
     formulaHtml: 'abC = Cab  →  সিস (একই পাশে)  |  ট্রান্স (বিপরীত পাশে)',
-    formulaLatex: 'ab\\text{C}=\\text{C}ab \\rightarrow \\text{সিস (একই পাশে)} ; \\text{ট্রান্স (বিপরীত পাশে)}',
-    note: 'সিস-সমাণু সাধারণত পোলার এবং ট্রান্স-সমাণু প্রায় অপোলার।',
+    formulaLatex: 'ab\\text{C}=\\text{C}ab ; \\text{সিস (একই পাশে)} \\mid \\text{ট্রান্স (বিপরীত পাশে)}',
+    note: 'সিস-সমাণু সাধারণত পোলার হয়, আর ট্রান্স-সমাণু প্রায় অপোলার।',
   },
   {
     step: 5,
     title: 'আলোক সমাণুতা ও কাইরাল কার্বন (*C)',
     explanation:
-      'কোনো কার্বন পরমাণুর চারটি যোজ্যতায় চারটি সম্পূর্ণ ভিন্ন পরমাণু বা মূলক যুক্ত থাকলে তাকে কাইরাল বা অপ্রতিসম কার্বন (*C) বলে। এর দর্পণ প্রতিবিম্ব অসমাপতিত হয় এবং সমতল পোলারিত আলোকে ডানে (d) বা বামে (l) ঘোরায়।',
+      'কোনো কার্বনের চারটি হাতে চারটি সম্পূর্ণ ভিন্ন পরমাণু বা মূলক যুক্ত থাকলে তাকে কাইরাল বা অপ্রতিসম কার্বন (*C) বলে। এর দর্পণ প্রতিবিম্ব পরস্পর মিলে যায় না এবং সমতল পোলারিত আলোকে ডানে (d) বা বামে (l) ঘুরিয়ে দেয়।',
     formulaHtml: 'অসমাপতিত দর্পণ প্রতিবিম্ব = এনানশিওমার (d ও l সমাণু)',
-    formulaLatex: '\\text{অসমাপতিত দর্পণ প্রতিবিম্ব} = \\text{এনানশিওমার}\\;(d, l)',
-    note: 'সমমোলার d ও l মিশ্রণকে রেসিমিক মিশ্রণ বলে যা আলোক নিষ্ক্রিয়।',
+    formulaLatex: '\\text{অসমাপতিত দর্পণ প্রতিবিম্ব} ; = \\text{এনানশিওমার}\\;(d, l)',
+    note: 'সমমোলার d ও l মিশ্রণকে রেসিমিক মিশ্রণ বলে, যা আলোক নিষ্ক্রিয়।',
   },
 ];
 
@@ -534,21 +534,21 @@ function DerivationTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/75 px-3 py-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:px-4">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             সমাণুতার শ্রেণিবিভাগ, IUPAC ও আলোক সক্রিয়তার শর্ত
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(STEPS.length)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             disabled={visible <= 1}
             onClick={() => setVisible((s) => Math.max(1, s - 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 disabled:opacity-45 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/60 bg-white/65 px-3 text-xs font-semibold text-slate-800 disabled:opacity-45 dark:border-white/15 dark:bg-slate-800/65 dark:text-slate-100"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>পূর্ববর্তী</span>
@@ -557,7 +557,7 @@ function DerivationTab() {
             type="button"
             disabled={visible >= STEPS.length}
             onClick={() => setVisible((s) => Math.min(STEPS.length, s + 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 text-xs font-bold text-white disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-sky-600 px-3.5 text-xs font-bold text-white shadow-xs disabled:opacity-45 dark:bg-sky-500 dark:text-slate-950"
           >
             <span>পরবর্তী ধাপ</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -565,7 +565,7 @@ function DerivationTab() {
         </div>
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/80">
         <div
           className="h-full rounded-full bg-sky-600 transition-all duration-300 dark:bg-sky-400"
           style={{ width: `${(visible / STEPS.length) * 100}%` }}
@@ -576,7 +576,7 @@ function DerivationTab() {
         {STEPS.slice(0, visible).map((item) => (
           <div
             key={item.step}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-800/80"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2.5">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 font-mono text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950">
@@ -584,11 +584,11 @@ function DerivationTab() {
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
             </div>
-            <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {item.explanation}
             </p>
-            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
-            <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3 text-[13px] sm:text-base" />
+            <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">{item.note}</p>
           </div>
         ))}
       </div>
@@ -604,17 +604,17 @@ const WHY_ITEMS = [
   {
     id: 'h-bond',
     q: 'ইথানল ও ডাইমিথাইল ইথারের সংকেত এক হলেও ইথানলের স্ফুটনাঙ্ক এত বেশি কেন (হাইড্রোজেন বন্ধন)?',
-    a: 'ইথানলে (CH₃CH₂OH) তীব্র তড়িৎ ঋণাত্মক অক্সিজেনের সাথে সরাসরি যুক্ত হাইড্রোজেন (−O−H) থাকায় অণুগুলোর মধ্যে শক্তিশালী আন্তঃআণবিক হাইড্রোজেন বন্ধন তৈরি হয়। এটি ভাঙতে প্রচুর তাপশক্তি লাগে (স্ফুটনাঙ্ক ৭৮.৪°C)। কিন্তু ডাইমিথাইল ইথারে (CH₃OCH₃) কোনো −O−H বন্ধন না থাকায় দুর্বল ডাইপোল-ডাইপোল আকর্ষণ কাজ করে; তাই এটি সাধারণ তাপমাত্রায় গ্যাসীয় (স্ফুটনাঙ্ক −২৪°C)।',
+    a: 'ইথানলে (CH₃CH₂OH) তীব্র তড়িৎ ঋণাত্মক অক্সিজেনের সাথে সরাসরি যুক্ত হাইড্রোজেন (−O−H) থাকায় অণুগুলোর মধ্যে শক্তিশালী আন্তঃআণবিক হাইড্রোজেন বন্ধন গড়ে ওঠে। এটা ভাঙতে অনেক বেশি তাপশক্তি লাগে (স্ফুটনাঙ্ক ৭৮.৪°C)। কিন্তু ডাইমিথাইল ইথারে (CH₃OCH₃) কোনো −O−H বন্ধন না থাকায় দুর্বল ডাইপোল-ডাইপোল আকর্ষণ কাজ করে; তাই এটি ঘরের তাপমাত্রায়ই গ্যাস হয়ে থাকে (স্ফুটনাঙ্ক −২৪°C)।',
   },
   {
     id: 'cis-trans-alkene',
     q: 'অ্যালকিনে সিস-ট্রান্স সমাণুতা হয় কিন্তু অ্যালকেনে হয় না কেন?',
-    a: 'অ্যালকেনে কার্বন-কার্বন কেবল একক σ-বন্ধন থাকে, যার অক্ষ বরাবর অণুগুলো কক্ষ তাপমাত্রায় অবাধে ঘুরতে পারে। ফলে কোনো নির্দিষ্ট স্থানিক অবস্থান স্থির থাকে না। অন্যদিকে অ্যালকিনে একটি σ এবং একটি পার্শ্বীয় π-বন্ধন থাকে—এই π-বন্ধন না ভেঙে ঘূর্ণন অসম্ভব। তাই মূলকগুলো একই বা বিপরীত পাশে স্থির থেকে সিস ও ট্রান্স সমাণু সৃষ্টি করে।',
+    a: 'অ্যালকেনে কার্বন-কার্বন কেবল একক σ-বন্ধন থাকে, যার অক্ষ ঘিরে অণুগুলো কক্ষ তাপমাত্রায় অবাধে ঘুরতে পারে। ফলে কোনো নির্দিষ্ট অবস্থান স্থির থাকে না। অন্যদিকে অ্যালকিনে একটি σ ও একটি π-বন্ধন থাকে—এই π-বন্ধন না ভেঙে ঘূর্ণন সম্ভব নয়। তাই মূলকগুলো একই বা বিপরীত পাশে আটকে থেকে সিস ও ট্রান্স সমাণু তৈরি করে।',
   },
   {
     id: 'chiral-active',
     q: 'কাইরাল কার্বন থাকলেই কি যৌগ আলোক সক্রিয় হয়?',
-    a: 'না, সবসময় নয়! কোনো যৌগে যদি ২টি কাইরাল কার্বন থাকে কিন্তু ভেতরে প্রতিসাম্য তল (Plane of Symmetry) থাকে—যেমন মেসো-টারটারিক এসিড—তবে অর্ধেক অণুর ঘূর্ণন অন্য অর্ধেক বাতিল করে দেয় এবং যৌগটি আলোক নিষ্ক্রিয় হয়ে পড়ে। একইভাবে d ও l সমাণুর সমমোলার রেসিমিক মিশ্রণও আলোক নিষ্ক্রিয়।',
+    a: 'না, সবসময় নয়! কোনো যৌগে যদি ২টি কাইরাল কার্বন থাকে কিন্তু ভেতরে প্রতিসাম্য তল (Plane of Symmetry) থাকে—যেমন মেসো-টারটারিক এসিড—তাহলে অর্ধেক অণুর ঘূর্ণন বাকি অর্ধেককে বাতিল করে দেয় এবং যৌগটি আলোক নিষ্ক্রিয় হয়ে পড়ে। একইভাবে d ও l সমাণুর সমমোলার রেসিমিক মিশ্রণও আলোক নিষ্ক্রিয়।',
   },
 ];
 
@@ -628,16 +628,16 @@ function WhyHowTab() {
         return (
           <div
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? '' : item.id)}
               aria-expanded={isOpen}
-              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="flex min-h-[54px] w-full items-center justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-white/60 dark:hover:bg-slate-800/60 sm:px-4"
             >
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100/90 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                   {toBengaliNumber(idx + 1)}
                 </span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white">{item.q}</span>
@@ -650,7 +650,7 @@ function WhyHowTab() {
               />
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/40 dark:text-slate-300">
+              <div className="border-t border-white/50 bg-white/50 px-3 py-3 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -724,7 +724,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="space-y-3 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={1}
           title="পরীক্ষার মান ঠিক করুন"
@@ -732,19 +732,19 @@ function PracticalTab() {
         />
         <div className="grid gap-3 md:grid-cols-2">
           <div>
-            <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+            <p className="mb-2 text-xs font-bold text-slate-900 dark:text-white">
               জৈব নমুনা
             </p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="flex flex-wrap gap-1.5">
             {SAMPLES.map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setSampleId(s.id)}
-                className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
+                className={`min-h-[42px] flex-1 basis-[150px] rounded-xl border px-3 text-xs font-bold transition-all ${
                   sampleId === s.id
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                    ? 'border-slate-900 bg-slate-900 text-white shadow-xs dark:border-white/80 dark:bg-slate-100 dark:text-slate-900'
+                    : 'border-white/60 bg-white/60 text-slate-700 hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
                 }`}
               >
                 {s.label}
@@ -754,19 +754,19 @@ function PracticalTab() {
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+          <p className="mb-2 text-xs font-bold text-slate-900 dark:text-white">
             বিকারক
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {REAGENTS.map((r) => (
               <button
                 key={r.id}
                 type="button"
                 onClick={() => setReagentId(r.id)}
-                className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${
+                className={`min-h-[42px] flex-1 basis-[125px] rounded-xl border px-3 text-xs font-bold transition-all ${
                   reagentId === r.id
-                    ? 'border-sky-600 bg-sky-50 text-sky-900 dark:border-sky-400 dark:bg-sky-950/50 dark:text-sky-100'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                    ? 'border-sky-600 bg-sky-50/90 text-sky-900 shadow-xs dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-100'
+                    : 'border-white/60 bg-white/60 text-slate-700 hover:bg-white/90 dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200'
                 }`}
               >
                 {r.label}
@@ -780,7 +780,7 @@ function PracticalTab() {
       <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" className="mb-0" />
 
       {/* Animated Test Tube Visual Card */}
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-slate-950 p-5 text-white sm:flex-row sm:justify-around dark:border-slate-700">
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-white/20 bg-slate-950/90 p-5 text-white backdrop-blur-md shadow-sm sm:flex-row sm:justify-around">
         <div className="relative h-44 w-16 overflow-hidden rounded-b-full border-x-2 border-b-2 border-slate-300 bg-slate-900/70">
           <div
             className="absolute inset-x-0 bottom-0 h-24 transition-all duration-500"
@@ -814,7 +814,7 @@ function PracticalTab() {
             {outcome.positive ? 'ইতিবাচক পরীক্ষা ✓' : 'নেতিবাচক পরীক্ষা'}
           </span>
           <p className="text-sm font-bold text-white">{outcome.text}</p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-300">
             নমুনা: {sample.label} + বিকারক: {reagent.label}
           </p>
           <button
@@ -829,42 +829,42 @@ function PracticalTab() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 dark:border-slate-700">
+      <div className="overflow-x-auto rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/50 px-3 py-2.5 dark:border-white/10 sm:px-4">
           <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" className="mb-0" />
           {logs.length > 0 && (
             <button
               type="button"
               onClick={() => setLogs([])}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> মুছুন
             </button>
           )}
         </div>
-        <table className="w-full min-w-[440px] text-left text-xs">
-          <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-400">
+        <table className="w-full text-left text-xs sm:text-sm">
+          <thead className="bg-white/60 text-slate-700 dark:bg-slate-950/50 dark:text-slate-300">
             <tr>
-              <th className="px-3.5 py-2 font-semibold">নমুনা</th>
-              <th className="px-3.5 py-2 font-semibold">বিকারক</th>
-              <th className="px-3.5 py-2 font-semibold">ফলাফল</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">নমুনা</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">বিকারক</th>
+              <th className="px-2 py-2 font-semibold sm:px-3">ফলাফল</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/70">
+          <tbody className="divide-y divide-slate-200/60 dark:divide-slate-700/60">
             {logs.length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-4 py-4 text-center text-slate-500 dark:text-slate-400">
+                <td colSpan={3} className="px-3 py-4 text-center text-slate-600 dark:text-slate-300">
                   বিকারক প্রয়োগ করে <strong>“রিডিং নিন”</strong> বাটনে চাপ দিন।
                 </td>
               </tr>
             ) : (
               logs.map((row) => (
                 <tr key={row.uid}>
-                  <td className="px-3.5 py-2 font-semibold text-slate-800 dark:text-slate-200">{row.sample}</td>
-                  <td className="px-3.5 py-2 font-mono text-slate-700 dark:text-slate-300">{row.reagent}</td>
+                  <td className="px-2 py-2 font-semibold text-slate-900 dark:text-white sm:px-3">{row.sample}</td>
+                  <td className="px-2 py-2 font-mono text-slate-700 dark:text-slate-200 sm:px-3">{row.reagent}</td>
                   <td
-                    className={`px-3.5 py-2 font-semibold ${
-                      row.positive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500'
+                    className={`px-2 py-2 font-semibold sm:px-3 ${
+                      row.positive ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     {row.result}
@@ -885,38 +885,38 @@ function PracticalTab() {
 
 function ApplicationTab() {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+    <div className="grid gap-3 md:grid-cols-3">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-rose-600 dark:text-rose-400">
           <Pill className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             ওষুধ শিল্পে আলোক সমাণুতা
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          একটি ওষুধের দুটি এনানশিওমারের একটি রোগ সারাতে পারে, কিন্তু অন্যটি মারাত্মক পার্শ্বপ্রতিক্রিয়া ঘটাতে পারে—যেমন থ্যালিডোমাইড! তাই আধুনিক ফার্মাসিউটিক্যালস কেবল নিরাপদ একক সমাণু তৈরি ও পৃথক করে।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          একটি ওষুধের দুটি এনানশিওমারের একটি হয়তো রোগ সারায়, কিন্তু অন্যটি মারাত্মক পার্শ্বপ্রতিক্রিয়া ঘটাতে পারে—যেমন থ্যালিডোমাইড! তাই আধুনিক ফার্মাসিউটিক্যালস কেবল নিরাপদ একক সমাণুটুকুই আলাদা করে ওষুধ বানায়।
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-amber-600 dark:text-amber-400">
           <Salad className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             খাদ্যে সিস-ফ্যাট বনাম ট্রান্স-ফ্যাট
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          প্রাকৃতিক উদ্ভিজ্জ তেলে থাকে স্বাস্থ্যকর সিস-অসম্পৃক্ত ফ্যাট, যা কক্ষ তাপমাত্রায় তরল। কিন্তু কৃত্রিমভাবে তৈরি ট্রান্স-ফ্যাট (সরলরৈখিক আকৃতি) রক্তনালীতে জমে হৃদরোগের ঝুঁকি বাড়ায়।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          প্রাকৃতিক উদ্ভিজ্জ তেলে থাকে স্বাস্থ্যকর সিস-অসম্পৃক্ত ফ্যাট, যা ঘরের তাপমাত্রায় তরল থাকে। কিন্তু কৃত্রিমভাবে তৈরি ট্রান্স-ফ্যাট (সোজা গড়নের) রক্তনালীতে জমে হৃদরোগের ঝুঁকি বাড়িয়ে দেয়।
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-sky-600 dark:text-sky-400">
           <Layers className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">জৈব পলিমার ও উপাদান</h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          শাখাবিহীন ও শাখাযুক্ত চেইন বিন্যাস পলিথিনের দৃঢ়তা নির্ধারণ করে—যেমন HDPE (উচ্চ ঘনত্বের মজবুত বোতল) বনাম LDPE (নমনীয় ব্যাগ)।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          শাখাবিহীন আর শাখাযুক্ত চেইন বিন্যাসই ঠিক করে দেয় পলিথিন কতটা মজবুত হবে—যেমন HDPE দিয়ে তৈরি হয় শক্ত বোতল আর LDPE দিয়ে নমনীয় ব্যাগ।
         </p>
       </div>
     </div>

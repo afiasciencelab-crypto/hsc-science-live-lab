@@ -733,14 +733,14 @@ function SimulationTab() {
   return (
     <div className="space-y-4">
       {/* 2-Mode Toggle */}
-      <div className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-200 bg-slate-100 p-1.5 dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2">
+      <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/60 bg-white/55 p-1.5 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/55">
         <button
           type="button"
           onClick={() => setMode('trends')}
-          className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold transition-colors sm:text-sm ${
+          className={`flex min-h-[44px] flex-1 min-w-[200px] items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold transition-colors sm:text-sm ${
             mode === 'trends'
               ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
           }`}
         >
           <Atom className="h-4 w-4 text-sky-500" aria-hidden="true" />
@@ -749,10 +749,10 @@ function SimulationTab() {
         <button
           type="button"
           onClick={() => setMode('vsepr')}
-          className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold transition-colors sm:text-sm ${
+          className={`flex min-h-[44px] flex-1 min-w-[200px] items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold transition-colors sm:text-sm ${
             mode === 'vsepr'
               ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              : 'text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
           }`}
         >
           <Box className="h-4 w-4 text-amber-500" aria-hidden="true" />
@@ -763,15 +763,15 @@ function SimulationTab() {
       <GuidedBanner
         text={
           mode === 'trends'
-            ? 'একটি ধর্ম (ব্যাসার্ধ, আয়নিকরণ শক্তি, ইলেকট্রন আসক্তি বা তড়িৎ ঋণাত্মকতা) বেছে পর্যায় সারণির যেকোনো মৌলে ট্যাপ করুন।'
-            : 'নিচের অণুগুলো নির্বাচন করে ত্রিমাত্রিক আকৃতি, সংকরায়ন ও মুক্তজোড় বিকর্ষণের ফলে বন্ধন কোণের পরিবর্তন দেখুন।'
+            ? 'একটি ধর্ম (ব্যাসার্ধ, আয়নিকরণ শক্তি, ইলেকট্রন আসক্তি বা তড়িৎ ঋণাত্মকতা) বেছে নিয়ে পর্যায় সারণির যেকোনো মৌলে ট্যাপ করুন।'
+            : 'নিচের অণুগুলো বেছে নিয়ে ত্রিমাত্রিক আকৃতি ও মুক্তজোড় বিকর্ষণের কারণে বন্ধন কোণ কীভাবে বদলায় তা ঘুরিয়ে ফিরিয়ে দেখুন।'
         }
       />
 
       {mode === 'trends' ? (
         <div className="space-y-4">
           {/* Property Heatmap Selector */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="flex flex-wrap gap-1.5">
             {PROPERTIES.map((prop) => {
               const active = prop.id === propId;
               return (
@@ -779,16 +779,16 @@ function SimulationTab() {
                   key={prop.id}
                   type="button"
                   onClick={() => setPropId(prop.id)}
-                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-left transition-colors ${
+                  className={`min-h-[44px] flex-1 min-w-[130px] rounded-xl border px-3 py-2 text-left transition-colors ${
                     active
                       ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
+                      : 'border-white/60 bg-white/75 text-slate-800 backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200'
                   }`}
                 >
                   <span className="block text-xs font-bold">{prop.label}</span>
                   <span
                     className={`block text-[10px] ${
-                      active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'
+                      active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     একক: {prop.unit}
@@ -799,12 +799,12 @@ function SimulationTab() {
           </div>
 
           {/* Scrollable Compact Periodic Table (Periods 1–4) */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/70">
+          <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-slate-800 dark:text-slate-100">
+              <span className="font-bold text-slate-900 dark:text-white">
                 সংক্ষিপ্ত পর্যায় সারণি (পর্যায় ১–৪: H থেকে Kr)
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">{selectedProp.desc}</span>
+              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300">{selectedProp.desc}</span>
             </div>
 
             <div className="overflow-x-auto pb-1">
@@ -844,53 +844,53 @@ function SimulationTab() {
           <div className="grid gap-4 md:grid-cols-[1.15fr_1fr]">
             <AtomShellCanvas element={selectedEl} propId={propId} isDark={isDark} />
 
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
               <div>
                 <div className="flex items-baseline justify-between gap-2">
                   <h4 className="text-base font-bold text-slate-900 dark:text-white">
                     {selectedEl.name}{' '}
                     <span className="font-mono text-sky-600 dark:text-sky-400">({selectedEl.sym})</span>
                   </h4>
-                  <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                  <span className="rounded-lg bg-white/80 px-2 py-0.5 font-mono text-xs font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100">
                     Z = {toBengaliNumber(selectedEl.z)}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300">
                   পর্যায় {toBengaliNumber(selectedEl.p)} · গ্রুপ {toBengaliNumber(selectedEl.c)}
                 </p>
 
-                <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
-                  <p className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+                <div className="mt-3 rounded-xl border border-white/60 bg-white/60 px-3 py-2 dark:border-white/10 dark:bg-slate-800/60">
+                  <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300">
                     ইলেকট্রন বিন্যাস
                   </p>
-                  <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-100">
                     {selectedEl.cfg}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-900/70">
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">পারমাণবিক ব্যাসার্ধ</p>
-                  <p className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                <div className="rounded-xl border border-white/50 bg-white/60 p-2.5 dark:border-white/10 dark:bg-slate-800/60 sm:p-3.5">
+                  <p className="text-[10.5px] text-slate-600 dark:text-slate-300">পারমাণবিক ব্যাসার্ধ</p>
+                  <p className="font-mono text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-100">
                     {toBengaliNumber(selectedEl.radius)} pm
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-900/70">
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">আয়নিকরণ শক্তি</p>
-                  <p className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                <div className="rounded-xl border border-white/50 bg-white/60 p-2.5 dark:border-white/10 dark:bg-slate-800/60 sm:p-3.5">
+                  <p className="text-[10.5px] text-slate-600 dark:text-slate-300">আয়নিকরণ শক্তি</p>
+                  <p className="font-mono text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-100">
                     {toBengaliNumber(selectedEl.ie)} kJ/mol
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-900/70">
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">ইলেকট্রন আসক্তি</p>
-                  <p className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                <div className="rounded-xl border border-white/50 bg-white/60 p-2.5 dark:border-white/10 dark:bg-slate-800/60 sm:p-3.5">
+                  <p className="text-[10.5px] text-slate-600 dark:text-slate-300">ইলেকট্রন আসক্তি</p>
+                  <p className="font-mono text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-100">
                     {toBengaliNumber(selectedEl.ea)} kJ/mol
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-900/70">
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">তড়িৎ ঋণাত্মকতা</p>
-                  <p className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                <div className="rounded-xl border border-white/50 bg-white/60 p-2.5 dark:border-white/10 dark:bg-slate-800/60 sm:p-3.5">
+                  <p className="text-[10.5px] text-slate-600 dark:text-slate-300">তড়িৎ ঋণাত্মকতা</p>
+                  <p className="font-mono text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-100">
                     {selectedEl.en === null ? '—' : toBengaliNumber(selectedEl.en)}
                   </p>
                 </div>
@@ -904,28 +904,28 @@ function SimulationTab() {
 
           {/* Readout pills right below Canvas */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-              <p className="text-[10.5px] text-slate-500 dark:text-slate-400">সংকরায়ন</p>
-              <p className="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">{selectedMol.hyb}</p>
+            <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+              <p className="text-[10.5px] text-slate-600 dark:text-slate-300">সংকরায়ন</p>
+              <p className="font-mono text-sm font-semibold text-sky-700 dark:text-sky-300">{selectedMol.hyb}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-              <p className="text-[10.5px] text-slate-500 dark:text-slate-400">বন্ধন কোণ</p>
-              <p className="font-mono text-sm font-bold text-amber-700 dark:text-amber-300">{selectedMol.angle}</p>
+            <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+              <p className="text-[10.5px] text-slate-600 dark:text-slate-300">বন্ধন কোণ</p>
+              <p className="font-mono text-sm font-semibold text-amber-700 dark:text-amber-300">{selectedMol.angle}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-              <p className="text-[10.5px] text-slate-500 dark:text-slate-400">আকৃতি</p>
-              <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{selectedMol.shape}</p>
+            <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+              <p className="text-[10.5px] text-slate-600 dark:text-slate-300">আকৃতি</p>
+              <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{selectedMol.shape}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
-              <p className="text-[10.5px] text-slate-500 dark:text-slate-400">bp / lp</p>
-              <p className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+            <div className="rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5">
+              <p className="text-[10.5px] text-slate-600 dark:text-slate-300">bp / lp</p>
+              <p className="font-mono text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-100">
                 {toBengaliNumber(selectedMol.bp)} / {toBengaliNumber(selectedMol.lp)}
               </p>
             </div>
           </div>
 
           {/* Molecule selector */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="flex flex-wrap gap-1.5">
             {MOLECULES.map((m) => {
               const active = m.id === molId;
               return (
@@ -933,16 +933,16 @@ function SimulationTab() {
                   key={m.id}
                   type="button"
                   onClick={() => setMolId(m.id)}
-                  className={`min-h-[48px] rounded-xl border px-3 py-2 text-center transition-colors ${
+                  className={`min-h-[48px] flex-1 min-w-[96px] rounded-xl border px-3 py-2 text-center transition-colors ${
                     active
                       ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-900'
-                      : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
+                      : 'border-white/60 bg-white/75 text-slate-800 backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200'
                   }`}
                 >
                   <span className="block font-mono text-sm font-extrabold">{m.formula}</span>
                   <span
                     className={`block font-mono text-[10.5px] ${
-                      active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'
+                      active ? 'text-slate-300 dark:text-slate-600' : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     {m.hyb} · {m.angle}
@@ -954,11 +954,11 @@ function SimulationTab() {
 
           {/* Molecule info + rotation toggle */}
           <div className="grid gap-3 md:grid-cols-[1fr_auto]">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+            <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 {selectedMol.name} ({selectedMol.formula})
               </h4>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="mt-1 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
                 {selectedMol.repulsion}
               </p>
             </div>
@@ -966,7 +966,7 @@ function SimulationTab() {
             <button
               type="button"
               onClick={() => setAutoRotate((r) => !r)}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 self-center rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 self-center rounded-xl border border-white/60 bg-white/75 px-4 text-xs font-bold text-slate-800 backdrop-blur-md transition-colors hover:bg-white dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-100"
             >
               {autoRotate ? (
                 <>
@@ -1005,37 +1005,37 @@ const STEPS = [
     step: 2,
     title: 'একই পর্যায়ে বাম থেকে ডানে পরিবর্তন',
     explanation:
-      'একই পর্যায়ে নতুন শক্তিস্তর যুক্ত হয় না, কিন্তু প্রতিটি ধাপে নিউক্লিয়াসে প্রোটন সংখ্যা ১ করে বাড়ে। ফলে Z_eff বৃদ্ধি পায় এবং ইলেকট্রনগুলো নিউক্লিয়াসের দিকে জোরালোভাবে টেনে আনা হয়।',
+      'একই পর্যায়ে নতুন কোনো শক্তিস্তর যোগ হয় না, অথচ নিউক্লিয়াসে প্রোটন সংখ্যা ১ করে বাড়তে থাকে। ফলে কার্যকর আকর্ষণ Z_eff বেড়ে যায় এবং ইলেকট্রনগুলো ভেতরের দিকে টেনে আসে।',
     formulaHtml: 'পর্যায়ে (→): r ↓ , IE ↑ , EA ↑ , EN ↑',
-    formulaLatex: '\\text{পর্যায়ে } (\\rightarrow):\\; r\\downarrow,\\; \\text{IE}\\uparrow,\\; \\text{EA}\\uparrow,\\; \\text{EN}\\uparrow',
-    note: 'এ কারণে লিথিয়াম থেকে ফ্লোরিন পর্যন্ত আকার কমে ও তড়িৎ ঋণাত্মকতা বাড়ে।',
+    formulaLatex: '\\text{পর্যায়ে } (\\rightarrow):\\; r\\downarrow,\\; \\text{IE}\\uparrow ; \\text{EA}\\uparrow,\\; \\text{EN}\\uparrow',
+    note: 'এই কারণেই লিথিয়াম থেকে ফ্লোরিনের দিকে আকার ছোট হয় আর তড়িৎ ঋণাত্মকতা বাড়ে।',
   },
   {
     step: 3,
     title: 'একই গ্রুপে উপর থেকে নিচে পরিবর্তন',
     explanation:
-      'গ্রুপে নিচে নামলে প্রতিবার একটি করে নতুন শক্তিস্তর যোগ হয় এবং শিল্ডিং (σ) বাড়ে। ফলে নিউক্লিয়াস ও শেষ স্তরের দূরত্ব দ্রুত বৃদ্ধি পায় ও আকর্ষণ বল দুর্বল হয়।',
+      'গ্রুপের নিচে নামলেই প্রতি ধাপে নতুন একটি করে শক্তিস্তর যুক্ত হয় এবং ভেতরের শিল্ডিং (σ) বাড়ে। ফলে নিউক্লিয়াস থেকে শেষ স্তরের দূরত্ব বাড়ে ও আকর্ষণ কমে যায়।',
     formulaHtml: 'গ্রুপে (↓): r ↑ , IE ↓ , EA ↓ , EN ↓',
-    formulaLatex: '\\text{গ্রুপে } (\\downarrow):\\; r\\uparrow,\\; \\text{IE}\\downarrow,\\; \\text{EA}\\downarrow,\\; \\text{EN}\\downarrow',
+    formulaLatex: '\\text{গ্রুপে } (\\downarrow):\\; r\\uparrow,\\; \\text{IE}\\downarrow ; \\text{EA}\\downarrow,\\; \\text{EN}\\downarrow',
     note: 'তাই K-এর ব্যাসার্ধ (227 pm) Na (186 pm) ও Li (152 pm)-এর চেয়ে বড়।',
   },
   {
     step: 4,
     title: 'সংকরায়ন সংখ্যা নির্ণয় (Steric Number)',
     explanation:
-      'কেন্দ্রীয় পরমাণুর চারপাশে মোট বন্ধনজোড় (bp) ও মুক্তজোড় (lp) ইলেকট্রন জোড়ের যোগফল থেকে সংকরায়ন ও মৌলিক জ্যামিতি নির্ধারিত হয়।',
+      'কেন্দ্রীয় পরমাণুর চারপাশে থাকা বন্ধনজোড় (bp) ও মুক্তজোড় (lp) ইলেকট্রন জোড় যোগ করলেই অণুটির সংকরায়ন ও মূল জ্যামিতি চেনা যায়।',
     formulaHtml: 'H = ½ (V + M − C + A) = σ-বন্ধন + মুক্তজোড় (lp)',
-    formulaLatex: 'H = \\frac{1}{2}(V + M - C + A) = \\sigma + \\text{lp}',
+    formulaLatex: 'H = \\frac{1}{2}(V + M - C + A) ; H = \\sigma + \\text{lp}',
     note: 'H = 2 → sp (180°), H = 3 → sp² (120°), H = 4 → sp³ (109.5° আদর্শ)।',
   },
   {
     step: 5,
     title: 'VSEPR বিকর্ষণ ক্রম ও বন্ধন কোণ সংকোচন',
     explanation:
-      'মুক্তজোড় ইলেকট্রন কেবল একটি নিউক্লিয়াসের সাথে আবদ্ধ থাকায় বেশি স্থান দখল করে এবং বন্ধনজোড়ের চেয়ে অনেক শক্তিশালী বিকর্ষণ সৃষ্টি করে।',
+      'মুক্তজোড় ইলেকট্রন কেবল একটি নিউক্লিয়াসের দখলে থাকে বলে বেশি জায়গা জুড়ে ছড়িয়ে পড়ে এবং বন্ধনজোড়কে জোরালোভাবে ধাক্কা দেয়।',
     formulaHtml: 'lp–lp > lp–bp > bp–bp',
     formulaLatex: '\\text{lp}\\text{--}\\text{lp} > \\text{lp}\\text{--}\\text{bp} > \\text{bp}\\text{--}\\text{bp}',
-    note: 'প্রতিটি মুক্তজোড় যুক্ত হলে sp³ বন্ধন কোণ প্রায় ২.৫° করে কমে (109.5° → 107° → 104.5°)।',
+    note: 'প্রতিটি মুক্তজোড় বাড়লে sp³ বন্ধন কোণ প্রায় ২.৫° করে কমে যায় (109.5° → 107° → 104.5°)।',
   },
 ];
 
@@ -1044,21 +1044,21 @@ function DerivationTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/60 bg-white/75 px-3 py-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:px-5">
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             পর্যায়বৃত্ত সূত্র ও VSEPR তত্ত্বের ৫-ধাপ ব্যাখ্যা
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             ধাপ {toBengaliNumber(visible)} / {toBengaliNumber(STEPS.length)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             disabled={visible <= 1}
             onClick={() => setVisible((s) => Math.max(1, s - 1))}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 disabled:opacity-45 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/60 bg-white/70 px-3 text-xs font-semibold text-slate-800 disabled:opacity-45 dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-100"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>পূর্ববর্তী</span>
@@ -1075,7 +1075,7 @@ function DerivationTab() {
         </div>
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+      <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/80">
         <div
           className="h-full rounded-full bg-sky-600 transition-all duration-300 dark:bg-sky-400"
           style={{ width: `${(visible / STEPS.length) * 100}%` }}
@@ -1086,7 +1086,7 @@ function DerivationTab() {
         {STEPS.slice(0, visible).map((item) => (
           <div
             key={item.step}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-800/80"
+            className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5"
           >
             <div className="mb-2 flex items-center gap-2.5">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 font-mono text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950">
@@ -1094,11 +1094,16 @@ function DerivationTab() {
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h4>
             </div>
-            <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mb-3 text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
               {item.explanation}
             </p>
-            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
-            <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
+            <FormulaRenderer
+              latex={item.formulaLatex}
+              html={item.formulaHtml}
+              label=""
+              className="py-3 text-[13px] sm:text-base"
+            />
+            <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-300">{item.note}</p>
           </div>
         ))}
       </div>
@@ -1114,17 +1119,17 @@ const WHY_CARDS = [
   {
     id: 'n-o-ie',
     q: 'নাইট্রোজেনের (N) আয়নিকরণ শক্তি অক্সিজেনের (O) চেয়ে বেশি কেন (অর্ধপূর্ণ 2p³ স্থিতিশীলতা)?',
-    a: 'নাইট্রোজেনের (Z=7) ইলেকট্রন বিন্যাস 1s² 2s² 2pₓ¹ 2pᵧ¹ 2p_z¹—অর্থাৎ তিনটি 2p অরবিটাল ঠিক অর্ধপূর্ণ ও প্রতিসম হওয়ায় অতিরিক্ত স্থিতিশীলতা পায়। এই স্থিতিশীল অবস্থা থেকে ইলেকট্রন সরাতে বেশি শক্তি (1402 kJ/mol) লাগে। অন্যদিকে অক্সিজেনের (Z=8) বিন্যাস 1s² 2s² 2pₓ² 2pᵧ¹ 2p_z¹; এখানে একটি 2p অরবিটালে জোড়বদ্ধ দুটি ইলেকট্রনের মধ্যে বিকর্ষণ থাকে বলে একটি ইলেকট্রন সহজেই বেরিয়ে যায় (1314 kJ/mol) এবং অক্সিজেন অর্ধপূর্ণ 2p³ স্থিতিশীলতা অর্জন করে।',
+    a: 'নাইট্রোজেনের (Z=7) ইলেকট্রন বিন্যাস 1s² 2s² 2pₓ¹ 2pᵧ¹ 2p_z¹—অর্থাৎ তিনটি 2p অরবিটাল ঠিক অর্ধপূর্ণ ও প্রতিসম হওয়ায় বাড়তি স্থিতিশীলতা পায়। এই সুষম অবস্থা থেকে ইলেকট্রন সরাতে বেশি শক্তি (1402 kJ/mol) লাগে। অন্যদিকে অক্সিজেনের (Z=8) বিন্যাস 1s² 2s² 2pₓ² 2pᵧ¹ 2p_z¹; এখানে একটি 2p অরবিটালে জোড়া ইলেকট্রনের মধ্যে বিকর্ষণ থাকে বলে একটু কম শক্তিতেই (1314 kJ/mol) ইলেকট্রন বেরিয়ে অর্ধপূর্ণ 2p³ স্থিতিশীলতা অর্জন করে।',
   },
   {
     id: 'cl-f-ea',
     q: 'ফ্লোরিনের (F) চেয়ে ক্লোরিনের (Cl) ইলেকট্রন আসক্তি বেশি কেন?',
-    a: 'তড়িৎ ঋণাত্মকতায় ফ্লোরিন (3.98) সেরা হলেও ইলেকট্রন আসক্তিতে ক্লোরিন (349 kJ/mol) ফ্লোরিনকে (328 kJ/mol) ছাড়িয়ে যায়। কারণ ফ্লোরিনের 2p উপস্তরটি আকারে অত্যন্ত ছোট হওয়ায় ৭টি ইলেকট্রন খুব ঘনভাবে গাদাগাদি করে থাকে। ফলে নতুন একটি ইলেকট্রন প্রবেশ করতে গেলে প্রবল আন্তঃইলেকট্রন বিকর্ষণের সম্মুখীন হয়। তুলনামূলক বড় 3p উপস্তরের কারণে ক্লোরিনে ইলেকট্রন ঘনত্ব কম, তাই নতুন ইলেকট্রন সহজে যুক্ত হয়ে বেশি শক্তি নির্গত করে।',
+    a: 'তড়িৎ ঋণাত্মকতায় ফ্লোরিন (3.98) সবার ওপরে হলেও ইলেকট্রন আসক্তিতে ক্লোরিন (349 kJ/mol) ফ্লোরিনকে (328 kJ/mol) ছাড়িয়ে যায়। কারণ ফ্লোরিনের 2p উপস্তরটি আকারে এতই ছোট যে সেখানে ৭টি ইলেকট্রন গাদাগাদি করে থাকে—নতুন একটি ইলেকট্রন ঢুকতে গেলে প্রবল বিকর্ষণের মুখে পড়ে। বড় 3p উপস্তরের কারণে ক্লোরিনে জায়গা বেশি থাকায় নতুন ইলেকট্রন সহজে যুক্ত হয়ে বেশি শক্তি ছাড়ে।',
   },
   {
     id: 'sp3-angles',
     q: 'CH₄, NH₃ ও H₂O তিনটিই sp³ সংকরিত হলেও বন্ধন কোণ ১০৯.৫°, ১০৭° ও ১০৪.৫° হয় কেন?',
-    a: 'তিনটি অণুর কেন্দ্রীয় পরমাণুতে (C, N, O) মোট ইলেকট্রন জোড় ৪টি (sp³ সংকরায়ন), কিন্তু মুক্তজোড়ের (Lone Pair) সংখ্যা ভিন্ন। CH₄-এ কোনো মুক্তজোড় নেই (4 bp, 0 lp), তাই সমান bp–bp বিকর্ষণে কোণ ঠিক ১০৯.৫°। NH₃-তে ১টি মুক্তজোড় থাকায় lp–bp বিকর্ষণ C–H অপেক্ষা বেশি হয়ে কোণ কমিয়ে ১০৭° করে। আর H₂O-তে ২টি মুক্তজোড় থাকায় প্রবল lp–lp ও lp–bp বিকর্ষণে দুটি O–H বন্ধন আরও চেপে গিয়ে ১০৪.৫° হয়ে যায়।',
+    a: 'তিনটি অণুর কেন্দ্রীয় পরমাণুতে (C, N, O) মোট ইলেকট্রন জোড় ৪টি (sp³ সংকরায়ন), কিন্তু মুক্তজোড়ের সংখ্যা আলাদা। CH₄-এ কোনো মুক্তজোড় নেই (4 bp, 0 lp), তাই সমান বিকর্ষণে কোণ ঠিক ১০৯.৫°। NH₃-তে ১টি মুক্তজোড় থাকায় lp–bp বিকর্ষণে কোণ কিছুটা চেপে ১০৭° হয়। আর H₂O-তে ২টি মুক্তজোড়ের তীব্র বিকর্ষণে দুটি O–H বন্ধন আরও কাছে এসে ১০৪.৫° হয়ে যায়।',
   },
 ];
 
@@ -1138,13 +1143,13 @@ function WhyHowTab() {
         return (
           <div
             key={item.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80"
+            className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70"
           >
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? '' : item.id)}
               aria-expanded={isOpen}
-              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-3.5 py-3.5 text-left hover:bg-white/60 dark:hover:bg-slate-800/60 sm:px-4"
             >
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
@@ -1160,7 +1165,7 @@ function WhyHowTab() {
               />
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-700/80 dark:bg-slate-900/40 dark:text-slate-300">
+              <div className="border-t border-white/50 bg-white/45 px-3.5 py-3.5 text-sm font-normal leading-relaxed text-slate-700 dark:border-white/10 dark:bg-slate-950/35 dark:text-slate-200 sm:px-4">
                 {item.a}
               </div>
             )}
@@ -1226,16 +1231,16 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       {/* Step 1 & Step 2 */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="space-y-4 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div>
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <PracticalStepHeader
               step={1}
               title="পরীক্ষার মান ঠিক করুন"
-              hint="পর্যায় ও একটি মৌল নির্বাচন করুন"
+              hint="পর্যায় ও একটি মৌল বেছে নিন"
               className="mb-0"
             />
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {[2, 3].map((p) => (
                 <button
                   key={p}
@@ -1244,7 +1249,7 @@ function PracticalTab() {
                   className={`min-h-[36px] rounded-xl px-3 text-xs font-bold transition-colors ${
                     period === p
                       ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
-                      : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                      : 'bg-white/70 text-slate-800 dark:bg-slate-800/70 dark:text-slate-200'
                   }`}
                 >
                   {p === 2 ? 'পর্যায় ২ (Li → Ne)' : 'পর্যায় ৩ (Na → Ar)'}
@@ -1253,7 +1258,7 @@ function PracticalTab() {
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+          <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
             {periodElements.map((el) => {
               const isRec = recorded.some((r) => r.z === el.z);
               const isSel = el.z === pickedZ;
@@ -1267,10 +1272,10 @@ function PracticalTab() {
                       ? 'border-sky-500 bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:text-sky-100'
                       : isRec
                         ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-200'
-                        : 'border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                        : 'border-white/60 bg-white/60 text-slate-800 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-200'
                   }`}
                 >
-                  <span className="font-mono text-[9.5px] opacity-75">Z={el.z}</span>
+                  <span className="font-mono text-[9.5px] opacity-80">Z={el.z}</span>
                   <span className="font-mono text-sm font-extrabold">{el.sym}</span>
                 </button>
               );
@@ -1278,9 +1283,9 @@ function PracticalTab() {
           </div>
         </div>
 
-        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+        <div className="border-t border-white/50 pt-3 dark:border-white/10">
           <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => addReading(currentEl)}
@@ -1292,14 +1297,14 @@ function PracticalTab() {
             <button
               type="button"
               onClick={recordAll}
-              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+              className="min-h-[42px] rounded-xl border border-white/60 bg-white/70 px-3.5 text-xs font-semibold text-slate-800 hover:bg-white dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-100"
             >
               সবগুলো মৌল প্লট করুন
             </button>
             <button
               type="button"
               onClick={() => setRecorded([])}
-              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400"
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-white/60 bg-white/55 px-3 text-xs font-semibold text-slate-700 hover:bg-white dark:border-white/15 dark:bg-slate-800/60 dark:text-slate-200"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>রিসেট</span>
@@ -1309,7 +1314,7 @@ function PracticalTab() {
       </div>
 
       {/* Step 3: Auto-plotted Zigzag SVG Graph */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <PracticalStepHeader
           step={3}
           title="পর্যবেক্ষণ সারণি ও গ্রাফ"
@@ -1382,48 +1387,50 @@ function PracticalTab() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
-        <table className="w-full min-w-[420px] text-left text-xs">
-          <thead className="bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-400">
-            <tr>
-              <th className="px-3.5 py-2.5 font-semibold">Z</th>
-              <th className="px-3.5 py-2.5 font-semibold">মৌল</th>
-              <th className="px-3.5 py-2.5 font-semibold">আয়নিকরণ শক্তি (kJ/mol)</th>
-              <th className="px-3.5 py-2.5 font-semibold">তড়িৎ ঋণাত্মকতা</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/70">
-            {recorded.length === 0 ? (
+      <div className="overflow-hidden rounded-2xl border border-white/60 bg-white/75 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="bg-white/60 text-slate-700 dark:bg-slate-950/40 dark:text-slate-200">
               <tr>
-                <td colSpan={4} className="px-4 py-5 text-center text-slate-500 dark:text-slate-400">
-                  মৌল বেছে <strong>“রিডিং নিন”</strong> ক্লিক করুন অথবা <strong>“সবগুলো মৌল প্লট করুন”</strong> চাপুন।
-                </td>
+                <th className="px-2 py-2 font-semibold">Z</th>
+                <th className="px-2 py-2 font-semibold">মৌল</th>
+                <th className="px-2 py-2 font-semibold">IE (kJ/mol)</th>
+                <th className="px-2 py-2 font-semibold">EN</th>
               </tr>
-            ) : (
-              recorded.map((el) => (
-                <tr key={el.z}>
-                  <td className="px-3.5 py-2 font-mono font-bold text-slate-900 dark:text-white">
-                    {toBengaliNumber(el.z)}
-                  </td>
-                  <td className="px-3.5 py-2 font-semibold text-slate-800 dark:text-slate-100">
-                    {el.name} ({el.sym})
-                    {peakSet.has(el.z) && (
-                      <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                        ব্যতিক্রমী শীর্ষ
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-3.5 py-2 font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                    {toBengaliNumber(el.ie)}
-                  </td>
-                  <td className="px-3.5 py-2 font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                    {el.en === null ? '—' : toBengaliNumber(el.en)}
+            </thead>
+            <tbody className="divide-y divide-slate-200/60 dark:divide-white/10">
+              {recorded.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-5 text-center text-slate-600 dark:text-slate-300">
+                    মৌল বেছে <strong>“রিডিং নিন”</strong> ক্লিক করুন অথবা <strong>“সবগুলো মৌল প্লট করুন”</strong> চাপুন।
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                recorded.map((el) => (
+                  <tr key={el.z}>
+                    <td className="px-2 py-2 font-mono font-bold text-slate-900 dark:text-white">
+                      {toBengaliNumber(el.z)}
+                    </td>
+                    <td className="px-2 py-2 font-semibold text-slate-800 dark:text-slate-100">
+                      {el.name} ({el.sym})
+                      {peakSet.has(el.z) && (
+                        <span className="ml-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                          শীর্ষ
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-2 py-2 font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-100">
+                      {toBengaliNumber(el.ie)}
+                    </td>
+                    <td className="px-2 py-2 font-mono tabular-nums font-semibold text-slate-800 dark:text-slate-100">
+                      {el.en === null ? '—' : toBengaliNumber(el.en)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -1436,47 +1443,47 @@ function PracticalTab() {
 function ApplicationTab() {
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-sky-600 dark:text-sky-400">
           <Cpu className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             সিলিকন ও জার্মেনিয়াম চিপ/সেমিকন্ডাক্টর
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          গ্রুপ ১৪-এর সিলিকন (Si) ও জার্মেনিয়াম (Ge) মাঝারি আয়নিকরণ শক্তি ও ৪টি যোজ্যতা ইলেকট্রন থাকার কারণে উপধাতু হিসেবে কাজ করে। সামান্য P বা B ডোপিং করে এদের পরিবাহিতা নিয়ন্ত্রণ করা যায়—যার ওপর আধুনিক স্মার্টফোন, কম্পিউটার প্রসেসর ও সোলার প্যানেল দাঁড়িয়ে আছে।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          গ্রুপ ১৪-এর সিলিকন (Si) ও জার্মেনিয়াম (Ge) মাঝারি আয়নিকরণ শক্তি ও ৪টি যোজ্যতা ইলেকট্রন থাকার কারণে উপধাতু হিসেবে কাজ করে। সামান্য P বা B ডোপিং করে এদের পরিবাহিতা নিয়ন্ত্রণ করা যায়—যার ওপর দাঁড়িয়ে আছে আজকের স্মার্টফোন ও প্রসেসর।
         </p>
-        <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+        <div className="mt-3 rounded-xl border border-white/50 bg-white/60 px-3 py-2 font-mono text-[11px] font-semibold text-slate-800 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-100">
           Si (Z=14): IE = 787 kJ/mol · Ge (Z=32): IE = 762 kJ/mol
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
           <Sparkles className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             ফ্লোরাইড টুথপেস্ট ও হ্যালোজেন বাতি
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          ফ্লোরিনের সর্বোচ্চ তড়িৎ ঋণাত্মকতা (3.98) দাঁতের এনামেলের সাথে শক্তিশালী ফ্লোরঅ্যাপাটাইট আবরণ তৈরি করে ক্ষয় রোধ করে। আর উচ্চ-তাপমাত্রার হ্যালোজেন বাতিতে সামান্য আয়োডিন বা ব্রোমিন বাষ্প বাষ্পীভূত টাংস্টেনকে আবার ফিলামেন্টে ফিরিয়ে এনে বাতির আয়ু বহুগুণ বাড়ায়।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          ফ্লোরিনের সর্বোচ্চ তড়িৎ ঋণাত্মকতা (3.98) দাঁতের এনামেলের সাথে শক্তিশালী ফ্লোরঅ্যাপাটাইট আবরণ গড়ে ক্ষয় ঠেকায়। আর হ্যালোজেন বাতিতে সামান্য আয়োডিন বা ব্রোমিন বাষ্প টাংস্টেনকে আবার ফিলামেন্টে ফিরিয়ে এনে বাতির আয়ু বাড়িয়ে দেয়।
         </p>
-        <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+        <div className="mt-3 rounded-xl border border-white/50 bg-white/60 px-3 py-2 font-mono text-[11px] font-semibold text-slate-800 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-100">
           EN: F (3.98) &gt; Cl (3.16) &gt; Br (2.96)
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+      <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">
         <div className="mb-2 flex items-center gap-2 text-blue-600 dark:text-blue-400">
           <Droplets className="h-5 w-5" aria-hidden="true" />
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             পানির ১০৪.৫° আকৃতি ও প্রাণের অস্তিত্ব
           </h4>
         </div>
-        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-          পানির অণু যদি ১৮০° সরলরৈখিক হতো, তবে দুটি O–H পোলার বন্ধনের ডাইপোল পরস্পরকে বাতিল করে দিত। কিন্তু অক্সিজেনের দুটি মুক্তজোড়ের বিকর্ষণে ১০৪.৫° কৌণিক আকৃতি তৈরি হওয়ায় পানি অত্যন্ত মেরু (polar) হয়, হাইড্রোজেন বন্ধন গড়ে এবং বরফ পানিতে ভেসে থেকে শীতপ্রধান অঞ্চলেও জলজ প্রাণ বাঁচিয়ে রাখে।
+        <p className="text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
+          পানির অণু যদি ১৮০° সরলরৈখিক হতো, তবে O–H বন্ধনের মেরুতা একে অপরকে নাকচ করে দিত। কিন্তু দুটি মুক্তজোড়ের ধাক্কায় ১০৪.৫° কৌণিক আকৃতি তৈরি হওয়ায় পানি হাইড্রোজেন বন্ধন গড়ে তোলে এবং বরফ ভেসে থেকে জলজ প্রাণ বাঁচিয়ে রাখে।
         </p>
-        <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-300">
+        <div className="mt-3 rounded-xl border border-white/50 bg-white/60 px-3 py-2 font-mono text-[11px] font-semibold text-slate-800 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-100">
           H₂O: sp³ · 2 bp + 2 lp · 104.5° (Polar)
         </div>
       </div>

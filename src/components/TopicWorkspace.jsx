@@ -36,33 +36,37 @@ export function TopicWorkspace({
 }) {
   const { isCompleted, isBookmarked, toggleComplete, toggleBookmark } = useProgress();
   const [activeTab, setActiveTab] = useState('simulation');
+  const [showSimDetails, setShowSimDetails] = useState(false);
   const subjectMeta = SUBJECTS.find((item) => item.id === topic.paperId);
   const CustomLabComponent = customLabRegistry[topic.id];
   const hasLiveLab = Boolean(CustomLabComponent || topic.hasLiveLab);
 
   const completed = isCompleted(topic.id);
   const bookmarked = isBookmarked(topic.id);
+  const isSimTab = activeTab === 'simulation';
+  const showHeaderDetails = !isSimTab || showSimDetails;
 
   useEffect(() => {
     setActiveTab('simulation');
+    setShowSimDetails(false);
   }, [topic.id, simulationFocusNonce]);
 
   return (
-    <article className="space-y-4 sm:space-y-5">
+    <article className="space-y-2.5 sm:space-y-4">
       {/* Return & Breadcrumb Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={onGoHome}
-          className="glass-pill inline-flex min-h-[42px] items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800"
+          className="glass-pill inline-flex min-h-[34px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800 sm:min-h-[40px] sm:px-3.5 sm:text-sm"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
           <span>মূল পাতায় ফিরুন</span>
         </button>
 
         <nav
           aria-label="পাঠের অবস্থান"
-          className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs font-semibold leading-snug text-slate-700 dark:text-slate-200 sm:text-[13px]"
+          className="flex min-w-0 flex-wrap items-center gap-1 text-[11.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200 sm:gap-1.5 sm:text-[13px]"
         >
           <button
             type="button"
@@ -78,47 +82,69 @@ export function TopicWorkspace({
         </nav>
       </div>
 
-      {/* Topic Header Card */}
+      {/* Topic Header Card (Compact on Tab 1 so Canvas + Controls stay in view) */}
       <header
-        className={`rounded-2xl border p-3.5 sm:rounded-3xl sm:p-6 ${
-          subjectMeta?.cardBg ?? 'glass-card'
-        } ${subjectMeta?.cardBorder ?? 'border-white/70 dark:border-white/15'}`}
+        className={`rounded-2xl border sm:rounded-3xl ${
+          isSimTab ? 'p-2.5 sm:p-4' : 'p-3.5 sm:p-5'
+        } ${subjectMeta?.cardBg ?? 'glass-card'} ${
+          subjectMeta?.cardBorder ?? 'border-white/70 dark:border-white/15'
+        }`}
       >
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex items-start gap-3 sm:gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/80 bg-white/85 p-1.5 shadow-xs backdrop-blur-md dark:border-white/15 dark:bg-slate-900/60 sm:h-14 sm:w-14">
-              <ChapterIcon chapterId={topic.chapterId} className="h-9 w-9 sm:h-11 sm:w-11" />
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <span
+              className={`flex shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/85 p-1 shadow-xs backdrop-blur-md dark:border-white/15 dark:bg-slate-900/60 sm:rounded-2xl sm:p-1.5 ${
+                isSimTab ? 'h-9 w-9 sm:h-12 sm:w-12' : 'h-11 w-11 sm:h-14 sm:w-14'
+              }`}
+            >
+              <ChapterIcon
+                chapterId={topic.chapterId}
+                className={isSimTab ? 'h-6 w-6 sm:h-9 sm:w-9' : 'h-8 w-8 sm:h-11 sm:w-11'}
+              />
             </span>
 
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-xs font-semibold leading-snug text-slate-700 dark:text-slate-200">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p className="truncate text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200 sm:text-xs">
                   {topic.paperTitle} › {topic.chapterTitle}
                 </p>
                 {hasLiveLab && (
-                  <span className="rounded-md bg-emerald-600/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-800 dark:bg-emerald-500/25 dark:text-emerald-200">
+                  <span className="rounded-md bg-emerald-600/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/25 dark:text-emerald-200">
                     লাইভ ল্যাব
                   </span>
                 )}
               </div>
-              <h1 className="font-display mt-1 text-xl font-bold leading-snug tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+              <h1
+                className={`font-display mt-0.5 font-bold leading-snug tracking-tight text-slate-900 dark:text-white ${
+                  isSimTab ? 'text-lg sm:text-2xl' : 'text-xl sm:text-3xl'
+                }`}
+              >
                 {topic.title}
               </h1>
-              <p className="mt-1.5 max-w-2xl text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
-                {topic.shortDesc}
-              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 lg:shrink-0">
+            {isSimTab && (
+              <button
+                type="button"
+                onClick={() => setShowSimDetails((prev) => !prev)}
+                aria-expanded={showSimDetails}
+                className="glass-pill inline-flex min-h-[34px] shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold text-sky-900 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-sky-100 dark:hover:bg-slate-800 sm:min-h-[40px] sm:px-3 sm:text-sm"
+              >
+                <span>সূত্র ও বিবরণ {showSimDetails ? '▲' : '▼'}</span>
+              </button>
+            )}
+
             {onOpenSolvedExamples && (
               <button
                 type="button"
                 onClick={() => onOpenSolvedExamples(topic.id)}
-                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl border border-indigo-300/80 bg-indigo-50/90 px-3.5 py-2 text-sm font-bold text-indigo-900 transition-colors hover:bg-indigo-100/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-[0.98] dark:border-indigo-400/35 dark:bg-indigo-500/20 dark:text-indigo-100 dark:hover:bg-indigo-500/30"
+                className="inline-flex min-h-[34px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-300/80 bg-indigo-50/90 px-2.5 py-1 text-xs font-bold text-indigo-900 transition-colors hover:bg-indigo-100/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-[0.98] dark:border-indigo-400/35 dark:bg-indigo-500/20 dark:text-indigo-100 dark:hover:bg-indigo-500/30 sm:min-h-[40px] sm:px-3.5 sm:text-sm"
               >
-                <BookOpenCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="whitespace-nowrap">বোর্ড অঙ্ক ও উদাহরণ</span>
+                <BookOpenCheck className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span className="whitespace-nowrap sm:hidden">বোর্ড অঙ্ক</span>
+                <span className="hidden whitespace-nowrap sm:inline">বোর্ড অঙ্ক ও উদাহরণ</span>
               </button>
             )}
 
@@ -126,17 +152,20 @@ export function TopicWorkspace({
               type="button"
               onClick={() => toggleBookmark(topic.id)}
               aria-pressed={bookmarked}
-              className={`inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] ${
+              className={`inline-flex min-h-[34px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] sm:min-h-[40px] sm:px-3.5 sm:text-sm ${
                 bookmarked
                   ? 'border border-amber-300 bg-amber-100/90 text-amber-900 hover:bg-amber-200/90 dark:border-amber-400/40 dark:bg-amber-500/25 dark:text-amber-100'
                   : 'glass-pill hover:bg-white dark:hover:bg-slate-800'
               }`}
             >
               <Star
-                className={`h-4 w-4 ${bookmarked ? 'fill-amber-500 text-amber-500' : ''}`}
+                className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${bookmarked ? 'fill-amber-500 text-amber-500' : ''}`}
                 aria-hidden="true"
               />
-              <span className="whitespace-nowrap">
+              <span className="whitespace-nowrap sm:hidden">
+                {bookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ'}
+              </span>
+              <span className="hidden whitespace-nowrap sm:inline">
                 {bookmarked ? 'সংরক্ষিত' : 'সংরক্ষণ করুন'}
               </span>
             </button>
@@ -145,7 +174,7 @@ export function TopicWorkspace({
               type="button"
               onClick={() => toggleComplete(topic.id)}
               aria-pressed={completed}
-              className={`inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] ${
+              className={`inline-flex min-h-[34px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] sm:min-h-[40px] sm:px-3.5 sm:text-sm ${
                 completed
                   ? 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400'
                   : 'glass-pill hover:bg-white dark:hover:bg-slate-800'
@@ -153,30 +182,37 @@ export function TopicWorkspace({
             >
               {completed ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  <span className="whitespace-nowrap">শেখা সম্পন্ন</span>
+                  <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                  <span className="whitespace-nowrap sm:hidden">সম্পন্ন</span>
+                  <span className="hidden whitespace-nowrap sm:inline">শেখা সম্পন্ন</span>
                 </>
               ) : (
                 <>
-                  <Circle className="h-4 w-4" aria-hidden="true" />
-                  <span className="whitespace-nowrap">পড়া শেষ হয়েছে</span>
+                  <Circle className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                  <span className="whitespace-nowrap sm:hidden">শেষ করুন</span>
+                  <span className="hidden whitespace-nowrap sm:inline">পড়া শেষ হয়েছে</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        <div className="mt-4">
-          <FormulaRenderer latex={topic.formulaLatex} html={topic.formulaHtml} />
-        </div>
+        {showHeaderDetails && (
+          <div className="mt-3 space-y-3 border-t border-white/50 pt-3 dark:border-white/10">
+            <p className="max-w-2xl text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
+              {topic.shortDesc}
+            </p>
+            <FormulaRenderer latex={topic.formulaLatex} html={topic.formulaHtml} />
+          </div>
+        )}
       </header>
 
-      {/* 5 Always-Visible Wrapped Tabs (No horizontal scrollbar) */}
-      <div className="glass-card rounded-2xl">
+      {/* 5 Always-Visible Wrapped Slim Tabs (avoid backdrop-blur on outer container so fixed Fullscreen works cleanly) */}
+      <div className="rounded-2xl border border-white/70 bg-white/55 shadow-[0_8px_30px_rgba(15,23,42,0.07)] dark:border-white/15 dark:bg-slate-900/50 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
         <div
           role="tablist"
           aria-label="পাঠের অংশসমূহ"
-          className="grid grid-cols-2 gap-1.5 border-b border-slate-200/70 p-2 dark:border-white/12 sm:grid-cols-5 sm:p-2.5"
+          className="grid grid-cols-2 gap-1 rounded-t-2xl border-b border-slate-200/70 bg-white/40 p-1.5 backdrop-blur-md dark:border-white/12 dark:bg-slate-900/40 sm:grid-cols-5 sm:gap-1.5 sm:p-2"
         >
           {WORKSPACE_TABS.map((tab, idx) => {
             const Icon = tab.icon;
@@ -189,15 +225,15 @@ export function TopicWorkspace({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-center text-xs font-bold leading-tight transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:text-[13px] ${
+                className={`inline-flex min-h-[34px] items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-center text-xs font-bold leading-tight transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:min-h-[40px] sm:gap-1.5 sm:px-2.5 sm:text-[13px] ${
                   isLastOdd ? 'col-span-2 sm:col-span-1' : ''
                 } ${
                   isActive
                     ? 'bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-sm dark:from-sky-500 dark:to-indigo-500'
-                    : 'border border-white/60 bg-white/55 text-slate-800 hover:bg-white/85 hover:text-slate-950 dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/15'
+                    : 'border border-white/60 bg-white/60 text-slate-800 hover:bg-white/85 hover:text-slate-950 dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:hover:bg-white/15'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                 <span className="whitespace-normal">{tab.label}</span>
               </button>
             );
@@ -205,7 +241,7 @@ export function TopicWorkspace({
         </div>
 
         {/* Active Tab Content */}
-        <div role="tabpanel" className="p-3 sm:p-5">
+        <div role="tabpanel" className="p-2.5 sm:p-4">
           {CustomLabComponent ? (
             <CustomLabComponent topic={topic} activeTab={activeTab} />
           ) : (

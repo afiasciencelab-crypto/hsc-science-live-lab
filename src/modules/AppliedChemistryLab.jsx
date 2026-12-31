@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 function formatNum(value, decimals = 2) {
@@ -110,7 +111,7 @@ function BioreactorCanvas({ tempC, sugarPct, oxygenOn, isPlaying, resetKey, isDa
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -367,7 +368,7 @@ function BioreactorCanvas({ tempC, sugarPct, oxygenOn, isPlaying, resetKey, isDa
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[245px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[290px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="ভিনেগার গাঁজন বায়োরিয়েক্টর সিমুলেশন" />
     </div>
@@ -421,7 +422,7 @@ function SimulationTab() {
         text="তাপমাত্রা ৩০–৩৫°C এবং অক্সিজেন (O₂) চালু রাখলে জাইমেজ ও অ্যাসিটোব্যাক্টর দ্রুত ভিনেগার তৈরি করে। তাপমাত্রা ৪৫°C এর উপরে তুলে দেখুন এনজাইম কীভাবে নষ্ট হয়!"
       />
 
-      <div className="space-y-3">
+      <StickyCanvasShell title="ভিনেগার গাঁজন বায়োরিয়েক্টর">
         <BioreactorCanvas
           tempC={tempC}
           sugarPct={sugarPct}
@@ -432,26 +433,19 @@ function SimulationTab() {
           onTelemetry={setTelemetry}
         />
 
-        {tempC > 45 && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-800 dark:border-rose-800/70 dark:bg-rose-500/15 dark:text-rose-200">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>সতর্কতা: উচ্চ তাপে ({tempC}°C) এনজাইম নষ্ট হচ্ছে — গাঁজন বিক্রিয়া প্রায় থেমে গেছে!</span>
-          </div>
-        )}
-
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
           {readouts.map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5"
+              className="min-w-0 rounded-xl border border-white/60 bg-white/75 px-2 py-1.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-2.5"
             >
-              <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
+              <p className="truncate text-[10px] font-medium text-slate-600 dark:text-slate-300 sm:text-[11px]">
                 {item.label}
               </p>
-              <p className={`mt-0.5 font-mono text-sm font-semibold tabular-nums sm:text-base ${item.toneClass}`}>
+              <p className={`mt-0.5 font-mono text-xs font-semibold tabular-nums sm:text-sm ${item.toneClass}`}>
                 {item.value}
                 {item.unit ? (
-                  <span className="ml-1 text-[11px] font-normal text-slate-600 dark:text-slate-300">
+                  <span className="ml-1 text-[10px] font-normal text-slate-600 dark:text-slate-300">
                     {item.unit}
                   </span>
                 ) : null}
@@ -459,7 +453,14 @@ function SimulationTab() {
             </div>
           ))}
         </div>
-      </div>
+      </StickyCanvasShell>
+
+      {tempC > 45 && (
+        <div className="flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-800 dark:border-rose-800/70 dark:bg-rose-500/15 dark:text-rose-200">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>সতর্কতা: উচ্চ তাপে ({tempC}°C) এনজাইম নষ্ট হচ্ছে — গাঁজন বিক্রিয়া প্রায় থেমে গেছে!</span>
+        </div>
+      )}
 
       {/* Controls immediately below Canvas */}
       <div className="space-y-4 rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">

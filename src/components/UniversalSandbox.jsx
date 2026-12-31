@@ -18,6 +18,7 @@ import { toBengaliNumber } from '../data/subjects';
 import { evaluateTopicFormula, fmtVal } from '../utils/formulaEvaluator';
 import { FormulaRenderer } from './FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from './GuidedBanner';
+import { StickyCanvasShell } from './StickyCanvasShell';
 
 const BAR_COLORS = [
   {
@@ -120,7 +121,7 @@ function RelationshipCanvas({ evaluation, currentX, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(220, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
 
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -301,7 +302,7 @@ function RelationshipCanvas({ evaluation, currentX, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[225px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[265px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -324,45 +325,44 @@ function SimulationTab({ topic, values, onChange, onReset }) {
   const currentX = values[xSymbol] ?? evaluation.xVar?.defaultVal ?? 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <GuidedBanner text="স্লাইডারগুলো পরিবর্তন করুন এবং লাইভ গ্রাফে লাল বিন্দুটির সরণ ও নিচের KaTeX সূত্রে প্রকৃত গাণিতিক ফলাফল দেখুন।" />
 
-      {/* (a) Real responsive HTML5 Canvas Live Relationship Graph */}
-      <div className="space-y-3">
+      {/* (a) Sticky HTML5 Canvas Live Relationship Graph + Compact Live Readout */}
+      <StickyCanvasShell title={evaluation.resultLabel}>
         <RelationshipCanvas evaluation={evaluation} currentX={currentX} isDark={isDark} />
 
-        {/* (b) Highlighted Live Result + KaTeX Substituted Equation */}
-        <div className="rounded-2xl border border-sky-200/80 bg-sky-50/70 p-3.5 backdrop-blur-md dark:border-sky-400/25 dark:bg-sky-500/12 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
-            <div>
-              <p className="text-xs font-bold text-sky-800 dark:text-sky-200">
-                লাইভ ফলাফল — {evaluation.resultLabel}
-              </p>
-              <p className="font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white sm:text-2xl">
-                {evaluation.formattedValue}
-                {evaluation.unit ? (
-                  <span className="ml-1.5 text-sm font-semibold text-sky-800 dark:text-sky-300">
-                    {evaluation.unit}
-                  </span>
-                ) : null}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onReset}
-              className="glass-pill inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:hover:bg-slate-800"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>রিসেট করুন</span>
-            </button>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200/80 bg-sky-50/80 px-2.5 py-1.5 backdrop-blur-md dark:border-sky-400/25 dark:bg-sky-500/15 sm:px-3 sm:py-2">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate text-[11px] font-bold text-sky-800 dark:text-sky-200 sm:text-xs">
+              ফলাফল:
+            </span>
+            <span className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white sm:text-lg">
+              {evaluation.formattedValue}
+              {evaluation.unit ? (
+                <span className="ml-1 text-xs font-semibold text-sky-800 dark:text-sky-300">
+                  {evaluation.unit}
+                </span>
+              ) : null}
+            </span>
           </div>
-          <FormulaRenderer
-            latex={evaluation.substitutedLatex}
-            label=""
-            className="py-2 text-xs sm:text-sm"
-          />
+          <button
+            type="button"
+            onClick={onReset}
+            className="glass-pill inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:hover:bg-slate-800 sm:min-h-[34px] sm:text-xs"
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            <span>রিসেট</span>
+          </button>
         </div>
-      </div>
+      </StickyCanvasShell>
+
+      {/* (b) Live Substituted KaTeX Equation */}
+      <FormulaRenderer
+        latex={evaluation.substitutedLatex}
+        label="লাইভ মানসহ হিসাব"
+        className="py-2 text-xs sm:text-sm"
+      />
 
       {/* ONE clean slider control panel immediately below Canvas */}
       <div className="glass-subtle rounded-2xl p-3.5 sm:p-5">

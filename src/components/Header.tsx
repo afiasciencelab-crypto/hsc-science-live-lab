@@ -17,6 +17,7 @@ import { searchTopics, type TopicWithContext } from '../data/syllabusData';
 import { FormulaText } from './FormulaText';
 
 interface HeaderProps {
+  activeTopic?: TopicWithContext | null;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   onClearSearch: () => void;
@@ -106,6 +107,7 @@ function SearchResultsDropdown({ query, results, onPick }: SearchResultsDropdown
 }
 
 export function Header({
+  activeTopic = null,
   searchQuery,
   onSearchChange,
   onClearSearch,
@@ -120,12 +122,19 @@ export function Header({
 }: HeaderProps) {
   const { user } = useProgress();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const desktopSearchRef = useRef<HTMLDivElement>(null);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
 
   const trimmedQuery = searchQuery.trim();
   const results = useMemo(() => searchTopics(trimmedQuery), [trimmedQuery]);
   const showResults = isDropdownOpen && trimmedQuery.length > 0;
+  const hasActiveTopic = Boolean(activeTopic);
+
+  useEffect(() => {
+    setIsMobileSearchOpen(false);
+  }, [activeTopic?.id]);
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -140,6 +149,7 @@ export function Header({
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsDropdownOpen(false);
+        setIsMobileSearchOpen(false);
       }
     };
 
@@ -160,6 +170,7 @@ export function Header({
     onSelectTopic(topicId);
     onClearSearch();
     setIsDropdownOpen(false);
+    setIsMobileSearchOpen(false);
   };
 
   const handleClear = () => {
@@ -167,16 +178,34 @@ export function Header({
     setIsDropdownOpen(false);
   };
 
+  const handleToggleMobileSearch = () => {
+    setIsMobileSearchOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        window.setTimeout(() => mobileInputRef.current?.focus(), 40);
+      } else {
+        setIsDropdownOpen(false);
+      }
+      return next;
+    });
+  };
+
   return (
-    <header className="sticky top-0 z-30 border-b border-white/65 bg-white/70 shadow-[0_4px_24px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/12 dark:bg-slate-900/65 dark:shadow-[0_6px_28px_rgba(0,0,0,0.4)]">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-2.5 sm:h-16 sm:gap-5 sm:px-5 lg:px-6">
+    <header className="sticky top-0 z-30 border-b border-white/65 bg-white/75 shadow-[0_4px_24px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/12 dark:bg-slate-900/70 dark:shadow-[0_6px_28px_rgba(0,0,0,0.4)]">
+      <div
+        className={`mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-2.5 sm:h-16 sm:gap-5 sm:px-5 lg:px-6 ${
+          hasActiveTopic ? 'h-12' : 'h-14'
+        }`}
+      >
         {/* Left: Hamburger + App Title */}
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="মেনু খুলুন"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-slate-800 transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:text-slate-100 dark:hover:bg-white/10 lg:hidden"
+            className={`inline-flex shrink-0 items-center justify-center rounded-xl text-slate-800 transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:text-slate-100 dark:hover:bg-white/10 lg:hidden ${
+              hasActiveTopic ? 'min-h-[38px] min-w-[38px]' : 'min-h-[44px] min-w-[44px]'
+            }`}
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -250,13 +279,33 @@ export function Header({
           </div>
         </div>
 
-        {/* Right: Cloud Sync / Auth + Dark/Light toggle */}
+        {/* Right: Mobile search icon (in topic view) + Cloud Sync / Auth + Dark/Light toggle */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {hasActiveTopic && (
+            <button
+              type="button"
+              onClick={handleToggleMobileSearch}
+              aria-label={isMobileSearchOpen ? 'সার্চ বন্ধ করুন' : 'পাঠ খুঁজুন'}
+              aria-expanded={isMobileSearchOpen}
+              className={`glass-pill inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:hover:bg-slate-800 md:hidden ${
+                isMobileSearchOpen ? 'ring-2 ring-sky-500/60' : ''
+              }`}
+            >
+              {isMobileSearchOpen ? (
+                <X className="h-4.5 w-4.5" aria-hidden="true" />
+              ) : (
+                <Search className="h-4.5 w-4.5" aria-hidden="true" />
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onOpenAuthModal}
             aria-label="পড়া সেভ ও লগইন"
-            className="glass-pill inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-2.5 text-xs font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:hover:bg-slate-800 sm:px-3.5"
+            className={`glass-pill inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-2.5 text-xs font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:hover:bg-slate-800 sm:min-h-[44px] sm:min-w-[44px] sm:px-3.5 ${
+              hasActiveTopic ? 'min-h-[38px] min-w-[38px]' : 'min-h-[44px] min-w-[44px]'
+            }`}
           >
             {user ? (
               <UserCheck
@@ -275,7 +324,9 @@ export function Header({
             type="button"
             onClick={onToggleDarkMode}
             aria-label={isDarkMode ? 'লাইট মোড চালু করুন' : 'ডার্ক মোড চালু করুন'}
-            className="glass-pill inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:text-amber-300 dark:hover:bg-slate-800"
+            className={`glass-pill inline-flex shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:text-amber-300 dark:hover:bg-slate-800 sm:min-h-[44px] sm:min-w-[44px] ${
+              hasActiveTopic ? 'min-h-[38px] min-w-[38px]' : 'min-h-[44px] min-w-[44px]'
+            }`}
           >
             {isDarkMode ? (
               <Sun className="h-5 w-5" aria-hidden="true" />
@@ -286,42 +337,45 @@ export function Header({
         </div>
       </div>
 
-      {/* Compact mobile search bar with floating results dropdown */}
-      <div className="border-t border-white/50 px-2.5 py-2 dark:border-white/10 md:hidden">
-        <div ref={mobileSearchRef} className="relative w-full">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-slate-300"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onFocus={() => trimmedQuery && setIsDropdownOpen(true)}
-            onChange={(e) => handleInputChange(e.target.value)}
-            placeholder="সূত্র, অধ্যায় বা পাঠের নাম খুঁজুন..."
-            aria-label="সূত্র, অধ্যায় বা পাঠের নাম খুঁজুন"
-            aria-expanded={showResults}
-            className="h-10.5 w-full rounded-xl border border-white/80 bg-white/75 pl-10 pr-10 text-base font-medium text-slate-900 placeholder:text-slate-600 shadow-xs backdrop-blur-md transition-colors focus:border-sky-500 focus:bg-white/95 focus:outline-none focus:ring-2 focus:ring-sky-500/25 dark:border-white/15 dark:bg-slate-800/70 dark:text-white dark:placeholder:text-slate-300 dark:focus:border-sky-400 dark:focus:bg-slate-900/90"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={handleClear}
-              aria-label="খোঁজা মুছুন"
-              className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-200/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
-          {showResults && (
-            <SearchResultsDropdown
-              query={trimmedQuery}
-              results={results}
-              onPick={handlePickTopic}
+      {/* Compact mobile search bar: always shown on Dashboard, expandable on Topic view */}
+      {(!hasActiveTopic || isMobileSearchOpen) && (
+        <div className="border-t border-white/50 px-2.5 py-2 dark:border-white/10 md:hidden">
+          <div ref={mobileSearchRef} className="relative w-full">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-slate-300"
+              aria-hidden="true"
             />
-          )}
+            <input
+              ref={mobileInputRef}
+              type="search"
+              value={searchQuery}
+              onFocus={() => trimmedQuery && setIsDropdownOpen(true)}
+              onChange={(e) => handleInputChange(e.target.value)}
+              placeholder="সূত্র, অধ্যায় বা পাঠের নাম খুঁজুন..."
+              aria-label="সূত্র, অধ্যায় বা পাঠের নাম খুঁজুন"
+              aria-expanded={showResults}
+              className="h-10.5 w-full rounded-xl border border-white/80 bg-white/75 pl-10 pr-10 text-base font-medium text-slate-900 placeholder:text-slate-600 shadow-xs backdrop-blur-md transition-colors focus:border-sky-500 focus:bg-white/95 focus:outline-none focus:ring-2 focus:ring-sky-500/25 dark:border-white/15 dark:bg-slate-800/70 dark:text-white dark:placeholder:text-slate-300 dark:focus:border-sky-400 dark:focus:bg-slate-900/90"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label="খোঁজা মুছুন"
+                className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-200/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+            {showResults && (
+              <SearchResultsDropdown
+                query={trimmedQuery}
+                results={results}
+                onPick={handlePickTopic}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </header>
   );
 }

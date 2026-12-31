@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 const DEG = Math.PI / 180;
@@ -100,7 +101,7 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(290, Math.round(rect.width));
-      const h = Math.max(245, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
 
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -319,7 +320,7 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[250px] w-full overflow-hidden rounded-2xl dark: sm:h-[295px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -390,7 +391,7 @@ function SimulationTab() {
     <div className="space-y-4">
       <GuidedBanner text="ক্যানভাসে A বা B ভেক্টরের তীরের মাথা টেনে কোণ θ পরিবর্তন করুন। লম্ব অভিক্ষেপ রেখা (B cosθ) দেখে বোঝা যাবে ডট গুণন ধনাত্মক, শূন্য নাকি ঋণাত্মক!" />
 
-      <div className="space-y-3">
+      <StickyCanvasShell title="স্কেলার (ডট) গুণন">
         <DotProductCanvas
           magA={magA}
           magB={magB}
@@ -403,40 +404,40 @@ function SimulationTab() {
           isDark={isDark}
         />
 
-        <div
-          className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold sm:text-sm ${
-            isZero
-              ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200'
-              : isPos
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
-                : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/35 dark:text-rose-200'
-          }`}
-        >
-          <span>
-            {isZero
-              ? 'লম্ব ভেক্টর: ডট গুণন শূন্য!'
-              : isPos
-                ? `ধনাত্মক ডট গুণন (θ = ${thetaDeg}° < 90°)`
-                : `ঋণাত্মক ডট গুণন (θ = ${thetaDeg}° > 90°)`}
-          </span>
-          <span className="font-mono">A·B = {isZero ? '0' : formatNum(dot, 2)}</span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
           {readouts.map((item) => (
             <div
               key={item.label}
-              className="glass-subtle rounded-xl px-2.5 sm:px-3.5 py-2 text-center dark:"
+              className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:p-2.5"
             >
-              <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+              <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                 {item.label}
               </p>
-              <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+              <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                 {item.value}
               </p>
             </div>
           ))}
         </div>
+      </StickyCanvasShell>
+
+      <div
+        className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold sm:text-sm ${
+          isZero
+            ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200'
+            : isPos
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
+              : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/35 dark:text-rose-200'
+        }`}
+      >
+        <span>
+          {isZero
+            ? 'লম্ব ভেক্টর: ডট গুণন শূন্য!'
+            : isPos
+              ? `ধনাত্মক ডট গুণন (θ = ${thetaDeg}° < 90°)`
+              : `ঋণাত্মক ডট গুণন (θ = ${thetaDeg}° > 90°)`}
+        </span>
+        <span className="font-mono">A·B = {isZero ? '0' : formatNum(dot, 2)}</span>
       </div>
 
       <div className="glass-card space-y-4 rounded-2xl p-3 sm:p-3 dark:">

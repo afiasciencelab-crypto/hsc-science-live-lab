@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 const DEG = Math.PI / 180;
@@ -73,7 +74,7 @@ function ResolutionCanvas({ R, thetaDeg, onDrag, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(240, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -228,7 +229,7 @@ function ResolutionCanvas({ R, thetaDeg, onDrag, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[245px] w-full overflow-hidden rounded-2xl dark: sm:h-[290px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -264,7 +265,7 @@ function LawnRollerCanvas({ actionMode, forceF, angleDeg, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(245, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -532,7 +533,7 @@ function LawnRollerCanvas({ actionMode, forceF, angleDeg, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[245px] w-full overflow-hidden rounded-2xl dark: sm:h-[290px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="লন রোলার ঠেলা বনাম টানা সিমুলেশন" />
     </div>
@@ -615,7 +616,7 @@ function SimulationTab() {
         }
       />
 
-      <div className="space-y-3">
+      <StickyCanvasShell title={mode === 'resolution' ? 'লম্ব উপাংশ বিভাজন' : 'লন রোলার ঠেলা বনাম টানা'}>
         {mode === 'resolution' ? (
           <>
             <ResolutionCanvas
@@ -627,13 +628,13 @@ function SimulationTab() {
               }}
               isDark={isDark}
             />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {resReadouts.map((item) => (
-                <div key={item.label} className="glass-subtle rounded-xl px-3 py-2 text-center dark:">
-                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">{item.label}</p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                <div key={item.label} className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:p-2.5">
+                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">{item.label}</p>
+                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
-                    <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">{item.unit}</span>
+                    <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">{item.unit}</span>
                   </p>
                 </div>
               ))}
@@ -647,20 +648,20 @@ function SimulationTab() {
               angleDeg={angleDeg}
               isDark={isDark}
             />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {lawnReadouts.map((item) => (
-                <div key={item.label} className="glass-subtle rounded-xl px-3 py-2 text-center dark:">
-                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">{item.label}</p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                <div key={item.label} className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:p-2.5">
+                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">{item.label}</p>
+                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
-                    <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">{item.unit}</span>
+                    <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">{item.unit}</span>
                   </p>
                 </div>
               ))}
             </div>
           </>
         )}
-      </div>
+      </StickyCanvasShell>
 
       {/* Controls immediately below Canvas */}
       <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">

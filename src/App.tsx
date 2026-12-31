@@ -103,6 +103,7 @@ function AppShell() {
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-br from-sky-100/90 via-indigo-50/90 to-teal-100/90 text-slate-900 transition-colors duration-200 dark:from-slate-950/95 dark:via-indigo-950/90 dark:to-slate-900/95 dark:text-slate-100">
       <Header
+        activeTopic={activeTopic}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onClearSearch={() => setSearchQuery('')}
@@ -133,7 +134,11 @@ function AppShell() {
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <main className="mx-auto w-full max-w-6xl flex-1 px-2.5 py-4 sm:px-6 sm:py-7 lg:px-8">
+          <main
+            className={`mx-auto w-full max-w-6xl flex-1 px-2.5 sm:px-6 lg:px-8 ${
+              activeTopic ? 'py-2.5 sm:py-6' : 'py-4 sm:py-7'
+            }`}
+          >
             {activeTopic ? (
               <TopicWorkspace
                 topic={activeTopic}

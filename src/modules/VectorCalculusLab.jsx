@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 function formatNum(value, decimals = 2) {
@@ -107,8 +108,8 @@ function GradientCanvas({ probe, onMoveProbe }) {
     const draw = () => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(290, Math.round(rect.width));
-      const h = Math.max(245, Math.round(rect.height));
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(185, Math.round(rect.height));
 
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -232,7 +233,7 @@ function GradientCanvas({ probe, onMoveProbe }) {
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[245px] w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 sm:h-[290px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -281,8 +282,8 @@ function DivergenceCanvas({ divMode, isDark }) {
     const render = (ts) => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(290, Math.round(rect.width));
-      const h = Math.max(245, Math.round(rect.height));
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -400,7 +401,7 @@ function DivergenceCanvas({ divMode, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[245px] w-full overflow-hidden rounded-2xl dark: sm:h-[290px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="ডাইভার্জেন্স প্রবাহ সিমুলেশন" />
     </div>
@@ -433,8 +434,8 @@ function CurlCanvas({ curlMode, wheelPos, onMoveWheel, isDark }) {
     const render = (ts) => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(290, Math.round(rect.width));
-      const h = Math.max(245, Math.round(rect.height));
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -544,7 +545,7 @@ function CurlCanvas({ curlMode, wheelPos, onMoveWheel, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[245px] w-full overflow-hidden rounded-2xl dark: sm:h-[290px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -607,21 +608,23 @@ function SimulationTab() {
       {subTab === 'grad' && (
         <>
           <GuidedBanner text="তাপমাত্রা/উচ্চতার হিটম্যাপে যেকোনো জায়গায় ট্যাপ বা ড্র্যাগ করুন। হলুদ তীরটি (∇φ) দেখাবে কোন দিকে স্কেলার মান সবচেয়ে দ্রুত বাড়ছে!" />
-          <GradientCanvas probe={probe} onMoveProbe={setProbe} />
-          <div className="grid grid-cols-3 gap-2">
-            <div className="glass-subtle rounded-xl px-2.5 sm:px-3.5 py-2 text-center dark:">
-              <p className="text-[11px] text-slate-700 dark:text-slate-200">মান φ(x,y)</p>
-              <p className="font-mono text-sm font-bold text-amber-600 dark:text-amber-400">{formatNum(phi, 1)}°C</p>
+          <StickyCanvasShell title="গ্রেডিয়েন্ট হিটম্যাপ (∇φ)">
+            <GradientCanvas probe={probe} onMoveProbe={setProbe} />
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+              <div className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2">
+                <p className="truncate text-[10px] text-slate-700 dark:text-slate-200 sm:text-[11px]">মান φ(x,y)</p>
+                <p className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400 sm:text-sm">{formatNum(phi, 1)}°C</p>
+              </div>
+              <div className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2">
+                <p className="truncate text-[10px] text-slate-700 dark:text-slate-200 sm:text-[11px]">বৃদ্ধির হার |∇φ|</p>
+                <p className="font-mono text-xs font-bold text-rose-600 dark:text-rose-400 sm:text-sm">{formatNum(grad.mag, 1)}</p>
+              </div>
+              <div className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2">
+                <p className="truncate text-[10px] text-slate-700 dark:text-slate-200 sm:text-[11px]">অবস্থান (x, y)</p>
+                <p className="truncate font-mono text-[11px] font-bold text-sky-600 dark:text-sky-400 sm:text-xs">({formatNum(probe.x, 2)}, {formatNum(probe.y, 2)})</p>
+              </div>
             </div>
-            <div className="glass-subtle rounded-xl px-2.5 sm:px-3.5 py-2 text-center dark:">
-              <p className="text-[11px] text-slate-700 dark:text-slate-200">বৃদ্ধির হার |∇φ|</p>
-              <p className="font-mono text-sm font-bold text-rose-600 dark:text-rose-400">{formatNum(grad.mag, 1)}</p>
-            </div>
-            <div className="glass-subtle rounded-xl px-2.5 sm:px-3.5 py-2 text-center dark:">
-              <p className="text-[11px] text-slate-700 dark:text-slate-200">অবস্থান (x, y)</p>
-              <p className="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">({formatNum(probe.x, 2)}, {formatNum(probe.y, 2)})</p>
-            </div>
-          </div>
+          </StickyCanvasShell>
           <FormulaRenderer
             latex={`\\nabla\\phi = (${formatNum(grad.gx, 1)})\\,\\hat{i} + (${formatNum(grad.gy, 1)})\\,\\hat{j}`}
             label="তাৎক্ষণিক গ্রেডিয়েন্ট ভেক্টর"
@@ -633,7 +636,9 @@ function SimulationTab() {
       {subTab === 'div' && (
         <>
           <GuidedBanner text="উৎস (+Div), সিঙ্ক (−Div) ও সলিডাল (০ Div) বাটনে চাপ দিয়ে কণার প্রবাহ দেখুন—কোনো বদ্ধ অঞ্চল থেকে নেট প্রবাহ বের হলে ডাইভার্জেন্স ধনাত্মক হয়।" />
-          <DivergenceCanvas divMode={divMode} isDark={isDark} />
+          <StickyCanvasShell title="ডাইভার্জেন্স প্রবাহ (∇·F)">
+            <DivergenceCanvas divMode={divMode} isDark={isDark} />
+          </StickyCanvasShell>
           <div className="grid gap-2 sm:grid-cols-3">
             {[
               { id: 'source', label: 'উৎস (+Divergence — কণা ছড়িয়ে পড়ছে)', active: 'bg-emerald-600 text-white border-emerald-600' },
@@ -671,7 +676,9 @@ function SimulationTab() {
       {subTab === 'curl' && (
         <>
           <GuidedBanner text="প্যাডেল চাকাটি প্রবাহ ক্ষেত্রের ওপর যেকোনো জায়গায় টেনে সরান। ঘূর্ণি প্রবাহে চাকাটি ঘুরলে বুঝতে পারবেন ওই বিন্দুতে কার্ল অশূন্য!" />
-          <CurlCanvas curlMode={curlMode} wheelPos={wheelPos} onMoveWheel={setWheelPos} isDark={isDark} />
+          <StickyCanvasShell title="কার্ল প্যাডেল চাকা (∇×F)">
+            <CurlCanvas curlMode={curlMode} wheelPos={wheelPos} onMoveWheel={setWheelPos} isDark={isDark} />
+          </StickyCanvasShell>
           <div className="grid gap-2 sm:grid-cols-3">
             {[
               { id: 'ccw', label: 'ধনাত্মক কার্ল (+Curl — বামাবর্ত ঘূর্ণন)', active: 'bg-emerald-600 text-white border-emerald-600' },

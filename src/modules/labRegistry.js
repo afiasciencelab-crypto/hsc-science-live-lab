@@ -34,6 +34,7 @@ import { VectorParallelogramLab } from './VectorParallelogramLab';
 import { VectorResolutionLawnLab } from './VectorResolutionLawnLab';
 import { VernierScrewLab } from './VernierScrewLab';
 import { WaveDopplerLab } from './WaveDopplerLab';
+import { WaveMechanicsProLab } from './WaveMechanicsProLab';
 import { WorkEnergySpringLab } from './WorkEnergySpringLab';
 import { YoungsModulusLab } from './YoungsModulusLab';
 
@@ -54,6 +55,7 @@ export const customLabRegistry = {
   'banking-of-roads': NewtonianLab,
   'simple-pendulum': PendulumEnergyLab,
   'orbital-velocity-satellite': GravitySatelliteLab,
+  'wave-velocity-equation': WaveMechanicsProLab,
   'beats-frequency': WaveDopplerLab,
   'carnot-engine-efficiency': CarnotThermoLab,
   'coulombs-law': ElectrostaticsLab,

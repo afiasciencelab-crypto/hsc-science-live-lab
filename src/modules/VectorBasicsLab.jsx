@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 function formatNum(value, decimals = 2) {
@@ -176,7 +177,7 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(240, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -353,7 +354,7 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[250px] w-full overflow-hidden rounded-2xl dark: sm:h-[295px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -439,7 +440,7 @@ function SimulationTab() {
         }
       />
 
-      <div className="space-y-3">
+      <StickyCanvasShell title="ভেক্টরের মৌলিক ধারণা">
         <BasicsGridCanvas
           subMode={subMode}
           ptA={ptA}
@@ -451,19 +452,19 @@ function SimulationTab() {
           lawStep={lawStep}
           isDark={isDark}
         />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
           {readouts.map((item) => (
             <div
               key={item.label}
-              className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
+              className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:p-2.5"
             >
-              <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+              <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                 {item.label}
               </p>
-              <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+              <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                 {item.value}
                 {item.unit ? (
-                  <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
+                  <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">
                     {item.unit}
                   </span>
                 ) : null}
@@ -471,7 +472,7 @@ function SimulationTab() {
             </div>
           ))}
         </div>
-      </div>
+      </StickyCanvasShell>
 
       {/* Controls immediately below Canvas */}
       <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">

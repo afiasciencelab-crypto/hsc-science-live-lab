@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 function formatNum(value, decimals = 1) {
@@ -86,7 +87,7 @@ function ContactProcessCanvas({ tempC, pressureAtm, catalystOn, isPlaying, isDar
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -301,7 +302,7 @@ function ContactProcessCanvas({ tempC, pressureAtm, catalystOn, isPlaying, isDar
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[245px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[290px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="স্পর্শ পদ্ধতিতে সালফিউরিক এসিড প্ল্যান্ট সিমুলেশন" />
     </div>
@@ -325,7 +326,7 @@ function UreaPlantCanvas({ ureaTemp, ureaPress, isPlaying, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -484,7 +485,7 @@ function UreaPlantCanvas({ ureaTemp, ureaPress, isPlaying, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[245px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[290px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950 sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="ইউরিয়া সার কারখানা সিমুলেশন" />
     </div>
@@ -601,7 +602,7 @@ function SimulationTab() {
         }
       />
 
-      <div className="space-y-3">
+      <StickyCanvasShell title={mode === 'contact' ? 'স্পর্শ পদ্ধতি (H₂SO₄)' : 'ইউরিয়া সার কারখানা'}>
         {mode === 'contact' ? (
           <>
             <ContactProcessCanvas
@@ -611,19 +612,19 @@ function SimulationTab() {
               isPlaying={isPlaying}
               isDark={isDark}
             />
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {contactReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="min-w-0 rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5"
+                  className="min-w-0 rounded-xl border border-white/60 bg-white/75 px-2 py-1.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-2.5"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  <p className="truncate text-[10px] font-medium text-slate-600 dark:text-slate-300 sm:text-[11px]">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-semibold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-xs font-semibold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-600 dark:text-slate-300">
+                      <span className="ml-1 text-[10px] font-normal text-slate-600 dark:text-slate-300">
                         {item.unit}
                       </span>
                     ) : null}
@@ -640,19 +641,19 @@ function SimulationTab() {
               isPlaying={isPlaying}
               isDark={isDark}
             />
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {ureaReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="min-w-0 rounded-xl border border-white/60 bg-white/75 p-2.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-3.5"
+                  className="min-w-0 rounded-xl border border-white/60 bg-white/75 px-2 py-1.5 text-center backdrop-blur-md shadow-xs dark:border-white/15 dark:bg-slate-900/70 sm:p-2.5"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  <p className="truncate text-[10px] font-medium text-slate-600 dark:text-slate-300 sm:text-[11px]">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-semibold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-xs font-semibold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-600 dark:text-slate-300">
+                      <span className="ml-1 text-[10px] font-normal text-slate-600 dark:text-slate-300">
                         {item.unit}
                       </span>
                     ) : null}
@@ -662,7 +663,7 @@ function SimulationTab() {
             </div>
           </>
         )}
-      </div>
+      </StickyCanvasShell>
 
       {/* Controls immediately below Canvas */}
       <div className="rounded-2xl border border-white/60 bg-white/75 p-3 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-slate-900/70 sm:p-5">

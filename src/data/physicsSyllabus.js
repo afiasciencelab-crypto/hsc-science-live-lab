@@ -451,7 +451,7 @@ export const physicsSyllabus = [
               { symbol: 'f', name: 'কম্পাঙ্ক', unit: 'Hz', min: 20, max: 2000, defaultVal: 440 },
               { symbol: 'λ', name: 'তরঙ্গদৈর্ঘ্য', unit: 'm', min: 0.1, max: 20, defaultVal: 0.78 },
             ],
-            hasLiveLab: false,
+            hasLiveLab: true,
           },
           {
             id: 'sound-intensity-decibel',

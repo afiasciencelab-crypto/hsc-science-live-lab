@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 const COIL_RESISTANCE = 12; // Ω (illustrative bulb + coil resistance)
@@ -94,7 +95,7 @@ function FaradayInductionCanvas({
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -423,7 +424,7 @@ function FaradayInductionCanvas({
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[245px] w-full overflow-hidden rounded-2xl dark: sm:h-[290px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="ফ্যারাডের তড়িৎচৌম্বক আবেশ ও লেঞ্জের নীতি সিমুলেশন" />
     </div>
@@ -447,7 +448,7 @@ function TransformerCanvas({ vp, np, ns, isPlaying, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -680,7 +681,7 @@ function TransformerCanvas({ vp, np, ns, isPlaying, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[245px] w-full overflow-hidden rounded-2xl dark: sm:h-[290px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="স্টেপ-আপ ও স্টেপ-ডাউন ট্রান্সফরমার সিমুলেশন" />
     </div>
@@ -811,7 +812,7 @@ function SimulationTab() {
       />
 
       {/* Compact Canvas + Readout Pills */}
-      <div className="space-y-3">
+      <StickyCanvasShell title={mode === 'faraday' ? 'ফ্যারাডের তড়িৎচৌম্বক আবেশ' : 'ট্রান্সফরমার ল্যাব'}>
         {mode === 'faraday' ? (
           <>
             <FaradayInductionCanvas
@@ -822,19 +823,19 @@ function SimulationTab() {
               isDark={isDark}
               onTelemetry={setTelemetry}
             />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {faradayReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
+                  className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
+                      <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">
                         {item.unit}
                       </span>
                     ) : null}
@@ -846,19 +847,19 @@ function SimulationTab() {
         ) : (
           <>
             <TransformerCanvas vp={vp} np={np} ns={ns} isPlaying={txPlaying} isDark={isDark} />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {txReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
+                  className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
+                      <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">
                         {item.unit}
                       </span>
                     ) : null}
@@ -868,7 +869,7 @@ function SimulationTab() {
             </div>
           </>
         )}
-      </div>
+      </StickyCanvasShell>
 
       {/* Controls immediately below Canvas */}
       <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">

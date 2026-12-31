@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 const DEG = Math.PI / 180;
@@ -100,7 +101,7 @@ function LensRayCanvas({ lensType, u, f, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -349,7 +350,7 @@ function LensRayCanvas({ lensType, u, f, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[245px] w-full overflow-hidden rounded-2xl dark: sm:h-[290px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="উত্তল ও অবতল লেন্স রশ্মিচিত্র সিমুলেশন" />
     </div>
@@ -369,7 +370,7 @@ function PrismCanvas({ apexA, i1, mu, whiteLight, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -605,7 +606,7 @@ function PrismCanvas({ apexA, i1, mu, whiteLight, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[245px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 dark:border-slate-700 sm:h-[290px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950 dark:border-slate-700 sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="প্রিজম ও আলোর বিচ্ছুরণ সিমুলেশন" />
     </div>
@@ -727,23 +728,23 @@ function SimulationTab() {
       />
 
       {/* Canvas + Readout pills */}
-      <div className="space-y-3">
+      <StickyCanvasShell title={mode === 'lens' ? 'লেন্স রশ্মিচিত্র' : 'প্রিজম ও আলোর বিচ্ছুরণ'}>
         {mode === 'lens' ? (
           <>
             <LensRayCanvas lensType={lensType} u={u} f={f} isDark={isDark} />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {lensReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
+                  className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
+                      <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">
                         {item.unit}
                       </span>
                     ) : null}
@@ -755,19 +756,19 @@ function SimulationTab() {
         ) : (
           <>
             <PrismCanvas apexA={apexA} i1={i1} mu={mu} whiteLight={whiteLight} isDark={isDark} />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {prismReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
+                  className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
+                      <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">
                         {item.unit}
                       </span>
                     ) : null}
@@ -777,7 +778,7 @@ function SimulationTab() {
             </div>
           </>
         )}
-      </div>
+      </StickyCanvasShell>
 
       {/* Controls immediately below Canvas */}
       <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">

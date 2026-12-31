@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 const DEG = Math.PI / 180;
@@ -124,8 +125,8 @@ function RiverCanvas({ d, u, v, alphaDeg, playing, simTime, onTick, isDark }) {
     const renderFrame = (ts) => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(290, Math.round(rect.width));
-      const h = Math.max(255, Math.round(rect.height));
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(185, Math.round(rect.height));
 
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -160,7 +161,7 @@ function RiverCanvas({ d, u, v, alphaDeg, playing, simTime, onTick, isDark }) {
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      const bankH = 38;
+      const bankH = Math.min(38, Math.round(h * 0.16));
       const riverTop = bankH;
       const riverBot = h - bankH;
       const riverH = riverBot - riverTop;
@@ -417,7 +418,7 @@ function RiverCanvas({ d, u, v, alphaDeg, playing, simTime, onTick, isDark }) {
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[255px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-sky-900 dark:border-slate-700 sm:h-[305px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-200 bg-sky-900 dark:border-slate-700 sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -533,7 +534,7 @@ function SimulationTab() {
     <div className="space-y-4">
       <GuidedBanner text="নদীর প্রস্থ d, স্রোত u, নৌকার বেগ v ও কোণ α পরিবর্তন করে দেখুন নৌকা কীভাবে বিপরীত পাড়ে পৌঁছায়। 'কী হবে যদি...' বাটনে চাপ দিয়ে সোজাসুজি ও দ্রুততম পারাপার তুলনা করুন।" />
 
-      <div className="space-y-3">
+      <StickyCanvasShell title="নদী ও নৌকার আপেক্ষিক বেগ">
         <RiverCanvas
           d={d}
           u={u}
@@ -545,13 +546,13 @@ function SimulationTab() {
           isDark={isDark}
         />
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
           {readouts.map((item) => (
             <div
               key={item.label}
-              className="glass-subtle rounded-xl px-2.5 sm:px-3.5 py-2 text-center dark:"
+              className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2"
             >
-              <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+              <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                 {item.label}
               </p>
               <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
@@ -565,7 +566,7 @@ function SimulationTab() {
             </div>
           ))}
         </div>
-      </div>
+      </StickyCanvasShell>
 
       {!kin.canCross && (
         <div className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/35 dark:text-rose-200">

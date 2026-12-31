@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 const TOTAL_NUCLEI = 100;
@@ -102,7 +103,7 @@ function RadioactiveDecayCanvas({ halfLife, isPlaying, resetKey, isDark, onSampl
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -286,7 +287,7 @@ function RadioactiveDecayCanvas({ halfLife, isPlaying, resetKey, isDark, onSampl
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[240px] w-full overflow-hidden rounded-2xl dark: sm:h-[280px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="তেজস্ক্রিয় ক্ষয় ও অর্ধায়ু সিমুলেশন" />
     </div>
@@ -348,7 +349,7 @@ function FissionChainCanvas({ controlRods, triggerCount, resetKey, isDark, onSta
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const rect = wrapper ? wrapper.getBoundingClientRect() : { width: 420, height: 250 };
-    initReactor(Math.max(280, rect.width), Math.max(220, rect.height));
+    initReactor(Math.max(280, rect.width), Math.max(185, rect.height));
     if (onStatsRef.current) {
       onStatsRef.current({ intact: 15, fissions: 0, activeNeutrons: 0, absorbed: 0 });
     }
@@ -358,8 +359,8 @@ function FissionChainCanvas({ controlRods, triggerCount, resetKey, isDark, onSta
   useEffect(() => {
     if (triggerCount === 0) return;
     const wrapper = wrapperRef.current;
-    const rect = wrapper ? wrapper.getBoundingClientRect() : { width: 420, height: 250 };
-    const h = Math.max(220, rect.height);
+    const rect = wrapper ? wrapper.getBoundingClientRect() : { width: 420, height: 220 };
+    const h = Math.max(185, rect.height);
     simRef.current.neutrons.push({
       x: 24,
       y: h * 0.5,
@@ -380,7 +381,7 @@ function FissionChainCanvas({ controlRods, triggerCount, resetKey, isDark, onSta
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(230, Math.round(rect.height));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -403,7 +404,7 @@ function FissionChainCanvas({ controlRods, triggerCount, resetKey, isDark, onSta
     resize();
     if (simRef.current.uranium.length === 0) {
       const rect = wrapper.getBoundingClientRect();
-      initReactor(Math.max(280, rect.width), Math.max(230, rect.height));
+      initReactor(Math.max(280, rect.width), Math.max(185, rect.height));
     }
 
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
@@ -636,7 +637,7 @@ function FissionChainCanvas({ controlRods, triggerCount, resetKey, isDark, onSta
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[245px] w-full overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 sm:h-[290px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-950 sm:h-[240px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="নিউক্লিয়ার ফিশন শৃঙ্খল বিক্রিয়া সিমুলেশন" />
     </div>
@@ -807,7 +808,7 @@ function SimulationTab() {
       />
 
       {/* Canvas + Readout pills */}
-      <div className="space-y-3">
+      <StickyCanvasShell title={mode === 'decay' ? 'তেজস্ক্রিয় ক্ষয় ও অর্ধায়ু' : 'নিউক্লিয়ার ফিশন বিক্রিয়া'}>
         {mode === 'decay' ? (
           <>
             <RadioactiveDecayCanvas
@@ -817,19 +818,19 @@ function SimulationTab() {
               isDark={isDark}
               onSample={handleSample}
             />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {decayReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
+                  className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
+                      <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">
                         {item.unit}
                       </span>
                     ) : null}
@@ -847,19 +848,19 @@ function SimulationTab() {
               isDark={isDark}
               onStats={setFStats}
             />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {fissionReadouts.map((item) => (
                 <div
                   key={item.label}
-                  className="glass-subtle rounded-xl px-3 py-2 text-center dark:"
+                  className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2"
                 >
-                  <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                     {item.label}
                   </p>
-                  <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                     {item.value}
                     {item.unit ? (
-                      <span className="ml-1 text-[11px] font-normal text-slate-700 dark:text-slate-200">
+                      <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">
                         {item.unit}
                       </span>
                     ) : null}
@@ -869,7 +870,7 @@ function SimulationTab() {
             </div>
           </>
         )}
-      </div>
+      </StickyCanvasShell>
 
       {/* Controls immediately below Canvas */}
       <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 const DEG = Math.PI / 180;
@@ -118,8 +119,8 @@ function RainCanvas({ vr, vm, umbrellaAngleDeg, playing, isProtected, isDark }) 
     const renderFrame = (ts) => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(290, Math.round(rect.width));
-      const h = Math.max(255, Math.round(rect.height));
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(185, Math.round(rect.height));
 
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -135,8 +136,8 @@ function RainCanvas({ vr, vm, umbrellaAngleDeg, playing, isProtected, isDark }) 
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const roadY = h - 42;
-      const personX = w * 0.46;
+      const roadY = h - Math.min(40, Math.round(h * 0.17));
+      const personX = w * 0.44;
       const personFootY = roadY;
       const shoulderY = personFootY - 46;
       const headY = personFootY - 64;
@@ -351,8 +352,8 @@ function RainCanvas({ vr, vm, umbrellaAngleDeg, playing, isProtected, isDark }) 
       }
 
       // Corner Vector Triangle Diagram: v_rm = v_r + (-v_m)
-      const boxW = Math.min(132, w * 0.4);
-      const boxH = 104;
+      const boxW = Math.min(130, w * 0.39);
+      const boxH = Math.min(100, Math.max(76, h * 0.44));
       const boxX = w - boxW - 10;
       const boxY = 10;
       ctx.save();
@@ -370,9 +371,9 @@ function RainCanvas({ vr, vm, umbrellaAngleDeg, playing, isProtected, isDark }) 
       ctx.fillText('ভেক্টর ত্রিভুজ (v_r − v_m)', boxX + boxW * 0.5, boxY + 13);
 
       const cx = boxX + boxW * 0.5 + (vm > 0 ? 12 : vm < 0 ? -12 : 0);
-      const cy = boxY + 24;
-      const sc = 2.6;
-      const vrTipY = cy + Math.min(62, Math.max(18, vr * sc));
+      const cy = boxY + 22;
+      const sc = h < 210 ? 2.0 : 2.5;
+      const vrTipY = cy + Math.min(boxH - 36, Math.max(16, vr * sc));
       const vmShiftX = Math.max(-44, Math.min(44, -vm * sc));
       // v_r straight down
       drawArrow(ctx, cx, cy, cx, vrTipY, '#0284c7', 2.2, 'vᵣ', vm >= 0 ? 10 : -10, 0);
@@ -408,7 +409,7 @@ function RainCanvas({ vr, vm, umbrellaAngleDeg, playing, isProtected, isDark }) 
   return (
     <div
       ref={wrapperRef}
-      className="relative h-[255px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 dark:border-slate-700 dark:bg-slate-900 sm:h-[305px]"
+      className="sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-200 dark:border-slate-700 dark:bg-slate-900 sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -483,7 +484,7 @@ function SimulationTab() {
     <div className="space-y-4">
       <GuidedBanner text="ব্যক্তির বেগ v_m (ডানে +, বামে −) বদলে দেখুন বৃষ্টির ফোঁটা কীভাবে তির্যক হয়ে পড়ে। এরপর ছাতার কোণ θ ঘুরিয়ে সঠিক কোণের (±2°) মধ্যে এনে নিজেকে বৃষ্টি থেকে রক্ষা করুন!" />
 
-      <div className="space-y-3">
+      <StickyCanvasShell title="বৃষ্টি ও ছাতা আপেক্ষিক বেগ">
         <RainCanvas
           vr={vr}
           vm={vm}
@@ -495,7 +496,7 @@ function SimulationTab() {
 
         {/* Real-time shield/warning status strip */}
         <div
-          className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-bold sm:text-sm ${
+          className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold ${
             isProtected
               ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
               : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/35 dark:text-rose-200'
@@ -506,32 +507,32 @@ function SimulationTab() {
           ) : (
             <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
           )}
-          <span>
+          <span className="truncate">
             {isProtected
               ? 'নিরাপদ! বৃষ্টি থেকে সম্পূর্ণ সুরক্ষিত।'
               : 'সতর্কতা: ছাতা সঠিক কোণে না থাকায় ভিজে যাচ্ছেন!'}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
           {readouts.map((item) => (
             <div
               key={item.label}
-              className="glass-subtle rounded-xl px-2.5 sm:px-3.5 py-2 text-center dark:"
+              className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2"
             >
-              <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">
+              <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
                 {item.label}
               </p>
-              <p className={`mt-0.5 font-mono text-sm font-bold tabular-nums sm:text-base ${item.toneClass}`}>
+              <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                 {item.value}
-                <span className="ml-0.5 text-[11px] font-normal text-slate-700 dark:text-slate-200">
+                <span className="ml-0.5 text-[10px] font-normal text-slate-700 dark:text-slate-200">
                   {item.unit}
                 </span>
               </p>
             </div>
           ))}
         </div>
-      </div>
+      </StickyCanvasShell>
 
       {/* Controls immediately below Canvas */}
       <div className="glass-card space-y-4 rounded-2xl p-3 sm:p-3 dark:">

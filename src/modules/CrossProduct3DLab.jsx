@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
+import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
 
 const DEG = Math.PI / 180;
@@ -109,8 +110,8 @@ function Cross3DCanvas({
     const draw = () => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(290, Math.round(rect.width));
-      const h = Math.max(255, Math.round(rect.height));
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.max(185, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -319,7 +320,7 @@ function Cross3DCanvas({
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle relative h-[260px] w-full overflow-hidden rounded-2xl dark: sm:h-[310px]"
+      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
     >
       <canvas
         ref={canvasRef}
@@ -406,7 +407,7 @@ function SimulationTab() {
     <div className="space-y-4">
       <GuidedBanner text="ক্যানভাসে আঙুল বা মাউস টেনে ৩ডি দৃশ্য ঘোরান! A × B বনাম B × A বাটনে চাপ দিয়ে দেখুন লব্ধি ভেক্টর C কীভাবে ঠিক উল্টো দিকে ঘুরে যায়।" />
 
-      <div className="space-y-3">
+      <StickyCanvasShell title="৩ডি ভেক্টর ক্রস গুণন">
         <Cross3DCanvas
           magA={magA}
           magB={magB}
@@ -422,10 +423,10 @@ function SimulationTab() {
           isDark={isDark}
         />
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
           {readouts.map((item) => (
-            <div key={item.label} className="glass-subtle rounded-xl px-2.5 sm:px-3.5 py-2 text-center dark:">
-              <p className="truncate text-[11px] font-medium text-slate-700 dark:text-slate-200">{item.label}</p>
+            <div key={item.label} className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:px-3 sm:py-2">
+              <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">{item.label}</p>
               <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
                 {item.value}
                 {item.unit ? <span className="ml-0.5 text-[10px] font-normal text-slate-700 dark:text-slate-200">{item.unit}</span> : null}
@@ -433,7 +434,7 @@ function SimulationTab() {
             </div>
           ))}
         </div>
-      </div>
+      </StickyCanvasShell>
 
       {/* Controls immediately below Canvas */}
       <div className="glass-card space-y-4 rounded-2xl p-3 sm:p-3 dark:">

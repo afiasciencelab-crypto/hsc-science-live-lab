@@ -15,6 +15,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const V_SOUND = 340; // m/s (standard speed of sound in air)
@@ -684,6 +685,14 @@ function SimulationTab() {
         </div>
       </div>
 
+      <GuidedBanner
+        text={
+          mode === 'standing'
+            ? 'হারমোনিক সংখ্যা (n = ১–৪) নির্বাচন করে স্থির তরঙ্গের নিস্পন্দ বিন্দু (N) ও সুস্পন্দ বিন্দু (A) গণনা করুন।'
+            : 'উৎসের বেগ (vₛ) বাড়িয়ে বা কমিয়ে কাছে আসার সময় ও দূরে যাওয়ার সময় আপাত কম্পাঙ্কের (f′) পরিবর্তন দেখুন।'
+        }
+      />
+
       {mode === 'standing' ? (
         <>
           <StandingWaveCanvas
@@ -693,7 +702,29 @@ function SimulationTab() {
             showEnvelope={showEnvelope}
           />
 
-          {/* Harmonic Selector & Envelope Toggle */}
+          {/* Readout Strip directly below Canvas */}
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">নিস্পন্দ (N)</div>
+              <div className="mt-1 font-mono text-base font-bold text-rose-700 dark:text-rose-400 sm:text-lg">
+                {toBengaliNumber(harmonic + 1)} টি
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">সুস্পন্দ (A)</div>
+              <div className="mt-1 font-mono text-base font-bold text-emerald-700 dark:text-emerald-400 sm:text-lg">
+                {toBengaliNumber(harmonic)} টি
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">তরঙ্গদৈর্ঘ্য (λ)</div>
+              <div className="mt-1 font-mono text-base font-bold text-blue-700 dark:text-sky-400 sm:text-lg">
+                {harmonic === 2 ? 'L' : `${toBengaliNumber(2)}L/${toBengaliNumber(harmonic)}`}
+              </div>
+            </div>
+          </div>
+
+          {/* Harmonic Selector & Envelope Toggle immediately below readouts */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
               <div className="mb-2 flex items-center justify-between text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -751,28 +782,6 @@ function SimulationTab() {
               </div>
             </div>
           </div>
-
-          {/* Readout Strip */}
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="text-xs text-slate-500 dark:text-slate-400">নিস্পন্দ বিন্দু (N)</div>
-              <div className="mt-1 font-mono text-lg font-bold text-rose-700 dark:text-rose-400">
-                {toBengaliNumber(harmonic + 1)} টি
-              </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="text-xs text-slate-500 dark:text-slate-400">সুস্পন্দ বিন্দু (A)</div>
-              <div className="mt-1 font-mono text-lg font-bold text-emerald-700 dark:text-emerald-400">
-                {toBengaliNumber(harmonic)} টি
-              </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="text-xs text-slate-500 dark:text-slate-400">তরঙ্গদৈর্ঘ্য (λ)</div>
-              <div className="mt-1 font-mono text-lg font-bold text-blue-700 dark:text-sky-400">
-                {harmonic === 2 ? 'L' : `${toBengaliNumber(2)}L/${toBengaliNumber(harmonic)}`}
-              </div>
-            </div>
-          </div>
         </>
       ) : (
         <>
@@ -783,7 +792,29 @@ function SimulationTab() {
             resetSignal={resetSignal}
           />
 
-          {/* Sliders */}
+          {/* Readouts directly below Canvas */}
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">আগমনে (f′)</div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-rose-700 dark:text-rose-400 sm:text-lg">
+                {toBengaliNumber(formatNum(fApproach, 1))} <span className="text-xs font-normal">Hz</span>
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">প্রস্থানে (f′)</div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-blue-700 dark:text-sky-400 sm:text-lg">
+                {toBengaliNumber(formatNum(fRecede, 1))} <span className="text-xs font-normal">Hz</span>
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">ম্যাক (vₛ/v)</div>
+              <div className="mt-1 font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white sm:text-lg">
+                {toBengaliNumber(formatNum(sourceSpeed / V_SOUND, 2))}
+              </div>
+            </div>
+          </div>
+
+          {/* Sliders immediately below readouts */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
               <div className="mb-2 flex items-center justify-between">
@@ -833,28 +864,6 @@ function SimulationTab() {
               <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-400">
                 <span>200 Hz</span>
                 <span>600 Hz</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Readouts */}
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="text-xs text-slate-500 dark:text-slate-400">আগমনের কম্পাঙ্ক (f′)</div>
-              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-rose-700 dark:text-rose-400">
-                {toBengaliNumber(formatNum(fApproach, 1))} <span className="text-xs font-normal">Hz</span>
-              </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="text-xs text-slate-500 dark:text-slate-400">প্রস্থানের কম্পাঙ্ক (f′)</div>
-              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-blue-700 dark:text-sky-400">
-                {toBengaliNumber(formatNum(fRecede, 1))} <span className="text-xs font-normal">Hz</span>
-              </div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="text-xs text-slate-500 dark:text-slate-400">ম্যাক অনুপাত (vₛ/v)</div>
-              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900 dark:text-white">
-                {toBengaliNumber(formatNum(sourceSpeed / V_SOUND, 2))}
               </div>
             </div>
           </div>
@@ -1071,6 +1080,11 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="হারমোনিক সংখ্যা (n) ও তারের দৈর্ঘ্য (L) নির্বাচন করুন।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             ভার্চুয়াল ব্যবহারিক: স্থির তরঙ্গের হারমোনিক ও কম্পাঙ্ক (fₙ = n·f₁)
@@ -1094,7 +1108,7 @@ function PracticalTab() {
                   key={h}
                   type="button"
                   onClick={() => setHarmonic(h)}
-                  className={`min-h-[38px] rounded-lg border text-xs font-bold cursor-pointer ${
+                  className={`min-h-[40px] rounded-lg border text-xs font-bold cursor-pointer ${
                     harmonic === h
                       ? 'border-blue-600 bg-blue-600 text-white dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
                       : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200'
@@ -1128,25 +1142,37 @@ function PracticalTab() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
-          <div className="flex flex-wrap gap-3 font-mono tabular-nums text-slate-700 dark:text-slate-200">
-            <span>λ = {formatNum(curLambda, 2)} m</span>
-            <span>f = {formatNum(curFreq, 1)} Hz</span>
-            <span>f₁ = {formatNum(f1, 1)} Hz</span>
+        <div className="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-slate-700">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="বর্তমান λ ও f মান পর্যবেক্ষণ ছকে যোগ করতে নিচের বাটনে চাপ দিন।"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
+            <div className="flex flex-wrap gap-3 font-mono tabular-nums text-slate-700 dark:text-slate-200">
+              <span>λ = {formatNum(curLambda, 2)} m</span>
+              <span>f = {formatNum(curFreq, 1)} Hz</span>
+              <span>f₁ = {formatNum(f1, 1)} Hz</span>
+            </div>
+            <button
+              type="button"
+              onClick={recordReading}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              রিডিং নিন
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={recordReading}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            রিডিং নিন
-          </button>
         </div>
       </div>
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint="n বনাম f সরলরৈখিক লেখচিত্র ও সংগৃহীত রিডিংগুলো দেখুন।"
+        />
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">পর্যবেক্ষণ ছক</h4>
           {rows.length > 0 && (
@@ -1209,7 +1235,8 @@ function PracticalTab() {
         <h4 className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
           n বনাম f লেখচিত্র (fₙ ∝ n সরলরেখা)
         </h4>
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full max-w-[480px]">
+        <div className="overflow-x-auto">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full min-w-[320px] max-w-[480px]">
           {[1, 2, 3, 4, 5, 6].map((nv) => (
             <g key={nv}>
               <line
@@ -1317,6 +1344,7 @@ function PracticalTab() {
             কম্পাঙ্ক f (Hz)
           </text>
         </svg>
+        </div>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const COLOR_PRESETS = [
@@ -429,6 +430,7 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
+      <GuidedBanner text="আলোর তরঙ্গদৈর্ঘ্য (λ), চিরদ্বয়ের দূরত্ব (d) ও পর্দার দূরত্ব (D) বদলে ডোরার প্রস্থ (β) ও ব্যতিচার নকশার পরিবর্তন দেখুন।" />
       {/* Top Color Preset Bar & Playback */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="আলোর রঙের প্রিসেট">
@@ -812,6 +814,11 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="চিরদ্বয়ের ব্যবধান (a) ও দূরত্ব (D) স্থির রেখে তরঙ্গদৈর্ঘ্য (λ) বদলান।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             ভার্চুয়াল ব্যবহারিক: λ বনাম ডোরার প্রস্থ (β) সম্পর্ক যাচাই
@@ -880,26 +887,38 @@ function PracticalTab() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
-          <div className="flex items-center gap-2 font-mono tabular-nums text-slate-700 dark:text-slate-200">
-            <span className="h-3 w-3 rounded-full border border-black/15" style={{ backgroundColor: curRgb.css }} />
-            <span>λ = {varLambda} nm</span>
-            <span>•</span>
-            <span className="font-bold text-blue-700 dark:text-sky-400">β = {formatNum(curBeta, 2)} mm</span>
+        <div className="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-slate-700">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="প্রতিটি রঙের আলোর জন্য ডোরার প্রস্থ (β) সারণিতে যোগ করুন।"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
+            <div className="flex items-center gap-2 font-mono tabular-nums text-slate-700 dark:text-slate-200">
+              <span className="h-3 w-3 rounded-full border border-black/15" style={{ backgroundColor: curRgb.css }} />
+              <span>λ = {varLambda} nm</span>
+              <span>•</span>
+              <span className="font-bold text-blue-700 dark:text-sky-400">β = {formatNum(curBeta, 2)} mm</span>
+            </div>
+            <button
+              type="button"
+              onClick={recordReading}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              রিডিং নিন
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={recordReading}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            রিডিং নিন
-          </button>
         </div>
       </div>
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint="λ বনাম β সরলরৈখিক সম্পর্ক যাচাই করুন।"
+        />
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">পর্যবেক্ষণ ছক</h4>
           {rows.length > 0 && (
@@ -967,7 +986,8 @@ function PracticalTab() {
         <h4 className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
           λ বনাম β লেখচিত্র (সরলরৈখিক সম্পর্ক: β ∝ λ)
         </h4>
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full max-w-[480px]">
+        <div className="overflow-x-auto">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full min-w-[320px] max-w-[480px]">
           {[400, 475, 550, 625, 700].map((lv) => (
             <g key={lv}>
               <line
@@ -1075,6 +1095,7 @@ function PracticalTab() {
             ডোরার প্রস্থ β (mm)
           </text>
         </svg>
+        </div>
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const R_GAS = 8.314; // J/(mol·K)
@@ -611,6 +612,7 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
+      <GuidedBanner text="উৎস তাপমাত্রা (T₁) ও গ্রাহক তাপমাত্রা (T₂) পরিবর্তন করে কার্নো চক্রের ৪টি ধাপ, P-V গ্রাফ ও কর্মদক্ষতা (η) পর্যবেক্ষণ করুন।" />
       {/* Top Toolbar: Active Stroke Badge + Controls */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className={`rounded-lg border px-3 py-2 text-xs sm:text-sm font-semibold ${strokeObj.bgClass}`}>
@@ -649,32 +651,6 @@ function SimulationTab() {
         />
       </div>
 
-      {/* Interactive Stroke Selector Pills */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {STROKES.map((s) => {
-          const active = s.id === activeStroke;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => jumpToStroke(s.id)}
-              className={`min-h-[42px] rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer ${
-                active
-                  ? 'border-slate-900 bg-slate-900 text-white dark:border-sky-400 dark:bg-sky-500/20 dark:text-sky-200'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
-              }`}
-            >
-              <span className="inline-block h-2 w-2 rounded-full mr-1.5" style={{ backgroundColor: s.color }} />
-              {s.short}
-            </button>
-          );
-        })}
-      </div>
-
-      <p className="rounded-lg bg-slate-50 px-3.5 py-2 text-xs leading-relaxed text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
-        {strokeObj.desc} (বর্তমান গ্যাস তাপমাত্রা: <strong className="font-mono">{toBengaliNumber(Math.round(liveT))} K</strong>)
-      </p>
-
       {/* Digital Readouts */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
@@ -704,6 +680,32 @@ function SimulationTab() {
           </div>
         </div>
       </div>
+
+      {/* Interactive Stroke Selector Pills */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {STROKES.map((s) => {
+          const active = s.id === activeStroke;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => jumpToStroke(s.id)}
+              className={`min-h-[42px] rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer ${
+                active
+                  ? 'border-slate-900 bg-slate-900 text-white dark:border-sky-400 dark:bg-sky-500/20 dark:text-sky-200'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300'
+              }`}
+            >
+              <span className="inline-block h-2 w-2 rounded-full mr-1.5" style={{ backgroundColor: s.color }} />
+              {s.short}
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="rounded-lg bg-slate-50 px-3.5 py-2 text-xs leading-relaxed text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+        {strokeObj.desc} (বর্তমান গ্যাস তাপমাত্রা: <strong className="font-mono">{toBengaliNumber(Math.round(liveT))} K</strong>)
+      </p>
 
       {/* Temperature Sliders */}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -978,6 +980,11 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="গ্রাহক তাপমাত্রা (T₂) স্থির রেখে উৎস তাপমাত্রা (T₁) পরিবর্তন করুন।"
+        />
         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
           ভার্চুয়াল ব্যবহারিক: T₁ বনাম কর্মদক্ষতা (η%) সম্পর্ক যাচাই
         </h3>
@@ -1026,23 +1033,35 @@ function PracticalTab() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
-          <span className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
-            বর্তমান কর্মদক্ষতা: <strong className="text-emerald-700 dark:text-emerald-400">{formatNum(curEta, 1)}%</strong>
-          </span>
-          <button
-            type="button"
-            onClick={recordReading}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            রিডিং নিন
-          </button>
+        <div className="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-slate-700">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="প্রতিটি T₁ মানের জন্য কর্মদক্ষতা (η) সারণিতে যোগ করুন।"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
+            <span className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
+              বর্তমান কর্মদক্ষতা: <strong className="text-emerald-700 dark:text-emerald-400">{formatNum(curEta, 1)}%</strong>
+            </span>
+            <button
+              type="button"
+              onClick={recordReading}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              রিডিং নিন
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint="T₁ বাড়লেও কর্মদক্ষতা কখনো ১০০% স্পর্শ করে না — গ্রাফে দেখুন।"
+        />
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">পর্যবেক্ষণ ছক</h4>
           {rows.length > 0 && (
@@ -1110,7 +1129,8 @@ function PracticalTab() {
             ১০০% সীমা (কখনো স্পর্শ করে না)
           </span>
         </div>
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full max-w-[480px]">
+        <div className="overflow-x-auto">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full min-w-[320px] max-w-[480px]">
           {[0, 25, 50, 75, 100].map((val) => (
             <g key={val}>
               <line
@@ -1209,6 +1229,7 @@ function PracticalTab() {
             কর্মদক্ষতা η (%)
           </text>
         </svg>
+        </div>
       </div>
     </div>
   );

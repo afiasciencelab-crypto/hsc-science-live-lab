@@ -11,6 +11,7 @@ export interface SyllabusTopic {
   id: string;
   title: string;
   formulaHtml: string;
+  formulaLatex?: string;
   shortDesc: string;
   variables: TopicVariable[];
   hasLiveLab: boolean;

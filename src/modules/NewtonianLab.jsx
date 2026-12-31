@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const G = 9.8;
@@ -700,6 +701,14 @@ function SimulationTab({ isDark }) {
         </button>
       </div>
 
+      <GuidedBanner
+        text={
+          mode === 'inclined'
+            ? 'আনত কোণ (θ), ভর (m) ও ঘর্ষণ গুণাঙ্ক (μ) পরিবর্তন করে “চালান” বাটনে চাপ দিয়ে ব্লকের গতি ও বলগুলো দেখুন।'
+            : 'গাড়ির বেগ (v), বাঁকের ব্যাসার্ধ (r) ও ব্যাংকিং কোণ (θ) বদলে নিরাপদ বাঁক নেওয়ার শর্ত যাচাই করুন।'
+        }
+      />
+
       {mode === 'inclined' ? (
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
@@ -1143,6 +1152,11 @@ function PracticalTab() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60 sm:p-5">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="ঘর্ষণ গুণাঙ্ক (μ_set) ও আনত কোণ (θ) বদলে পিছলে পড়ার সীমা বের করুন।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-semibold">
             {incl.isSliding ? (
@@ -1198,30 +1212,42 @@ function PracticalTab() {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={handleRecord}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-500"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            রিডিং নিন
-          </button>
-          {readings.length > 0 && (
+        <div className="mt-5 border-t border-slate-200/80 pt-4 dark:border-slate-800">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="বর্তমান μ ও θ এর মান পর্যবেক্ষণ ছকে যোগ করুন।"
+          />
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => setReadings([])}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              onClick={handleRecord}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-500"
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              টেবিল পরিষ্কার
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              রিডিং নিন
             </button>
-          )}
+            {readings.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setReadings([])}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                টেবিল পরিষ্কার
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* μ vs tanθ graph */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint="tan θ বনাম μ সরলরেখা যাচাই করুন।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-50">
             μ বনাম tan θ যাচাই লেখচিত্র

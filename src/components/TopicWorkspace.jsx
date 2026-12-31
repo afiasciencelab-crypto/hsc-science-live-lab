@@ -153,7 +153,7 @@ export function TopicWorkspace({ topic, onGoHome, onSelectSubject }) {
         </div>
 
         <div className="mt-5">
-          <FormulaRenderer html={topic.formulaHtml} />
+          <FormulaRenderer latex={topic.formulaLatex} html={topic.formulaHtml} />
         </div>
       </header>
 

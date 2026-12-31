@@ -248,9 +248,9 @@ function SubjectBrowserView({
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-1 font-mono text-xs font-medium text-sky-700 dark:text-sky-300 sm:text-[13px]">
-                                <FormulaText html={topic.formulaHtml} />
-                              </p>
+                              <div className="formula-scroll-area mt-1.5 max-w-full overflow-x-auto text-xs font-medium text-sky-700 dark:text-sky-300 sm:text-[13px]">
+                                <FormulaText latex={topic.formulaLatex} html={topic.formulaHtml} />
+                              </div>
                               <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-[13px]">
                                 {topic.shortDesc}
                               </p>
@@ -550,9 +550,9 @@ export function Dashboard({
                       {topic.title}
                     </h3>
                   </div>
-                  <p className="mt-1 truncate font-mono text-xs text-sky-700 dark:text-sky-300">
-                    <FormulaText html={topic.formulaHtml} />
-                  </p>
+                  <div className="formula-scroll-area mt-1.5 max-w-full overflow-x-auto text-xs text-sky-700 dark:text-sky-300">
+                    <FormulaText latex={topic.formulaLatex} html={topic.formulaHtml} />
+                  </div>
                 </div>
 
                 <div className="mt-3 flex items-center justify-end text-xs font-semibold text-amber-700 dark:text-amber-300">
@@ -681,7 +681,7 @@ export function Dashboard({
               জনপ্রিয় লাইভ ল্যাবসমূহ
             </h2>
             <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400 tabular-nums">
-              {toBengaliNumber(allLiveLabs.length)}টি ইন্টারেক্টিভ ক্যানভাস সিমুলেশন — এক ট্যাপেই চালু করুন
+              {toBengaliNumber(allLiveLabs.length)}টি ইন্টারেক্টিভ ক্যানভাস সিমুলেশন — সম্পূর্ণ ৩০টি অধ্যায় এখন লাইভ!
             </p>
           </div>
 
@@ -738,9 +738,9 @@ export function Dashboard({
                       {lab.title}
                     </h3>
                   </div>
-                  <p className="mt-1.5 truncate font-mono text-xs font-medium text-sky-700 dark:text-sky-300">
-                    <FormulaText html={lab.formulaHtml} />
-                  </p>
+                  <div className="formula-scroll-area mt-2 max-w-full overflow-x-auto text-xs font-medium text-sky-700 dark:text-sky-300">
+                    <FormulaText latex={lab.formulaLatex} html={lab.formulaHtml} />
+                  </div>
                 </div>
 
                 <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">

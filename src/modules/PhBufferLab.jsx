@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const KA_ACETIC = 1.8e-5;
@@ -172,7 +173,7 @@ function PhBeakerCanvas({ pH, indicatorId, isDark }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 500 ? 270 : 310;
+      const nextHeight = nextWidth < 500 ? 240 : 300;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -403,7 +404,7 @@ function BufferCompareCanvas({ waterPh, bufferPh, dropAnim, isDark }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 500 ? 290 : 320;
+      const nextHeight = nextWidth < 500 ? 245 : 310;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -670,8 +671,18 @@ function SimulationTab() {
         </button>
       </div>
 
+      <GuidedBanner
+        text={
+          mode === 'ph'
+            ? 'অম্লের ঘনমাত্রা (C) স্লাইডার বা দ্রুত প্রিসেট ও নির্দেশক নির্বাচন করে pH, pOH ও আয়ন অনুপাতের পরিবর্তন দেখুন।'
+            : 'তীব্র এসিড (HCl) বা ক্ষার (NaOH) যোগ করে দেখুন বিশুদ্ধ পানির তুলনায় বাফার দ্রবণের pH কতটা স্থির থাকে!'
+        }
+      />
+
       {mode === 'ph' ? (
         <div className="space-y-4">
+          <PhBeakerCanvas pH={currentPh} indicatorId={indicatorId} isDark={isDark} />
+
           {/* Readouts */}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
@@ -702,8 +713,6 @@ function SimulationTab() {
               </p>
             </div>
           </div>
-
-          <PhBeakerCanvas pH={currentPh} indicatorId={indicatorId} isDark={isDark} />
 
           {/* Visual pH 0-14 rainbow scale */}
           <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
@@ -803,6 +812,13 @@ function SimulationTab() {
         </div>
       ) : (
         <div className="space-y-4">
+          <BufferCompareCanvas
+            waterPh={waterPh}
+            bufferPh={bufferPh}
+            dropAnim={dropAnim}
+            isDark={isDark}
+          />
+
           {/* Buffer Readouts */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/80">
@@ -824,13 +840,6 @@ function SimulationTab() {
               </p>
             </div>
           </div>
-
-          <BufferCompareCanvas
-            waterPh={waterPh}
-            bufferPh={bufferPh}
-            dropAnim={dropAnim}
-            isDark={isDark}
-          />
 
           {/* Dropper buttons */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -876,6 +885,7 @@ const STEPS = [
     explanation:
       'কোনো দ্রবণে হাইড্রোজেন আয়ন (H⁺)-এর মোলার ঘনমাত্রার ঋণাত্মক ভিত্তি-১০ লগারিদমকে সেই দ্রবণের pH বলে।',
     formulaHtml: 'pH = −log<sub>10</sub>[H<sup>+</sup>]',
+    formulaLatex: '\\text{pH} = -\\log_{10}[\\text{H}^+]',
     note: '[H⁺] ১০ গুণ বাড়লে pH ১ একক কমে যায়।',
   },
   {
@@ -884,6 +894,7 @@ const STEPS = [
     explanation:
       '২৫°C তাপমাত্রায় বিশুদ্ধ পানির আয়নিক গুণফল K_w = [H⁺][OH⁻] = 10⁻¹⁴। উভয় পাশে −log₁₀ নিলে pH ও pOH-এর মৌলিক সম্পর্ক পাওয়া যায়।',
     formulaHtml: 'pH + pOH = pK<sub>w</sub> = 14  (২৫°C তাপমাত্রায়)',
+    formulaLatex: '\\text{pH} + \\text{pOH} = \\text{p}K_w = 14',
     note: 'নিরপেক্ষ পানিতে pH = pOH = 7.0।',
   },
   {
@@ -892,6 +903,7 @@ const STEPS = [
     explanation:
       'C মোলার ঘনমাত্রার একটি দুর্বল অম্ল HA-এর বিয়োজন মাত্রা α হলে সাম্যাবস্থায় [HA] = C(1−α) এবং [H⁺] = [A⁻] = αC হয়।',
     formulaHtml: 'K<sub>a</sub> = (α<sup>2</sup>C) / (1 − α) ≈ α<sup>2</sup>C  (যখন α ≪ 1)',
+    formulaLatex: 'K_a = \\frac{\\alpha^2 C}{1 - \\alpha} \\approx \\alpha^2 C',
     note: 'এখান থেকে বিয়োজন মাত্রা α = √(Kₐ / C)।',
   },
   {
@@ -900,6 +912,7 @@ const STEPS = [
     explanation:
       'বাফার দ্রবণে দুর্বল অম্ল HA এবং এর লবণ NaA থাকে। সাম্যধ্রুবক সমীকরণ পুনর্বিন্যাস করলে সরাসরি [H⁺] পাওয়া যায়।',
     formulaHtml: '[H<sup>+</sup>] = K<sub>a</sub> · ([HA] / [A<sup>−</sup>])',
+    formulaLatex: '[\\text{H}^+] = K_a \\cdot \\frac{[\\text{HA}]}{[\\text{A}^-]}',
     note: 'এখানে [HA] = অম্লের ঘনমাত্রা এবং [A⁻] ≈ লবণের ঘনমাত্রা।',
   },
   {
@@ -908,6 +921,7 @@ const STEPS = [
     explanation:
       'উভয় পাশে −log₁₀ নিয়ে pKₐ = −log₁₀(Kₐ) বসালে অম্লীয় বাফার দ্রবণের pH নির্ণয়ের বিখ্যাত সমীকরণ পাওয়া যায়।',
     formulaHtml: 'pH = pK<sub>a</sub> + log<sub>10</sub>([লবণ] / [অম্ল])',
+    formulaLatex: '\\text{pH} = \\text{p}K_a + \\log_{10}\\!\\left(\\frac{[\\text{লবণ}]}{[\\text{অম্ল}]}\\right)',
     note: 'যখন [লবণ] = [অম্ল], তখন log₁₀(1) = 0, অর্থাৎ pH = pKₐ (সর্বোত্তম বাফার ক্ষমতা)।',
   },
 ];
@@ -970,7 +984,7 @@ function DerivationTab() {
             <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.explanation}
             </p>
-            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
             <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -1094,63 +1108,71 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-        <p className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
-          অ্যাসিটেট বাফার (pKₐ = ৪.৭৪): [লবণ]/[অম্ল] অনুপাত বনাম pH
-        </p>
-        <label className="block">
-          <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>অনুপাত [লবণ] / [অম্ল]</span>
-            <span className="font-mono tabular-nums">
-              {ratio.toFixed(2)} (log₁₀ = {logRatio.toFixed(2)}) → pH = {calcPh.toFixed(2)}
-            </span>
-          </div>
-          <input
-            type="range"
-            min={-1}
-            max={1}
-            step={0.02}
-            value={logSlider}
-            onChange={(e) => setLogSlider(Number(e.target.value))}
-            className="h-2.5 w-full cursor-pointer accent-emerald-600"
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div>
+          <PracticalStepHeader
+            step={1}
+            title="পরীক্ষার মান ঠিক করুন"
+            hint="অ্যাসিটেট বাফার (pKₐ = ৪.৭৪): [লবণ]/[অম্ল] অনুপাত নির্ধারণ করুন"
           />
-          <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-400">
-            <span>0.1</span>
-            <span>1.0 (pH = pKₐ)</span>
-            <span>10.0</span>
-          </div>
-        </label>
+          <label className="block">
+            <div className="mb-1 flex flex-wrap justify-between gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <span>অনুপাত [লবণ] / [অম্ল]</span>
+              <span className="font-mono tabular-nums">
+                {ratio.toFixed(2)} (log₁₀ = {logRatio.toFixed(2)}) → pH = {calcPh.toFixed(2)}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={-1}
+              max={1}
+              step={0.02}
+              value={logSlider}
+              onChange={(e) => setLogSlider(Number(e.target.value))}
+              className="h-2.5 w-full cursor-pointer accent-emerald-600"
+            />
+            <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-400">
+              <span>0.1</span>
+              <span>1.0 (pH = pKₐ)</span>
+              <span>10.0</span>
+            </div>
+          </label>
+        </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={addReading}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>রিডিং নিন</span>
-          </button>
-          <button
-            type="button"
-            onClick={fillIdeal}
-            className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-          >
-            আদর্শ বক্ররেখা প্লট করুন
-          </button>
-          <button
-            type="button"
-            onClick={() => setReadings([])}
-            className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>মুছুন</span>
-          </button>
+        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+          <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={addReading}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>রিডিং নিন</span>
+            </button>
+            <button
+              type="button"
+              onClick={fillIdeal}
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            >
+              আদর্শ বক্ররেখা প্লট করুন
+            </button>
+            <button
+              type="button"
+              onClick={() => setReadings([])}
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>রিসেট</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* SVG Plot */}
+      {/* Step 3: SVG Plot */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[380px]">
+        <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" />
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[320px]">
           {[3.74, 4.24, 4.74, 5.24, 5.74].map((phVal) => {
             const y = toY(phVal);
             return (

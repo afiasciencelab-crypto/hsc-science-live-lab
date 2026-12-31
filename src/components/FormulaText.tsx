@@ -1,6 +1,8 @@
 import { Fragment, type ReactNode } from 'react';
+import { FormulaRenderer } from './FormulaRenderer';
 
 interface FormulaTextProps {
+  latex?: string;
   html: string;
   className?: string;
 }
@@ -9,6 +11,7 @@ type TagName = 'sup' | 'sub';
 
 /**
  * Safely renders formulaHtml supporting nested <sup> and <sub> tags without dangerouslySetInnerHTML.
+ * Used as fallback when no explicit KaTeX latex prop is supplied.
  */
 function parseFormulaNodes(input: string): ReactNode[] {
   const tokenRegex = /<\/?(sup|sub)>/gi;
@@ -59,7 +62,6 @@ function parseFormulaNodes(input: string): ReactNode[] {
     );
   }
 
-  // Unwind any unclosed tags safely
   while (stack.length > 1) {
     const finished = stack.pop()!;
     const element =
@@ -78,6 +80,9 @@ function parseFormulaNodes(input: string): ReactNode[] {
   return stack[0].children;
 }
 
-export function FormulaText({ html, className }: FormulaTextProps) {
+export function FormulaText({ latex, html, className }: FormulaTextProps) {
+  if (latex) {
+    return <FormulaRenderer latex={latex} html={html} inline className={className} />;
+  }
   return <span className={className}>{parseFormulaNodes(html)}</span>;
 }

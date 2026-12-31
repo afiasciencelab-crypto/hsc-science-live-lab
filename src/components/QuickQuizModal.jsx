@@ -544,11 +544,12 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                     </button>
                   </div>
 
-                  <div className="overflow-x-auto rounded-lg bg-white px-3 py-2 dark:bg-slate-900">
+                  <div className="formula-scroll-area w-full max-w-full overflow-x-auto rounded-lg bg-white px-3 py-2.5 text-center dark:bg-slate-900">
                     <FormulaRenderer
                       html={currentQuestion.formulaHtml}
                       inline
-                      className="text-sm font-semibold text-slate-900 dark:text-slate-100"
+                      display
+                      className="mx-auto flex min-w-fit flex-col items-center justify-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100"
                     />
                   </div>
 

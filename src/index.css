@@ -25,6 +25,41 @@
   }
 }
 
+/* KaTeX textbook formula refinements for mobile & dark mode */
+.katex-display {
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+.katex {
+  color: inherit;
+  font-size: 1.02em;
+  line-height: 1.35;
+}
+
+.katex .text,
+.katex .textrm {
+  font-family: var(--font-sans);
+}
+
+.formula-scroll-area {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.formula-scroll-area::-webkit-scrollbar {
+  height: 5px;
+}
+
+.formula-scroll-area::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+.dark .formula-scroll-area::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.35);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

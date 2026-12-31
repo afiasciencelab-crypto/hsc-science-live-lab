@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 function formatNum(value, decimals = 2) {
@@ -504,6 +505,7 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
+      <GuidedBanner text="ভোল্টেজ (V) ও রোধ (R) পরিবর্তন করে তড়িৎ প্রবাহ (I), ক্ষমতার ক্ষয় (P) ও ইলেকট্রনের বেগের পরিবর্তন পর্যবেক্ষণ করুন।" />
       {/* Playback Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -840,6 +842,11 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="রোধ (R) স্থির রেখে বিভব পার্থক্য (V) পরিবর্তন করুন।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             ভার্চুয়াল ব্যবহারিক: ওহমের সূত্র যাচাই ও ঢাল (R = ΔV / ΔI)
@@ -894,23 +901,35 @@ function PracticalTab() {
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
-          <div className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
-            V = {formatNum(varV, 1)} V • অ্যামিটার পাঠ I ≈ {formatNum(liveI, 3)} A
+        <div className="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-slate-700">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="প্রতিটি ভোল্টেজের জন্য অ্যামিটার পাঠ (I) সারণিতে যোগ করুন।"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
+            <div className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
+              V = {formatNum(varV, 1)} V • অ্যামিটার পাঠ I ≈ {formatNum(liveI, 3)} A
+            </div>
+            <button
+              type="button"
+              onClick={recordReading}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              রিডিং নিন
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={recordReading}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            রিডিং নিন
-          </button>
         </div>
       </div>
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint="V বনাম I সরলরেখার ঢাল থেকে রোধ (R) যাচাই করুন।"
+        />
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">পর্যবেক্ষণ ছক</h4>
           {rows.length > 0 && (
@@ -975,7 +994,8 @@ function PracticalTab() {
         <h4 className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
           V বনাম I লেখচিত্র (ঢাল = R = ΔV / ΔI)
         </h4>
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full max-w-[480px]">
+        <div className="overflow-x-auto">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full min-w-[320px] max-w-[480px]">
           {[0.25, 0.5, 0.75, 1].map((f) => {
             const gx = padL + f * plotW;
             const gy = padT + (1 - f) * plotH;
@@ -1083,6 +1103,7 @@ function PracticalTab() {
             বিভব পার্থক্য V (V)
           </text>
         </svg>
+        </div>
       </div>
     </div>
   );

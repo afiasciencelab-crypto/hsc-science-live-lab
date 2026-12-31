@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const KA_ACETIC = 1.8e-5;
@@ -150,7 +151,13 @@ function TitrationCanvas({
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = showCurve ? (nextWidth < 620 ? 500 : 350) : 330;
+      const nextHeight = showCurve
+        ? nextWidth < 620
+          ? 470
+          : 340
+        : nextWidth < 500
+          ? 250
+          : 295;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -204,10 +211,10 @@ function TitrationCanvas({
       ctx.fill();
       ctx.stroke();
 
-      // Burette geometry
+      // Burette geometry scaled cleanly for compact mobile height
       const burW = 22;
-      const burTop = 26;
-      const burH = 128;
+      const burTop = 20;
+      const burH = Math.min(126, Math.max(82, height - 160));
       const burX = appCx - burW * 0.5;
       const burBottom = burTop + burH;
 
@@ -270,7 +277,7 @@ function TitrationCanvas({
       ctx.fillText(`${st.Vb.toFixed(1)} mL`, burX + burW + 8, burTop + 34);
 
       // Conical Flask
-      const flaskNeckTop = tileY - 82;
+      const flaskNeckTop = tileY - (height < 280 ? 72 : 82);
       const flaskBaseY = tileY - 12;
       const flaskHalfBase = 44;
       const flaskHalfNeck = 13;
@@ -517,10 +524,25 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
-      {/* Live Readouts */}
+      <GuidedBanner text="ব্যুরেট থেকে NaOH ফোঁটা ফোঁটা যোগ করে ফ্লাস্কের রঙ পরিবর্তন, প্রশমন বিন্দু ও নিচের pH বক্ররেখা পর্যবেক্ষণ করুন।" />
+
+      {/* Compact Apparatus Canvas */}
+      <TitrationCanvas
+        acidType={acidType}
+        Sa={Sa}
+        Sb={Sb}
+        Vb={Vb}
+        pH={pH}
+        indicator={indicator}
+        dropEvent={dropEvent}
+        showCurve={false}
+        isDark={isDark}
+      />
+
+      {/* Live Readouts right below Canvas */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">যোগকৃত NaOH (V_b)</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">যোগকৃত NaOH (Vb)</p>
           <p className="font-mono text-base font-bold tabular-nums text-sky-600 dark:text-sky-400">
             {formatBn(Vb, 1)} mL
           </p>
@@ -542,19 +564,6 @@ function SimulationTab() {
           <p className="text-xs font-extrabold">{statusText}</p>
         </div>
       </div>
-
-      {/* Canvas */}
-      <TitrationCanvas
-        acidType={acidType}
-        Sa={Sa}
-        Sb={Sb}
-        Vb={Vb}
-        pH={pH}
-        indicator={indicator}
-        dropEvent={dropEvent}
-        showCurve
-        isDark={isDark}
-      />
 
       {/* Touch Action Controls */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -678,6 +687,58 @@ function SimulationTab() {
           </label>
         </div>
       </div>
+
+      {/* Secondary Live Titration pH Curve SVG below controls */}
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
+        <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+          টাইট্রেশন বক্ররেখা: ব্যয়িত NaOH আয়তন (Vb) বনাম pH
+        </p>
+        {(() => {
+          const toX = (vb) => 42 + (vb / MAX_VB) * 474;
+          const toY = (phVal) => 168 - (phVal / 14) * 144;
+          const [phLo, phHi, bandFill] =
+            indicator === 'methyl-orange'
+              ? [3.1, 4.4, 'rgba(249,115,22,0.18)']
+              : [8.2, 10.0, 'rgba(236,72,153,0.16)'];
+          const fullPts = [];
+          for (let v = 0; v <= MAX_VB; v += 0.5) {
+            fullPts.push(`${toX(v).toFixed(1)},${toY(calcTitrationPh(acidType, FLASK_VA, Sa, Sb, v)).toFixed(1)}`);
+          }
+          const curPts = [];
+          for (let v = 0; v <= Vb; v += 0.25) {
+            curPts.push(`${toX(v).toFixed(1)},${toY(calcTitrationPh(acidType, FLASK_VA, Sa, Sb, v)).toFixed(1)}`);
+          }
+          curPts.push(`${toX(Vb).toFixed(1)},${toY(pH).toFixed(1)}`);
+          return (
+            <svg viewBox="0 0 540 205" className="w-full min-w-[300px]" role="img" aria-label="টাইট্রেশন pH বক্ররেখা">
+              <rect x={42} y={toY(phHi)} width={474} height={toY(phLo) - toY(phHi)} fill={bandFill} />
+              {[0, 3.5, 7, 10.5, 14].map((tick) => (
+                <g key={tick}>
+                  <line x1={42} y1={toY(tick)} x2={516} y2={toY(tick)} stroke="#94a3b8" strokeOpacity="0.22" strokeDasharray="3 3" />
+                  <text x={35} y={toY(tick) + 3.5} textAnchor="end" fontSize="9.5" fill="#64748b" fontFamily="IBM Plex Mono, monospace">
+                    {tick}
+                  </text>
+                </g>
+              ))}
+              <line x1={42} y1={24} x2={42} y2={168} stroke="#64748b" strokeWidth="1.4" />
+              <line x1={42} y1={168} x2={516} y2={168} stroke="#64748b" strokeWidth="1.4" />
+              <polyline fill="none" stroke="#94a3b8" strokeOpacity="0.55" strokeWidth="1.6" strokeDasharray="4 3" points={fullPts.join(' ')} />
+              <polyline fill="none" stroke="#0284c7" strokeWidth="2.8" points={curPts.join(' ')} />
+              <circle
+                cx={toX(Vb)}
+                cy={toY(pH)}
+                r="5.5"
+                fill={indicator === 'phenolphthalein' && pH >= 8.2 ? '#ec4899' : '#0284c7'}
+                stroke="#ffffff"
+                strokeWidth="2"
+              />
+              <text x={279} y={194} textAnchor="middle" fontSize="11" fill="#64748b">
+                যোগকৃত NaOH আয়তন Vb (mL)
+              </text>
+            </svg>
+          );
+        })()}
+      </div>
     </div>
   );
 }
@@ -692,6 +753,7 @@ const STEPS = [
     title: 'মোলার ঘনমাত্রা (Molarity) সূত্র',
     explanation: 'V mL দ্রবণে M আণবিক ভরের w গ্রাম দ্রব দ্রবীভূত থাকলে তার মোল সংখ্যা n = w / M এবং আয়তন V / 1000 লিটার।',
     formulaHtml: 'S = n / V<sub>L</sub> = (1000 · w) / (M · V)',
+    formulaLatex: 'S = \\frac{n}{V_L} = \\frac{1000\\,w}{M\\,V}',
     note: 'প্রমাণ দ্রবণ তৈরির মূল সমীকরণ।',
   },
   {
@@ -699,6 +761,7 @@ const STEPS = [
     title: 'মোল সংখ্যা ও তুল্য সংখ্যা (Equivalent Factor)',
     explanation: 'প্রশমন বিক্রিয়ায় অ্যাসিড থেকে উৎপন্ন H⁺ এবং ক্ষার থেকে উৎপন্ন OH⁻ এর মোল সংখ্যা অবশ্যই সমান হতে হবে।',
     formulaHtml: 'n<sub>H+</sub> = n<sub>OH−</sub>  ⇒  n<sub>a</sub> · e<sub>a</sub> = n<sub>b</sub> · e<sub>b</sub>',
+    formulaLatex: 'n_{\\text{H}^+} = n_{\\text{OH}^-} \\Rightarrow n_a e_a = n_b e_b',
     note: 'HCl ও NaOH এর ক্ষেত্রে e = 1; H₂SO₄ এর ক্ষেত্রে eₐ = 2।',
   },
   {
@@ -706,6 +769,7 @@ const STEPS = [
     title: 'আয়তন ও মোলারিটির মাধ্যমে মোল প্রকাশ',
     explanation: 'nₐ = (Vₐ Sₐ) / 1000 এবং n_b = (V_b S_b) / 1000 বসিয়ে দিলে উভয় পক্ষ থেকে ১০০০ বাদ যায়।',
     formulaHtml: '((V<sub>a</sub> S<sub>a</sub>) / 1000) · e<sub>a</sub> = ((V<sub>b</sub> S<sub>b</sub>) / 1000) · e<sub>b</sub>',
+    formulaLatex: '\\frac{V_a S_a}{1000}\\cdot e_a = \\frac{V_b S_b}{1000}\\cdot e_b',
     note: 'উভয় আয়তন একই এককে (mL) থাকলে কোনো একক রূপান্তর লাগে না।',
   },
   {
@@ -713,6 +777,7 @@ const STEPS = [
     title: 'টাইট্রেশন প্রশমন সূত্র (Neutralization Law)',
     explanation: 'চূড়ান্ত প্রশমন বিন্দুতে অ্যাসিড ও ক্ষারের তুল্যাঙ্ক সমান হওয়ার সাধারণ সমীকরণ:',
     formulaHtml: 'V<sub>a</sub> S<sub>a</sub> e<sub>a</sub> = V<sub>b</sub> S<sub>b</sub> e<sub>b</sub>',
+    formulaLatex: 'V_a S_a e_a = V_b S_b e_b',
     note: 'যেকোনো অম্ল-ক্ষার টাইট্রেশনে প্রযোজ্য।',
   },
   {
@@ -720,6 +785,7 @@ const STEPS = [
     title: 'অজানা অ্যাসিডের ঘনমাত্রা নির্ণয়',
     explanation: 'HCl বনাম NaOH বিক্রিয়ায় eₐ = e_b = 1 হওয়ায় অজানা Sₐ সরাসরি নির্ণয় করা যায়।',
     formulaHtml: 'S<sub>a</sub> = (V<sub>b</sub> · S<sub>b</sub>) / V<sub>a</sub>',
+    formulaLatex: 'S_a = \\frac{V_b \\cdot S_b}{V_a}',
     note: 'Vₐ = 25.0 mL এবং S_b = 0.10 M হলে কেবল ব্যয়িত NaOH-এর আয়তন জানলেই Sₐ পাওয়া যায়।',
   },
 ];
@@ -782,7 +848,7 @@ function DerivationTab() {
             <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.explanation}
             </p>
-            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
             <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -918,67 +984,72 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800/80">
-        <div>
-          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-            অজানা HCl নমুনার ঘনমাত্রা নির্ণয় (প্রমাণ NaOH = ০.১০ M, Vₐ = ২৫.০ mL)
-          </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            ফেনলফথ্যালিন নির্দেশক যুক্ত আছে — হালকা গোলাপি বর্ণ আসা পর্যন্ত NaOH যোগ করুন।
-          </p>
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <PracticalStepHeader
+            step={1}
+            title="পরীক্ষার মান ঠিক করুন"
+            hint="অজানা HCl নমুনা (প্রমাণ NaOH = ০.১০ M, Vₐ = ২৫.০ mL)"
+            className="mb-0"
+          />
+          <button
+            type="button"
+            onClick={newSample}
+            className="min-h-[38px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+          >
+            নতুন নমুনা নিন
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={newSample}
-          className="min-h-[38px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-        >
-          নতুন নমুনা নিন
-        </button>
+
+        <TitrationCanvas
+          acidType="hcl"
+          Sa={trueSa}
+          Sb={Sb}
+          Vb={Vb}
+          pH={pH}
+          indicator="phenolphthalein"
+          dropEvent={dropEvent}
+          showCurve={false}
+          isDark={isDark}
+        />
+
+        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+          <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" hint="হালকা গোলাপি বর্ণ আসা পর্যন্ত NaOH যোগ করুন" />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => addVol(1.0)}
+              className="min-h-[44px] rounded-xl bg-sky-600 px-3 text-xs font-bold text-white"
+            >
+              + ১.০ mL
+            </button>
+            <button
+              type="button"
+              onClick={() => addVol(0.1)}
+              className="min-h-[44px] rounded-xl bg-pink-600 px-3 text-xs font-bold text-white"
+            >
+              + ০.১ mL ফোঁটা
+            </button>
+            <button
+              type="button"
+              onClick={recordReading}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>রিডিং নিন</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setVb(0)}
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+            >
+              রিসেট
+            </button>
+          </div>
+        </div>
       </div>
 
-      <TitrationCanvas
-        acidType="hcl"
-        Sa={trueSa}
-        Sb={Sb}
-        Vb={Vb}
-        pH={pH}
-        indicator="phenolphthalein"
-        dropEvent={dropEvent}
-        showCurve={false}
-        isDark={isDark}
-      />
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <button
-          type="button"
-          onClick={() => addVol(1.0)}
-          className="min-h-[44px] rounded-xl bg-sky-600 px-3 text-xs font-bold text-white"
-        >
-          + ১.০ mL
-        </button>
-        <button
-          type="button"
-          onClick={() => addVol(0.1)}
-          className="min-h-[44px] rounded-xl bg-pink-600 px-3 text-xs font-bold text-white"
-        >
-          + ০.১ mL ফোঁটা
-        </button>
-        <button
-          type="button"
-          onClick={recordReading}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>রিডিং নিন</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setVb(0)}
-          className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
-        >
-          রিসেট
-        </button>
-      </div>
+      <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" className="mb-0" />
 
       {/* Observation table */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">

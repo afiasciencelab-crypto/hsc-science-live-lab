@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const ISOMER_PAIRS = [
@@ -144,7 +145,7 @@ function IsomerCanvas({ pairId, showMirror, isDark }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 500 ? 290 : 310;
+      const nextHeight = nextWidth < 500 ? 240 : 300;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -422,6 +423,8 @@ function SimulationTab() {
         ))}
       </div>
 
+      <GuidedBanner text="উপরের যেকোনো সমাণু জোড়া বেছে নিয়ে পাশাপাশি গাঠনিক সংকেত, স্ফুটনাঙ্ক (BP), পোলারিটি ও দর্পণ প্রতিবিম্ব তুলনা করুন।" />
+
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
         <div className="text-xs">
           <span className="font-bold text-slate-900 dark:text-white">{pair.type}</span>
@@ -485,6 +488,7 @@ const STEPS = [
     explanation:
       'যেসব জৈব যৌগের আণবিক সংকেত একই কিন্তু গাঠনিক বা ত্রিমাত্রিক বিন্যাস ভিন্ন হওয়ায় ভৌত ও রাসায়নিক ধর্মে পার্থক্য থাকে, তাদের পরস্পরের সমাণু বলে। প্রধানত ২ প্রকার: গাঠনিক ও স্টেরিও (ত্রিমাত্রিক)।',
     formulaHtml: 'সমাণুতা → গাঠনিক (চেইন, অবস্থান, কার্যকরী) | স্টেরিও (জ্যামিতিক, আলোক)',
+    formulaLatex: '\\text{সমাণুতা} \\rightarrow \\text{গাঠনিক (চেইন, অবস্থান, কার্যকরী)} ; \\text{স্টেরিও (জ্যামিতিক, আলোক)}',
     note: 'জৈব যৌগের বিপুল বৈচিত্র্যের অন্যতম কারণ এই সমাণুতা।',
   },
   {
@@ -493,6 +497,7 @@ const STEPS = [
     explanation:
       'কার্যকরী মূলক ভিন্ন হলে কার্যকরী মূলক সমাণুতা (যেমন −OH বনাম −O−), আর কার্বন শিকলের শাখা-বিন্যাস ভিন্ন হলে চেইন সমাণুতা গঠিত হয়।',
     formulaHtml: 'C<sub>2</sub>H<sub>6</sub>O : CH<sub>3</sub>CH<sub>2</sub>OH (−OH)  vs  CH<sub>3</sub>OCH<sub>3</sub> (−O−)',
+    formulaLatex: '\\text{C}_2\\text{H}_6\\text{O}:\\; \\text{CH}_3\\text{CH}_2\\text{OH}\\;(-\\text{OH}) \\;\\text{vs}\\; \\text{CH}_3\\text{OCH}_3\\;(-\\text{O}-)',
     note: 'উভয়ের আণবিক ভর ৪৬ হলেও রাসায়নিক বিক্রিয়া সম্পূর্ণ ভিন্ন।',
   },
   {
@@ -501,6 +506,7 @@ const STEPS = [
     explanation:
       'সর্বোচ্চ সংখ্যক কার্বন ও প্রধান কার্যকরী মূলকযুক্ত দীর্ঘতম শিকল বেছে নিয়ে কার্যকরী মূলককে সর্বনিম্ন অবস্থান নম্বর দিয়ে নামকরণ করা হয়।',
     formulaHtml: 'উপসর্গ (শাখা) + মূলশব্দ (কার্বন সংখ্যা) + প্রত্যয় (কার্যকরী মূলক)',
+    formulaLatex: '\\text{উপসর্গ (শাখা)} + \\text{মূলশব্দ (কার্বন)} + \\text{প্রত্যয় (কার্যকরী মূলক)}',
     note: 'অগ্রাধিকার ক্রম: −COOH > −CHO > −CO− > −OH > C=C।',
   },
   {
@@ -509,6 +515,7 @@ const STEPS = [
     explanation:
       'কার্বন-কার্বন দ্বিবন্ধন (C=C) বা চক্রের কারণে মুক্ত ঘূর্ণন বন্ধ থাকতে হবে এবং দ্বিবন্ধনের প্রতিটি কার্বনে দুটি ভিন্ন মূলক যুক্ত থাকতে হবে।',
     formulaHtml: 'abC = Cab  →  সিস (একই পাশে)  |  ট্রান্স (বিপরীত পাশে)',
+    formulaLatex: 'ab\\text{C}=\\text{C}ab \\rightarrow \\text{সিস (একই পাশে)} ; \\text{ট্রান্স (বিপরীত পাশে)}',
     note: 'সিস-সমাণু সাধারণত পোলার এবং ট্রান্স-সমাণু প্রায় অপোলার।',
   },
   {
@@ -517,6 +524,7 @@ const STEPS = [
     explanation:
       'কোনো কার্বন পরমাণুর চারটি যোজ্যতায় চারটি সম্পূর্ণ ভিন্ন পরমাণু বা মূলক যুক্ত থাকলে তাকে কাইরাল বা অপ্রতিসম কার্বন (*C) বলে। এর দর্পণ প্রতিবিম্ব অসমাপতিত হয় এবং সমতল পোলারিত আলোকে ডানে (d) বা বামে (l) ঘোরায়।',
     formulaHtml: 'অসমাপতিত দর্পণ প্রতিবিম্ব = এনানশিওমার (d ও l সমাণু)',
+    formulaLatex: '\\text{অসমাপতিত দর্পণ প্রতিবিম্ব} = \\text{এনানশিওমার}\\;(d, l)',
     note: 'সমমোলার d ও l মিশ্রণকে রেসিমিক মিশ্রণ বলে যা আলোক নিষ্ক্রিয়।',
   },
 ];
@@ -579,7 +587,7 @@ function DerivationTab() {
             <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.explanation}
             </p>
-            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
             <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -716,11 +724,17 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-            ১. জৈব নমুনা নির্বাচন করুন
-          </p>
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="একটি জৈব নমুনা এবং কার্যকরী মূলক শনাক্তকরণ বিকারক নির্বাচন করুন"
+        />
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+              জৈব নমুনা
+            </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {SAMPLES.map((s) => (
               <button
@@ -739,9 +753,9 @@ function PracticalTab() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div>
           <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-            ২. বিকারক প্রয়োগ করুন
+            বিকারক
           </p>
           <div className="grid grid-cols-2 gap-2">
             {REAGENTS.map((r) => (
@@ -760,7 +774,10 @@ function PracticalTab() {
             ))}
           </div>
         </div>
+        </div>
       </div>
+
+      <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" className="mb-0" />
 
       {/* Animated Test Tube Visual Card */}
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-slate-950 p-5 text-white sm:flex-row sm:justify-around dark:border-slate-700">
@@ -813,10 +830,8 @@ function PracticalTab() {
 
       {/* Table */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 dark:border-slate-700">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-            শনাক্তকরণ পর্যবেক্ষণ সারণি
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 dark:border-slate-700">
+          <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" className="mb-0" />
           {logs.length > 0 && (
             <button
               type="button"

@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const GATES = [
@@ -367,6 +368,8 @@ function SimulationTab() {
         })}
       </div>
 
+      <GuidedBanner text="উপরে থেকে যেকোনো লজিক গেট বেছে নিন এবং নিচের A ও B সুইচ ট্যাপ করে আউটপুট (Y) ও সত্যক সারণির পরিবর্তন মিলিয়ে দেখুন।" />
+
       {/* Circuit + Synchronized Truth Table side by side on desktop */}
       <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
         <div className="space-y-3">
@@ -682,6 +685,11 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="একটি লজিক গেট বেছে নিয়ে A ও B ইনপুট টগল করুন।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             ভার্চুয়াল ব্যবহারিক: সত্যক সারণি যাচাইকারী ({gate.name})
@@ -697,7 +705,7 @@ function PracticalTab() {
               key={g.id}
               type="button"
               onClick={() => handleGateChange(g.id)}
-              className={`min-h-[38px] rounded-lg border text-xs font-bold cursor-pointer ${
+              className={`min-h-[40px] rounded-lg border text-xs font-bold cursor-pointer ${
                 gateId === g.id
                   ? 'border-blue-600 bg-blue-600 text-white dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
                   : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200'
@@ -708,52 +716,64 @@ function PracticalTab() {
           ))}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3 dark:bg-slate-900/60">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setInA((v) => (v === 1 ? 0 : 1))}
-              className={`min-h-[40px] rounded-lg border px-3.5 py-1.5 font-mono text-sm font-bold cursor-pointer ${
-                inA === 1
-                  ? 'border-emerald-600 bg-emerald-600 text-white'
-                  : 'border-slate-300 bg-white text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
-              }`}
-            >
-              A = {inA}
-            </button>
-
-            {gate.inputs === 2 && (
+        <div className="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-slate-700">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="প্রতিটি ইনপুট কম্বিনেশন সেট করে “রিডিং নিন” চাপুন।"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-3 dark:bg-slate-900/60">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => setInB((v) => (v === 1 ? 0 : 1))}
+                onClick={() => setInA((v) => (v === 1 ? 0 : 1))}
                 className={`min-h-[40px] rounded-lg border px-3.5 py-1.5 font-mono text-sm font-bold cursor-pointer ${
-                  inB === 1
+                  inA === 1
                     ? 'border-emerald-600 bg-emerald-600 text-white'
                     : 'border-slate-300 bg-white text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
                 }`}
               >
-                B = {inB}
+                A = {inA}
               </button>
-            )}
 
-            <span className="font-mono text-sm font-bold text-slate-700 dark:text-slate-200">
-              → Y = <span className={currentY === 1 ? 'text-emerald-600' : 'text-rose-500'}>{currentY}</span>
-            </span>
+              {gate.inputs === 2 && (
+                <button
+                  type="button"
+                  onClick={() => setInB((v) => (v === 1 ? 0 : 1))}
+                  className={`min-h-[40px] rounded-lg border px-3.5 py-1.5 font-mono text-sm font-bold cursor-pointer ${
+                    inB === 1
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-slate-300 bg-white text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
+                  }`}
+                >
+                  B = {inB}
+                </button>
+              )}
+
+              <span className="font-mono text-sm font-bold text-slate-700 dark:text-slate-200">
+                → Y = <span className={currentY === 1 ? 'text-emerald-600' : 'text-rose-500'}>{currentY}</span>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={recordCombo}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              রিডিং নিন
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={recordCombo}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            রিডিং নিন
-          </button>
         </div>
       </div>
 
       {/* Verified Truth Table */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও যাচাই"
+          hint="সবগুলো ইনপুট কম্বিনেশন যোগ হলে সত্যক সারণি সম্পূর্ণ হবে।"
+        />
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
             পর্যবেক্ষণ ছক ({gate.name})
@@ -782,36 +802,38 @@ function PracticalTab() {
             ইনপুট {gate.inputs === 1 ? '(0, 1)' : '(00, 01, 10, 11)'} পরিবর্তন করে <strong>“রিডিং নিন”</strong> ক্লিক করে সত্যক সারণি পূরণ করুন।
           </div>
         ) : (
-          <table className="w-full text-center font-mono text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                <th className="py-2">ইনপুট A</th>
-                {gate.inputs === 2 && <th className="py-2">ইনপুট B</th>}
-                <th className="py-2">আউটপুট Y</th>
-                <th className="py-2">অবস্থা</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
-              {loggedRows.map((r) => (
-                <tr key={r.key} className="text-slate-800 dark:text-slate-200">
-                  <td className="py-2">{r.a}</td>
-                  {gate.inputs === 2 && <td className="py-2">{r.b}</td>}
-                  <td className="py-2 font-bold">
-                    <span
-                      className={`inline-flex h-6 w-6 items-center justify-center rounded text-xs font-bold ${
-                        r.y === 1 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
-                      }`}
-                    >
-                      {r.y}
-                    </span>
-                  </td>
-                  <td className="py-2 font-sans text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    ✓ যাচাইকৃত
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[300px] text-center font-mono text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                  <th className="py-2">ইনপুট A</th>
+                  {gate.inputs === 2 && <th className="py-2">ইনপুট B</th>}
+                  <th className="py-2">আউটপুট Y</th>
+                  <th className="py-2">অবস্থা</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
+                {loggedRows.map((r) => (
+                  <tr key={r.key} className="text-slate-800 dark:text-slate-200">
+                    <td className="py-2">{r.a}</td>
+                    {gate.inputs === 2 && <td className="py-2">{r.b}</td>}
+                    <td className="py-2 font-bold">
+                      <span
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded text-xs font-bold ${
+                          r.y === 1 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        {r.y}
+                      </span>
+                    </td>
+                    <td className="py-2 font-sans text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                      ✓ যাচাইকৃত
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

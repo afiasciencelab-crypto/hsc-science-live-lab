@@ -14,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const REACTIONS = {
@@ -140,7 +141,7 @@ function EquilibriumCanvas({ simRef, isDark }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 620 ? 450 : 320;
+      const nextHeight = nextWidth < 620 ? 360 : 310;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -223,7 +224,7 @@ function EquilibriumCanvas({ simRef, isDark }) {
       const vesselX = pad;
       const vesselY = pad + 18;
       const vesselW = stacked ? width - pad * 2 : Math.floor((width - pad * 3) * 0.48);
-      const vesselH = stacked ? 210 : height - pad * 2 - 22;
+      const vesselH = stacked ? 185 : height - pad * 2 - 22;
 
       const chartX = stacked ? pad : vesselX + vesselW + pad;
       const chartY = stacked ? vesselY + vesselH + 28 : vesselY;
@@ -575,6 +576,8 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
+      <GuidedBanner text="তাপমাত্রা (T), চাপ (P), প্রভাবক ও বিক্রিয়ক/উৎপাদ যোগ করে লা শাতেলিয়ারের নীতি অনুযায়ী সাম্যাবস্থার সরণ পর্যবেক্ষণ করুন।" />
+
       {/* Reaction Selector */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {Object.values(REACTIONS).map((item) => {
@@ -600,21 +603,8 @@ function SimulationTab() {
         })}
       </div>
 
-      {/* Live Shift Alert Banner */}
-      <div className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${alertClasses}`}>
-        <div className="flex items-center gap-2">
-          <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{shiftAlert.text}</span>
-        </div>
-        <button
-          type="button"
-          onClick={handleReset}
-          className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-lg border border-current/25 px-2 text-[11px] font-bold hover:opacity-80"
-        >
-          <RotateCcw className="h-3 w-3" aria-hidden="true" />
-          <span>রিসেট</span>
-        </button>
-      </div>
+      {/* Synchronized Vessel + Real-Time Chart */}
+      <EquilibriumCanvas simRef={simRef} isDark={isDark} />
 
       {/* Readouts */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -625,7 +615,7 @@ function SimulationTab() {
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">সাম্যধ্রুবক (K_c)</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">সাম্যধ্রুবক (Kc)</p>
           <p className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
             {formatKc(stats.kc)}
           </p>
@@ -650,8 +640,21 @@ function SimulationTab() {
         </div>
       </div>
 
-      {/* Synchronized Vessel + Real-Time Chart */}
-      <EquilibriumCanvas simRef={simRef} isDark={isDark} />
+      {/* Live Shift Alert Banner */}
+      <div className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${alertClasses}`}>
+        <div className="flex items-center gap-2">
+          <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{shiftAlert.text}</span>
+        </div>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-lg border border-current/25 px-2 text-[11px] font-bold hover:opacity-80"
+        >
+          <RotateCcw className="h-3 w-3" aria-hidden="true" />
+          <span>রিসেট</span>
+        </button>
+      </div>
 
       {/* Le Chatelier Controls */}
       <div className="grid gap-3 md:grid-cols-2">
@@ -756,6 +759,7 @@ const STEPS = [
     explanation:
       'স্থির তাপমাত্রায় কোনো বিক্রিয়ার হার বিক্রিয়কগুলোর সক্রিয় ভর (মোলার ঘনমাত্রা)-এর গুণফলের সমানুপাতিক। সাধারণ উভমুখী বিক্রিয়া aA + bB ⇌ cC + dD এর ক্ষেত্রে সম্মুখ ও পশ্চাৎ বিক্রিয়ার হার:',
     formulaHtml: 'r<sub>f</sub> = k<sub>1</sub> [A]<sup>a</sup>[B]<sup>b</sup>  এবং  r<sub>b</sub> = k<sub>2</sub> [C]<sup>c</sup>[D]<sup>d</sup>',
+    formulaLatex: 'r_f = k_1 [A]^a [B]^b ; r_b = k_2 [C]^c [D]^d',
     note: 'এখানে k₁ ও k₂ যথাক্রমে সম্মুখ ও পশ্চাৎ বিক্রিয়ার হার ধ্রুবক।',
   },
   {
@@ -764,6 +768,7 @@ const STEPS = [
     explanation:
       'সাম্যাবস্থায় সম্মুখ বিক্রিয়ার হার ও পশ্চাৎ বিক্রিয়ার হার সমান হয় (r_f = r_b)। দুই হার ধ্রুবকের অনুপাতই মোলার সাম্যধ্রুবক K_c।',
     formulaHtml: 'K<sub>c</sub> = k<sub>1</sub> / k<sub>2</sub> = ([C]<sup>c</sup> [D]<sup>d</sup>) / ([A]<sup>a</sup> [B]<sup>b</sup>)',
+    formulaLatex: 'K_c = \\frac{k_1}{k_2} = \\frac{[C]^c [D]^d}{[A]^a [B]^b}',
     note: 'K_c-এর মান কেবল তাপমাত্রার ওপর নির্ভর করে।',
   },
   {
@@ -772,6 +777,7 @@ const STEPS = [
     explanation:
       'গ্যাসীয় বিক্রিয়ায় ঘনমাত্রার পরিবর্তে উপাদান গ্যাসগুলোর আংশিক চাপ (P) ব্যবহার করে সাম্যধ্রুবক K_p প্রকাশ করা হয়।',
     formulaHtml: 'K<sub>p</sub> = (P<sub>C</sub><sup>c</sup> · P<sub>D</sub><sup>d</sup>) / (P<sub>A</sub><sup>a</sup> · P<sub>B</sub><sup>b</sup>)',
+    formulaLatex: 'K_p = \\frac{P_C^c \\cdot P_D^d}{P_A^a \\cdot P_B^b}',
     note: 'যেমন হেবার পদ্ধতিতে K_p = P(NH₃)² / [P(N₂) · P(H₂)³]।',
   },
   {
@@ -780,6 +786,7 @@ const STEPS = [
     explanation:
       'আদর্শ গ্যাস সমীকরণ PV = nRT থেকে প্রতিটি গ্যাসের আংশিক চাপকে মোলার ঘনমাত্রা C = n/V-এর মাধ্যমে লেখা যায়: P_i = [i]RT।',
     formulaHtml: 'K<sub>p</sub> = ([C]<sup>c</sup>[D]<sup>d</sup> / [A]<sup>a</sup>[B]<sup>b</sup>) · (RT)<sup>(c+d) − (a+b)</sup>',
+    formulaLatex: 'K_p = \\frac{[C]^c [D]^d}{[A]^a [B]^b}\\,(RT)^{(c+d)-(a+b)}',
     note: 'এখানে উৎপাদ ও বিক্রিয়কের গ্যাসীয় মোল সংখ্যার পার্থক্য Δn = (c + d) − (a + b)।',
   },
   {
@@ -788,6 +795,7 @@ const STEPS = [
     explanation:
       'ঘনমাত্রার অনুপাত অংশটি K_c হিসেবে প্রতিস্থাপন করলে K_p ও K_c-এর সার্বজনীন সম্পর্ক পাওয়া যায়।',
     formulaHtml: 'K<sub>p</sub> = K<sub>c</sub> (RT)<sup>Δn</sup>',
+    formulaLatex: 'K_p = K_c (RT)^{\\Delta n}',
     note: 'যদি Δn = 0 হয় (যেমন H₂ + I₂ ⇌ 2HI), তবে K_p = K_c। হেবার পদ্ধতিতে Δn = −2।',
   },
 ];
@@ -850,7 +858,7 @@ function DerivationTab() {
             <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.explanation}
             </p>
-            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
             <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -993,101 +1001,109 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <FlaskConical className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-            <span>হেবার পদ্ধতিতে NH₃ উৎপাদন বক্ররেখা</span>
-          </div>
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => setCurveMode('pressure')}
-              className={`min-h-[36px] rounded-xl px-3 text-xs font-bold ${
-                curveMode === 'pressure'
-                  ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
-                  : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              চাপ বনাম উৎপাদন
-            </button>
-            <button
-              type="button"
-              onClick={() => setCurveMode('temp')}
-              className={`min-h-[36px] rounded-xl px-3 text-xs font-bold ${
-                curveMode === 'temp'
-                  ? 'bg-orange-600 text-white dark:bg-orange-500 dark:text-slate-950'
-                  : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
-              }`}
-            >
-              তাপমাত্রা বনাম উৎপাদন
-            </button>
-          </div>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block">
-            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>তাপমাত্রা (T)</span>
-              <span className="font-mono">{toBengaliNumber(T)} K</span>
-            </div>
-            <input
-              type="range"
-              min={200}
-              max={800}
-              step={10}
-              value={T}
-              onChange={(e) => setT(Number(e.target.value))}
-              className="h-2.5 w-full cursor-pointer accent-orange-500"
-            />
-          </label>
-          <label className="block">
-            <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>চাপ (P)</span>
-              <span className="font-mono">{toBengaliNumber(P)} atm</span>
-            </div>
-            <input
-              type="range"
-              min={1}
-              max={200}
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <PracticalStepHeader
               step={1}
-              value={P}
-              onChange={(e) => setP(Number(e.target.value))}
-              className="h-2.5 w-full cursor-pointer accent-sky-600"
+              title="পরীক্ষার মান ঠিক করুন"
+              hint="হেবার পদ্ধতিতে লেখচিত্রের অক্ষ, তাপমাত্রা ও চাপ নির্বাচন করুন"
+              className="mb-0"
             />
-          </label>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCurveMode('pressure')}
+                className={`min-h-[36px] rounded-xl px-3 text-xs font-bold ${
+                  curveMode === 'pressure'
+                    ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                    : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                }`}
+              >
+                চাপ বনাম উৎপাদন
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurveMode('temp')}
+                className={`min-h-[36px] rounded-xl px-3 text-xs font-bold ${
+                  curveMode === 'temp'
+                    ? 'bg-orange-600 text-white dark:bg-orange-500 dark:text-slate-950'
+                    : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                }`}
+              >
+                তাপমাত্রা বনাম উৎপাদন
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <span>তাপমাত্রা (T)</span>
+                <span className="font-mono">{toBengaliNumber(T)} K</span>
+              </div>
+              <input
+                type="range"
+                min={200}
+                max={800}
+                step={10}
+                value={T}
+                onChange={(e) => setT(Number(e.target.value))}
+                className="h-2.5 w-full cursor-pointer accent-orange-500"
+              />
+            </label>
+            <label className="block">
+              <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <span>চাপ (P)</span>
+                <span className="font-mono">{toBengaliNumber(P)} atm</span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={200}
+                step={1}
+                value={P}
+                onChange={(e) => setP(Number(e.target.value))}
+                className="h-2.5 w-full cursor-pointer accent-sky-600"
+              />
+            </label>
+          </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={addReading}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>রিডিং নিন (NH₃ = {formatBn(currentYield, 1)}%)</span>
-          </button>
-          <button
-            type="button"
-            onClick={fillSeries}
-            className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-          >
-            আদর্শ বক্ররেখা তৈরি করুন
-          </button>
-          <button
-            type="button"
-            onClick={() => setReadings([])}
-            className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>মুছুন</span>
-          </button>
+        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+          <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={addReading}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>রিডিং নিন (NH₃ = {formatBn(currentYield, 1)}%)</span>
+            </button>
+            <button
+              type="button"
+              onClick={fillSeries}
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            >
+              আদর্শ বক্ররেখা তৈরি করুন
+            </button>
+            <button
+              type="button"
+              onClick={() => setReadings([])}
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>রিসেট</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* SVG Curve */}
+      {/* Step 3: SVG Curve */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[380px]">
+        <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" />
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[320px]">
           {[0, 25, 50, 75, 100].map((v) => {
             const y = toY(v);
             return (

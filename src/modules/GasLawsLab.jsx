@@ -13,6 +13,7 @@ import {
   Wind,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const R_ATM = 0.0821; // L·atm/(mol·K)
@@ -93,7 +94,7 @@ function GasLawsCanvas({ mode, P, T, V, isPlaying, isDark }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 620 ? 490 : 340;
+      const nextHeight = nextWidth < 620 ? 255 : 290;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -195,13 +196,11 @@ function GasLawsCanvas({ mode, P, T, V, isPlaying, isDark }) {
       ctx.fillStyle = dark ? '#0b1220' : '#f8fafc';
       ctx.fillRect(0, 0, width, height);
 
-      const stacked = width < 620;
       const pad = 16;
-      const leftAreaW = stacked ? width - pad * 2 : (width - pad * 3) * 0.48;
-      const cylW = Math.min(176, leftAreaW * 0.62);
-      const cylX = stacked ? width * 0.5 - cylW * 0.5 - 12 : pad + leftAreaW * 0.42 - cylW * 0.5;
-      const cylTop = 62;
-      const cylMaxH = stacked ? 168 : height - 118;
+      const cylW = Math.min(184, width * 0.46);
+      const cylX = width * 0.5 - cylW * 0.5 - 16;
+      const cylTop = 44;
+      const cylMaxH = Math.max(115, height - 92);
       const cylBottom = cylTop + cylMaxH;
 
       // Volume fraction mapped visually (max ref ~ 49.3 L at 600K, 1 atm)
@@ -346,146 +345,7 @@ function GasLawsCanvas({ mode, P, T, V, isPlaying, isDark }) {
         cylBottom + 34
       );
 
-      // Right/Bottom Live Graph
-      const chartX = stacked ? pad : pad * 2 + leftAreaW;
-      const chartY = stacked ? cylBottom + 66 : 36;
-      const chartW = stacked ? width - pad * 2 : width - chartX - pad;
-      const chartH = stacked ? height - chartY - 14 : height - 54;
-
-      ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(
-        st.mode === 'charles'
-          ? 'V বনাম T (°C) — পরম শূন্য (−২৭৩.১৫°C)'
-          : 'P বনাম V সমোষ্ণ বক্ররেখা (Isotherm)',
-        chartX,
-        chartY - 8
-      );
-
-      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
-      ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.roundRect(chartX, chartY, chartW, chartH, 10);
-      ctx.fill();
-      ctx.stroke();
-
-      const pL = 36;
-      const pR = 14;
-      const pT = 16;
-      const pB = 26;
-      const gW = Math.max(40, chartW - pL - pR);
-      const gH = Math.max(40, chartH - pT - pB);
-
-      // Grid
-      ctx.strokeStyle = dark ? 'rgba(148,163,184,0.16)' : 'rgba(100,116,139,0.18)';
-      ctx.lineWidth = 1;
-      for (let g = 0; g <= 4; g++) {
-        const gy = chartY + pT + (g / 4) * gH;
-        ctx.beginPath();
-        ctx.moveTo(chartX + pL, gy);
-        ctx.lineTo(chartX + chartW - pR, gy);
-        ctx.stroke();
-      }
-
-      if (st.mode === 'charles') {
-        // V vs T (°C) from -273.15°C to 340°C
-        const tMinC = -280;
-        const tMaxC = 340;
-        const vMaxPlot = 40;
-        const toX = (tc) => chartX + pL + ((tc - tMinC) / (tMaxC - tMinC)) * gW;
-        const toY = (v) => chartY + pT + gH - (v / vMaxPlot) * gH;
-
-        // Extrapolated dashed segment (-273.15°C to -73.15°C)
-        ctx.save();
-        ctx.strokeStyle = '#94a3b8';
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(toX(-273.15), toY(0));
-        ctx.lineTo(toX(-73.15), toY((N_MOLES * R_ATM * 200) / st.P));
-        ctx.stroke();
-        ctx.restore();
-
-        // Active solid Charles segment (200K to 600K)
-        ctx.strokeStyle = '#f97316';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(toX(-73.15), toY((N_MOLES * R_ATM * 200) / st.P));
-        ctx.lineTo(toX(326.85), toY((N_MOLES * R_ATM * 600) / st.P));
-        ctx.stroke();
-
-        // Absolute zero marker
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.arc(toX(-273.15), toY(0), 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = '700 8.5px "IBM Plex Mono", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('−273°C', toX(-273.15) + 4, toY(0) - 6);
-
-        // Live state dot
-        const curC = st.T - 273.15;
-        ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(toX(curC), toY(Math.min(vMaxPlot, st.displayV)), 5.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-
-        ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
-        ctx.font = '600 9.5px "Hind Siliguri", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('তাপমাত্রা T (°C)', chartX + pL + gW * 0.5, chartY + chartH - 7);
-      } else {
-        // P vs V hyperbola isotherm curve
-        const vMinP = 4;
-        const vMaxP = 52;
-        const pMaxP = 5.4;
-        const toX = (v) => chartX + pL + ((v - vMinP) / (vMaxP - vMinP)) * gW;
-        const toY = (p) => chartY + pT + gH - (p / pMaxP) * gH;
-
-        ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        let started = false;
-        for (let pv = 0.85; pv <= 5.2; pv += 0.08) {
-          const vv = (N_MOLES * R_ATM * st.T) / pv;
-          if (vv >= vMinP && vv <= vMaxP) {
-            const x = toX(vv);
-            const y = toY(pv);
-            if (!started) {
-              ctx.moveTo(x, y);
-              started = true;
-            } else ctx.lineTo(x, y);
-          }
-        }
-        ctx.stroke();
-
-        // Live dot
-        const dotX = toX(Math.max(vMinP, Math.min(vMaxP, st.displayV)));
-        const dotY = toY(Math.max(0.2, Math.min(pMaxP, st.P)));
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath();
-        ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-
-        ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
-        ctx.font = '600 9.5px "Hind Siliguri", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('আয়তন V (L)', chartX + pL + gW * 0.5, chartY + chartH - 7);
-        ctx.save();
-        ctx.translate(chartX + 13, chartY + pT + gH * 0.5);
-        ctx.rotate(-Math.PI / 2);
-        ctx.fillText('চাপ P (atm)', 0, 0);
-        ctx.restore();
-      }
-
+      // Live graph is rendered as a crisp responsive SVG below controls in SimulationTab
       rafId = requestAnimationFrame(draw);
     };
 
@@ -559,7 +419,19 @@ function SimulationTab() {
         ))}
       </div>
 
-      {/* Live digital readouts */}
+      <GuidedBanner
+        text={
+          mode === 'boyle'
+            ? 'স্থির তাপমাত্রায় চাপ (P) বাড়ালে পিস্টনে ওজন বাড়ে ও আয়তন (V) কমে — নিচের P-V গ্রাফের বিন্দুটি পর্যবেক্ষণ করুন।'
+            : mode === 'charles'
+              ? 'স্থির চাপে তাপমাত্রা (T) বাড়ালে বা কমালে অণুগুলোর গতি ও গ্যাসের আয়তন (V) সমানুপাতিকভাবে পরিবর্তিত হয়।'
+              : 'চাপ (P) ও তাপমাত্রা (T) একসাথে বদলে PV = nRT সমীকরণ ও সমোষ্ণ বক্ররেখার পরিবর্তন যাচাই করুন।'
+        }
+      />
+
+      <GasLawsCanvas mode={mode} P={P} T={T} V={V} isPlaying={isPlaying} isDark={isDark} />
+
+      {/* Live digital readouts right below Canvas */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
           <p className="text-[11px] text-slate-500 dark:text-slate-400">চাপ (P)</p>
@@ -587,8 +459,6 @@ function SimulationTab() {
           </p>
         </div>
       </div>
-
-      <GasLawsCanvas mode={mode} P={P} T={T} V={V} isPlaying={isPlaying} isDark={isDark} />
 
       {/* Sliders & Play/Pause/Reset */}
       <div className="grid gap-3 md:grid-cols-[1fr_auto]">
@@ -647,6 +517,62 @@ function SimulationTab() {
           </button>
         </div>
       </div>
+
+      {/* Secondary Live SVG Graph placed neatly below controls */}
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
+        <p className="mb-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+          {mode === 'charles'
+            ? 'চার্লসের রেখাচিত্র: আয়তন (V) বনাম তাপমাত্রা (°C) — পরম শূন্য (−২৭৩.১৫°C)'
+            : `সমোষ্ণ বক্ররেখা (P বনাম V Isotherm, T = ${toBengaliNumber(T)} K)`}
+        </p>
+        <svg viewBox="0 0 540 200" className="w-full min-w-[300px]" role="img" aria-label="গ্যাস সূত্রের লাইভ লেখচিত্র">
+          {[0, 0.25, 0.5, 0.75, 1].map((f) => {
+            const y = 160 - f * 138;
+            return (
+              <line key={f} x1={48} y1={y} x2={516} y2={y} stroke="#94a3b8" strokeOpacity="0.22" strokeDasharray="3 3" />
+            );
+          })}
+          <line x1={48} y1={22} x2={48} y2={160} stroke="#64748b" strokeWidth="1.4" />
+          <line x1={48} y1={160} x2={516} y2={160} stroke="#64748b" strokeWidth="1.4" />
+          {mode === 'charles' ? (
+            (() => {
+              const toX = (tc) => 48 + ((tc + 280) / 620) * 468;
+              const toY = (vv) => 160 - (Math.min(40, vv) / 40) * 138;
+              return (
+                <>
+                  <line x1={toX(-273.15)} y1={toY(0)} x2={toX(-73.15)} y2={toY((N_MOLES * R_ATM * 200) / P)} stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 4" />
+                  <line x1={toX(-73.15)} y1={toY((N_MOLES * R_ATM * 200) / P)} x2={toX(326.85)} y2={toY((N_MOLES * R_ATM * 600) / P)} stroke="#f97316" strokeWidth="2.8" />
+                  <circle cx={toX(-273.15)} cy={toY(0)} r="4.5" fill="#38bdf8" />
+                  <text x={toX(-273.15) + 6} y={toY(0) - 8} fontSize="10" fontWeight="700" fill="#0284c7">−273.15°C</text>
+                  <circle cx={toX(tempC)} cy={toY(V)} r="6" fill="#ef4444" stroke="#ffffff" strokeWidth="2" />
+                  <text x={282} y={188} textAnchor="middle" fontSize="11" fill="#64748b">তাপমাত্রা T (°C)</text>
+                  <text x={40} y={28} textAnchor="end" fontSize="10" fill="#64748b">40 L</text>
+                  <text x={40} y={162} textAnchor="end" fontSize="10" fill="#64748b">0</text>
+                </>
+              );
+            })()
+          ) : (
+            (() => {
+              const toX = (vv) => 48 + ((vv - 4) / 48) * 468;
+              const toY = (pp) => 160 - (pp / 5.4) * 138;
+              const pts = [];
+              for (let pv = 0.85; pv <= 5.2; pv += 0.1) {
+                const vv = (N_MOLES * R_ATM * T) / pv;
+                if (vv >= 4 && vv <= 52) pts.push(`${toX(vv).toFixed(1)},${toY(pv).toFixed(1)}`);
+              }
+              return (
+                <>
+                  <polyline fill="none" stroke="#0284c7" strokeWidth="2.6" points={pts.join(' ')} />
+                  <circle cx={toX(Math.min(52, Math.max(4, V)))} cy={toY(P)} r="6" fill="#ef4444" stroke="#ffffff" strokeWidth="2" />
+                  <text x={282} y={188} textAnchor="middle" fontSize="11" fill="#64748b">আয়তন V (L)</text>
+                  <text x={40} y={28} textAnchor="end" fontSize="10" fill="#64748b">5 atm</text>
+                  <text x={40} y={162} textAnchor="end" fontSize="10" fill="#64748b">0</text>
+                </>
+              );
+            })()
+          )}
+        </svg>
+      </div>
     </div>
   );
 }
@@ -661,6 +587,7 @@ const STEPS = [
     title: 'বয়েলের সূত্র (Boyle’s Law)',
     explanation: 'স্থির তাপমাত্রায় (T) নির্দিষ্ট ভরের (n) গ্যাসের আয়তন তার ওপর প্রযুক্ত চাপের ব্যস্তানুপাতিক।',
     formulaHtml: 'V ∝ 1 / P   (যখন T ও n স্থির)',
+    formulaLatex: 'V \\propto \\frac{1}{P} \\quad (T, n\\;\\text{স্থির})',
     note: 'অর্থাৎ P × V = K (ধ্রুবক) বা P₁V₁ = P₂V₂।',
   },
   {
@@ -668,6 +595,7 @@ const STEPS = [
     title: 'চার্লসের সূত্র (Charles’s Law)',
     explanation: 'স্থির চাপে (P) নির্দিষ্ট ভরের গ্যাসের আয়তন তার পরম (কেলভিন) তাপমাত্রার সমানুপাতিক।',
     formulaHtml: 'V ∝ T   (যখন P ও n স্থির)',
+    formulaLatex: 'V \\propto T \\quad (P, n\\;\\text{স্থির})',
     note: 'এখানে T (K) = t (°C) + 273.15।',
   },
   {
@@ -675,6 +603,7 @@ const STEPS = [
     title: 'অ্যাভোগাড্রোর সূত্র (Avogadro’s Law)',
     explanation: 'স্থির তাপমাত্রা ও চাপে যেকোনো গ্যাসের আয়তন তার মোল সংখ্যার (n) সমানুপাতিক।',
     formulaHtml: 'V ∝ n   (যখন T ও P স্থির)',
+    formulaLatex: 'V \\propto n \\quad (T, P\\;\\text{স্থির})',
     note: 'আদর্শ অবস্থায় (STP) ১ মোল যেকোনো গ্যাসের আয়তন ২২.৪ L।',
   },
   {
@@ -682,6 +611,7 @@ const STEPS = [
     title: 'তিনটি সূত্রের সমন্বয়',
     explanation: 'বয়েল, চার্লস ও অ্যাভোগাড্রোর সূত্র একত্রে যুক্ত করলে গ্যাসের আয়তনের সমন্বিত আনুপাতিকতা পাওয়া যায়।',
     formulaHtml: 'V ∝ (nT) / P',
+    formulaLatex: 'V \\propto \\frac{nT}{P}',
     note: 'আনুপাতিক চিহ্ন তুলে দিলে একটি সার্বজনীন ধ্রুবক R যুক্ত হয়।',
   },
   {
@@ -689,6 +619,7 @@ const STEPS = [
     title: 'আদর্শ গ্যাস সমীকরণ (Ideal Gas Equation)',
     explanation: 'সার্বজনীন গ্যাস ধ্রুবক R বসিয়ে উভয় পাশে P গুণ করলে আদর্শ গ্যাস সমীকরণ পাওয়া যায়।',
     formulaHtml: 'PV = nRT',
+    formulaLatex: 'PV = nRT',
     note: 'R = 0.0821 L·atm·mol⁻¹·K⁻¹ = 8.314 J·mol⁻¹·K⁻¹।',
   },
 ];
@@ -751,7 +682,7 @@ function DerivationTab() {
             <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.explanation}
             </p>
-            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
             <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -879,58 +810,66 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-        <p className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
-          বয়েলের সূত্র যাচাই (স্থির T = ৩০০ K, n = ১ mol)
-        </p>
-        <label className="block">
-          <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>চাপ (P) পরিবর্তন করুন</span>
-            <span className="font-mono">
-              P = {P.toFixed(1)} atm → V = {V.toFixed(2)} L (P×V = {kConst.toFixed(2)})
-            </span>
-          </div>
-          <input
-            type="range"
-            min={1.0}
-            max={5.0}
-            step={0.1}
-            value={P}
-            onChange={(e) => setP(Number(e.target.value))}
-            className="h-2.5 w-full cursor-pointer accent-sky-600"
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div>
+          <PracticalStepHeader
+            step={1}
+            title="পরীক্ষার মান ঠিক করুন"
+            hint="বয়েলের সূত্র যাচাই (স্থির T = ৩০০ K, n = ১ mol)"
           />
-        </label>
+          <label className="block">
+            <div className="mb-1 flex flex-wrap justify-between gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <span>চাপ (P) পরিবর্তন করুন</span>
+              <span className="font-mono">
+                P = {P.toFixed(1)} atm → V = {V.toFixed(2)} L (P×V = {kConst.toFixed(2)})
+              </span>
+            </div>
+            <input
+              type="range"
+              min={1.0}
+              max={5.0}
+              step={0.1}
+              value={P}
+              onChange={(e) => setP(Number(e.target.value))}
+              className="h-2.5 w-full cursor-pointer accent-sky-600"
+            />
+          </label>
+        </div>
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={addReading}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>রিডিং নিন</span>
-          </button>
-          <button
-            type="button"
-            onClick={fillSeries}
-            className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-          >
-            আদর্শ বক্ররেখা তৈরি করুন
-          </button>
-          <button
-            type="button"
-            onClick={() => setReadings([])}
-            className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>মুছুন</span>
-          </button>
+        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+          <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={addReading}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>রিডিং নিন</span>
+            </button>
+            <button
+              type="button"
+              onClick={fillSeries}
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            >
+              আদর্শ বক্ররেখা তৈরি করুন
+            </button>
+            <button
+              type="button"
+              onClick={() => setReadings([])}
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>রিসেট</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* P vs V hyperbola SVG */}
+      {/* Step 3: P vs V hyperbola SVG */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[380px]">
+        <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" />
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[320px]">
           {[1, 2, 3, 4, 5].map((pTick) => (
             <g key={pTick}>
               <line x1={padL} y1={toY(pTick)} x2={svgW - padR} y2={toY(pTick)} stroke="#94a3b8" strokeOpacity="0.22" strokeDasharray="3 3" />

@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 /* -------------------------------------------------------------------------- */
@@ -426,7 +427,7 @@ function VseprCanvas({ molecule, autoRotate }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 500 ? 310 : 350;
+      const nextHeight = nextWidth < 500 ? 250 : 340;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -759,6 +760,14 @@ function SimulationTab() {
         </button>
       </div>
 
+      <GuidedBanner
+        text={
+          mode === 'trends'
+            ? 'একটি ধর্ম (ব্যাসার্ধ, আয়নিকরণ শক্তি, ইলেকট্রন আসক্তি বা তড়িৎ ঋণাত্মকতা) বেছে পর্যায় সারণির যেকোনো মৌলে ট্যাপ করুন।'
+            : 'নিচের অণুগুলো নির্বাচন করে ত্রিমাত্রিক আকৃতি, সংকরায়ন ও মুক্তজোড় বিকর্ষণের ফলে বন্ধন কোণের পরিবর্তন দেখুন।'
+        }
+      />
+
       {mode === 'trends' ? (
         <div className="space-y-4">
           {/* Property Heatmap Selector */}
@@ -891,6 +900,30 @@ function SimulationTab() {
         </div>
       ) : (
         <div className="space-y-4">
+          <VseprCanvas molecule={selectedMol} autoRotate={autoRotate} />
+
+          {/* Readout pills right below Canvas */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <p className="text-[10.5px] text-slate-500 dark:text-slate-400">সংকরায়ন</p>
+              <p className="font-mono text-sm font-bold text-sky-700 dark:text-sky-300">{selectedMol.hyb}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <p className="text-[10.5px] text-slate-500 dark:text-slate-400">বন্ধন কোণ</p>
+              <p className="font-mono text-sm font-bold text-amber-700 dark:text-amber-300">{selectedMol.angle}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <p className="text-[10.5px] text-slate-500 dark:text-slate-400">আকৃতি</p>
+              <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{selectedMol.shape}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-center dark:border-slate-700 dark:bg-slate-800/80">
+              <p className="text-[10.5px] text-slate-500 dark:text-slate-400">bp / lp</p>
+              <p className="font-mono text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                {toBengaliNumber(selectedMol.bp)} / {toBengaliNumber(selectedMol.lp)}
+              </p>
+            </div>
+          </div>
+
           {/* Molecule selector */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {MOLECULES.map((m) => {
@@ -919,25 +952,12 @@ function SimulationTab() {
             })}
           </div>
 
-          <VseprCanvas molecule={selectedMol} autoRotate={autoRotate} />
-
           {/* Molecule info + rotation toggle */}
           <div className="grid gap-3 md:grid-cols-[1fr_auto]">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="flex flex-wrap items-center gap-2">
-                <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                  {selectedMol.name} ({selectedMol.formula})
-                </h4>
-                <span className="rounded-lg bg-sky-100 px-2 py-0.5 font-mono text-xs font-bold text-sky-800 dark:bg-sky-900/50 dark:text-sky-300">
-                  সংকরায়ন: {selectedMol.hyb}
-                </span>
-                <span className="rounded-lg bg-amber-100 px-2 py-0.5 font-mono text-xs font-bold text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
-                  কোণ: {selectedMol.angle}
-                </span>
-              </div>
-              <p className="mt-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                আকৃতি: {selectedMol.shape} · বন্ধনজোড় (bp): {toBengaliNumber(selectedMol.bp)} · মুক্তজোড় (lp): {toBengaliNumber(selectedMol.lp)}
-              </p>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                {selectedMol.name} ({selectedMol.formula})
+              </h4>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {selectedMol.repulsion}
               </p>
@@ -978,6 +998,7 @@ const STEPS = [
     explanation:
       'পরমাণুর ভেতরের শক্তিস্তরের ইলেকট্রনগুলো বাইরের ইলেকট্রনকে আংশিকভাবে আড়াল (shield) করে। ফলে যোজ্যতা ইলেকট্রন যে প্রকৃত আকর্ষণ অনুভব করে তা মোট প্রোটন সংখ্যা Z-এর চেয়ে কিছুটা কম হয়।',
     formulaHtml: 'Z<sub>eff</sub> = Z − σ',
+    formulaLatex: 'Z_{\\text{eff}} = Z - \\sigma',
     note: 'এখানে Z = পারমাণবিক সংখ্যা এবং σ = আবরণ বা শিল্ডিং ধ্রুবক (Shielding Constant)।',
   },
   {
@@ -986,6 +1007,7 @@ const STEPS = [
     explanation:
       'একই পর্যায়ে নতুন শক্তিস্তর যুক্ত হয় না, কিন্তু প্রতিটি ধাপে নিউক্লিয়াসে প্রোটন সংখ্যা ১ করে বাড়ে। ফলে Z_eff বৃদ্ধি পায় এবং ইলেকট্রনগুলো নিউক্লিয়াসের দিকে জোরালোভাবে টেনে আনা হয়।',
     formulaHtml: 'পর্যায়ে (→): r ↓ , IE ↑ , EA ↑ , EN ↑',
+    formulaLatex: '\\text{পর্যায়ে } (\\rightarrow):\\; r\\downarrow,\\; \\text{IE}\\uparrow,\\; \\text{EA}\\uparrow,\\; \\text{EN}\\uparrow',
     note: 'এ কারণে লিথিয়াম থেকে ফ্লোরিন পর্যন্ত আকার কমে ও তড়িৎ ঋণাত্মকতা বাড়ে।',
   },
   {
@@ -994,6 +1016,7 @@ const STEPS = [
     explanation:
       'গ্রুপে নিচে নামলে প্রতিবার একটি করে নতুন শক্তিস্তর যোগ হয় এবং শিল্ডিং (σ) বাড়ে। ফলে নিউক্লিয়াস ও শেষ স্তরের দূরত্ব দ্রুত বৃদ্ধি পায় ও আকর্ষণ বল দুর্বল হয়।',
     formulaHtml: 'গ্রুপে (↓): r ↑ , IE ↓ , EA ↓ , EN ↓',
+    formulaLatex: '\\text{গ্রুপে } (\\downarrow):\\; r\\uparrow,\\; \\text{IE}\\downarrow,\\; \\text{EA}\\downarrow,\\; \\text{EN}\\downarrow',
     note: 'তাই K-এর ব্যাসার্ধ (227 pm) Na (186 pm) ও Li (152 pm)-এর চেয়ে বড়।',
   },
   {
@@ -1002,6 +1025,7 @@ const STEPS = [
     explanation:
       'কেন্দ্রীয় পরমাণুর চারপাশে মোট বন্ধনজোড় (bp) ও মুক্তজোড় (lp) ইলেকট্রন জোড়ের যোগফল থেকে সংকরায়ন ও মৌলিক জ্যামিতি নির্ধারিত হয়।',
     formulaHtml: 'H = ½ (V + M − C + A) = σ-বন্ধন + মুক্তজোড় (lp)',
+    formulaLatex: 'H = \\frac{1}{2}(V + M - C + A) = \\sigma + \\text{lp}',
     note: 'H = 2 → sp (180°), H = 3 → sp² (120°), H = 4 → sp³ (109.5° আদর্শ)।',
   },
   {
@@ -1010,6 +1034,7 @@ const STEPS = [
     explanation:
       'মুক্তজোড় ইলেকট্রন কেবল একটি নিউক্লিয়াসের সাথে আবদ্ধ থাকায় বেশি স্থান দখল করে এবং বন্ধনজোড়ের চেয়ে অনেক শক্তিশালী বিকর্ষণ সৃষ্টি করে।',
     formulaHtml: 'lp–lp > lp–bp > bp–bp',
+    formulaLatex: '\\text{lp}\\text{--}\\text{lp} > \\text{lp}\\text{--}\\text{bp} > \\text{bp}\\text{--}\\text{bp}',
     note: 'প্রতিটি মুক্তজোড় যুক্ত হলে sp³ বন্ধন কোণ প্রায় ২.৫° করে কমে (109.5° → 107° → 104.5°)।',
   },
 ];
@@ -1072,7 +1097,7 @@ function DerivationTab() {
             <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.explanation}
             </p>
-            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
             <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -1200,89 +1225,98 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      {/* Period toggle + element chips */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <LineChart className="h-4 w-4 text-sky-500" aria-hidden="true" />
-            <span>Z বনাম আয়নিকরণ শক্তি লেখচিত্র ল্যাব</span>
+      {/* Step 1 & Step 2 */}
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div>
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <PracticalStepHeader
+              step={1}
+              title="পরীক্ষার মান ঠিক করুন"
+              hint="পর্যায় ও একটি মৌল নির্বাচন করুন"
+              className="mb-0"
+            />
+            <div className="flex gap-1.5">
+              {[2, 3].map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => switchPeriod(p)}
+                  className={`min-h-[36px] rounded-xl px-3 text-xs font-bold transition-colors ${
+                    period === p
+                      ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                      : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                  }`}
+                >
+                  {p === 2 ? 'পর্যায় ২ (Li → Ne)' : 'পর্যায় ৩ (Na → Ar)'}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex gap-1.5">
-            {[2, 3].map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => switchPeriod(p)}
-                className={`min-h-[36px] rounded-xl px-3 text-xs font-bold transition-colors ${
-                  period === p
-                    ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
-                    : 'bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-300'
-                }`}
-              >
-                {p === 2 ? 'পর্যায় ২ (Li → Ne)' : 'পর্যায় ৩ (Na → Ar)'}
-              </button>
-            ))}
+
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+            {periodElements.map((el) => {
+              const isRec = recorded.some((r) => r.z === el.z);
+              const isSel = el.z === pickedZ;
+              return (
+                <button
+                  key={el.z}
+                  type="button"
+                  onClick={() => setPickedZ(el.z)}
+                  className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border px-1 py-1.5 transition-colors ${
+                    isSel
+                      ? 'border-sky-500 bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:text-sky-100'
+                      : isRec
+                        ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-200'
+                        : 'border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                  }`}
+                >
+                  <span className="font-mono text-[9.5px] opacity-75">Z={el.z}</span>
+                  <span className="font-mono text-sm font-extrabold">{el.sym}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-          {periodElements.map((el) => {
-            const isRec = recorded.some((r) => r.z === el.z);
-            const isSel = el.z === pickedZ;
-            return (
-              <button
-                key={el.z}
-                type="button"
-                onClick={() => setPickedZ(el.z)}
-                className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border px-1 py-1.5 transition-colors ${
-                  isSel
-                    ? 'border-sky-500 bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:text-sky-100'
-                    : isRec
-                      ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-200'
-                      : 'border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
-                }`}
-              >
-                <span className="font-mono text-[9.5px] opacity-75">Z={el.z}</span>
-                <span className="font-mono text-sm font-extrabold">{el.sym}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => addReading(currentEl)}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>রিডিং নিন ({currentEl.sym})</span>
-          </button>
-          <button
-            type="button"
-            onClick={recordAll}
-            className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-          >
-            সবগুলো মৌল প্লট করুন
-          </button>
-          <button
-            type="button"
-            onClick={() => setRecorded([])}
-            className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>মুছুন</span>
-          </button>
+        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+          <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => addReading(currentEl)}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>রিডিং নিন ({currentEl.sym})</span>
+            </button>
+            <button
+              type="button"
+              onClick={recordAll}
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            >
+              সবগুলো মৌল প্লট করুন
+            </button>
+            <button
+              type="button"
+              onClick={() => setRecorded([])}
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>রিসেট</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Auto-plotted Zigzag SVG Graph */}
+      {/* Step 3: Auto-plotted Zigzag SVG Graph */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
-        <p className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-200">
-          Z বনাম প্রথম আয়নিকরণ শক্তি (kJ/mol) — {period === 2 ? 'Be > B ও N > O শীর্ষ চিহ্নিত' : 'Mg > Al ও P > S শীর্ষ চিহ্নিত'}
-        </p>
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint={`Z বনাম প্রথম আয়নিকরণ শক্তি (kJ/mol) — ${period === 2 ? 'Be > B ও N > O শীর্ষ চিহ্নিত' : 'Mg > Al ও P > S শীর্ষ চিহ্নিত'}`}
+        />
         <div className="overflow-x-auto">
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[380px]">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[320px]">
             {/* Gridlines */}
             {[0, 0.25, 0.5, 0.75, 1].map((f) => {
               const y = svgH - padB - f * (svgH - padT - padB);

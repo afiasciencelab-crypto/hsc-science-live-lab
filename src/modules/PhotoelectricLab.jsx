@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const HC_EV_NM = 1239.84193; // h*c in eV·nm
@@ -475,6 +476,7 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
+      <GuidedBanner text="ধাতব পাত নির্বাচন করে আপতিত আলোর তরঙ্গদৈর্ঘ্য (λ) ও তীব্রতা পরিবর্তন করুন — সূচন তরঙ্গদৈর্ঘ্যের কম হলেই ইলেকট্রন নির্গত হবে।" />
       {/* Metal Selector + Playback */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="ধাতব পাত নির্বাচন">
@@ -859,6 +861,11 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="ধাতব পাত ও আপতিত আলোর কম্পাঙ্ক (ν) নির্বাচন করুন।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             ভার্চুয়াল ব্যবহারিক: ν বনাম K_max লেখচিত্র ও সূচন কম্পাঙ্ক (ν₀)
@@ -877,7 +884,7 @@ function PracticalTab() {
                 setMetalId(m.id);
                 setRows([]);
               }}
-              className={`min-h-[36px] rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[40px] rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
                 metalId === m.id
                   ? 'border-blue-600 bg-blue-600 text-white dark:border-sky-500 dark:bg-sky-500 dark:text-slate-950'
                   : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200'
@@ -909,23 +916,35 @@ function PracticalTab() {
           />
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
-          <span className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
-            E = {formatNum(curE, 2)} eV • K_max = <strong className="text-emerald-700 dark:text-emerald-400">{formatNum(curKmax, 2)} eV</strong>
-          </span>
-          <button
-            type="button"
-            onClick={recordReading}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            রিডিং নিন
-          </button>
+        <div className="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-slate-700">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="প্রতিটি কম্পাঙ্কের জন্য সর্বোচ্চ গতিশক্তি (K_max) সারণিতে যোগ করুন।"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-900/60">
+            <span className="font-mono tabular-nums text-slate-700 dark:text-slate-200">
+              E = {formatNum(curE, 2)} eV • K_max = <strong className="text-emerald-700 dark:text-emerald-400">{formatNum(curKmax, 2)} eV</strong>
+            </span>
+            <button
+              type="button"
+              onClick={recordReading}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              রিডিং নিন
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint="ν বনাম K_max সরলরেখার মাধ্যমে সূচন কম্পাঙ্ক (ν₀) যাচাই করুন।"
+        />
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">পর্যবেক্ষণ ছক</h4>
           {rows.length > 0 && (
@@ -988,7 +1007,8 @@ function PracticalTab() {
         <h4 className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
           ν বনাম K_max লেখচিত্র (ঢাল = h, ছেদক = ν₀)
         </h4>
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full max-w-[480px]">
+        <div className="overflow-x-auto">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full min-w-[320px] max-w-[480px]">
           {[5, 10, 15, 20].map((nv) => (
             <g key={nv}>
               <line x1={mapX(nv)} y1={padT} x2={mapX(nv)} y2={padT + plotH} stroke={isDark ? '#334155' : '#e2e8f0'} />
@@ -1044,6 +1064,7 @@ function PracticalTab() {
             K_max (eV)
           </text>
         </svg>
+        </div>
       </div>
     </div>
   );

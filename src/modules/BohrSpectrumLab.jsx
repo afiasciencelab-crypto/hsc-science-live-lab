@@ -12,6 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const RYDBERG_M = 1.097373e7; // m⁻¹
@@ -175,7 +176,7 @@ function BohrCanvas({ simStateRef, isDark }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 500 ? 320 : 380;
+      const nextHeight = nextWidth < 500 ? 250 : 360;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -681,6 +682,11 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
+      <GuidedBanner text="নিচের যেকোনো শক্তি শোষণ বা বিকিরণ বোতামে ট্যাপ করে ইলেকট্রনের কক্ষপথ স্থানান্তর ও হাইড্রোজেনের বর্ণালি রেখা দেখুন।" />
+
+      {/* Bohr Atom HTML5 Canvas */}
+      <BohrCanvas simStateRef={simStateRef} isDark={isDark} />
+
       {/* Live Readout Strip */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
@@ -728,10 +734,7 @@ function SimulationTab() {
         </div>
       </div>
 
-      {/* Bohr Atom HTML5 Canvas */}
-      <BohrCanvas simStateRef={simStateRef} isDark={isDark} />
-
-      {/* Hydrogen Emission Spectrum Bar right below Canvas */}
+      {/* Hydrogen Emission Spectrum Bar right below Readouts */}
       <SpectrumBar activeTransitionId={physics.isEmission ? activeTransition.id : ''} />
 
       {/* Interactive Transition Buttons */}
@@ -818,6 +821,7 @@ function SimulationTab() {
         <div className="text-sm text-slate-700 dark:text-slate-300">
           <FormulaRenderer
             inline
+            latex={`\\frac{1}{\\lambda} = R_H\\left(\\frac{1}{${physics.n1}^2} - \\frac{1}{${physics.n2}^2}\\right)`}
             html={`1 / λ = R<sub>H</sub> (1 / ${toBengaliNumber(physics.n1)}<sup>2</sup> − 1 / ${toBengaliNumber(physics.n2)}<sup>2</sup>)`}
           />
           <span className="mx-2 text-slate-400">⇒</span>
@@ -845,6 +849,7 @@ const DERIVATION_STEPS = [
     explanation:
       'বোরের প্রস্তাবনা অনুযায়ী নিউক্লিয়াস ও ইলেকট্রনের মধ্যে স্থির বৈদ্যুতিক আকর্ষণ বলই প্রয়োজনীয় কেন্দ্রমুখী বল জোগায়। পাশাপাশি ইলেকট্রনের কৌণিক ভরবেগ h / 2π-এর পূর্ণ সংখ্যার গুণিতক।',
     formulaHtml: 'mv<sup>2</sup> / r = e<sup>2</sup> / r<sup>2</sup>  এবং  mvr = nh / (2π)',
+    formulaLatex: '\\frac{mv^2}{r} = \\frac{e^2}{r^2} ; mvr = \\frac{nh}{2\\pi}',
     note: 'CGS এককে হাইড্রোজেন (Z = 1) পরমাণুর জন্য প্রযোজ্য। SI এককে ডান পাশে 1 / (4πε₀) গুণ হয়।',
   },
   {
@@ -853,6 +858,7 @@ const DERIVATION_STEPS = [
     explanation:
       'দ্বিতীয় সমীকরণ থেকে বেগ v = nh / (2πmr) বের করে প্রথম সমীকরণে বসালে n-তম অনুমোদিত কক্ষপথের ব্যাসার্ধ পাওয়া যায়।',
     formulaHtml: 'r<sub>n</sub> = (n<sup>2</sup> h<sup>2</sup>) / (4π<sup>2</sup> m e<sup>2</sup>)',
+    formulaLatex: 'r_n = \\frac{n^2 h^2}{4\\pi^2 m e^2}',
     note: 'প্রথম কক্ষপথের (n = 1) ব্যাসার্ধই বোর ব্যাসার্ধ r₁ ≈ 0.529 Å।',
   },
   {
@@ -861,6 +867,7 @@ const DERIVATION_STEPS = [
     explanation:
       'মোট শক্তি Eₙ = গতিশক্তি (½mv²) + স্থিতিশক্তি (−e²/r) = −e² / (2rₙ)। এখন rₙ-এর মান বসালে কক্ষপথের নির্দিষ্ট শক্তির সমীকরণ পাওয়া যায়।',
     formulaHtml: 'E<sub>n</sub> = −(2π<sup>2</sup> m e<sup>4</sup>) / (n<sup>2</sup> h<sup>2</sup>) = −13.6 / n<sup>2</sup> eV',
+    formulaLatex: 'E_n = -\\frac{2\\pi^2 m e^4}{n^2 h^2} = -\\frac{13.6}{n^2}\\,\\text{eV}',
     note: 'ঋণাত্মক চিহ্ন বোঝায় ইলেকট্রনটি নিউক্লিয়াসের আকর্ষণে আবদ্ধ; n বাড়লে শক্তি বাড়ে (কম ঋণাত্মক হয়)।',
   },
   {
@@ -869,6 +876,7 @@ const DERIVATION_STEPS = [
     explanation:
       'ইলেকট্রন উচ্চ শক্তিস্তর n₂ থেকে নিম্ন শক্তিস্তর n₁-এ লাফ দিলে ΔE = E₂ − E₁ শক্তির একটি ফোটন বিকিরিত হয়, যার শক্তি ΔE = hν = hc / λ।',
     formulaHtml: 'hc / λ = E<sub>2</sub> − E<sub>1</sub> = (2π<sup>2</sup> m e<sup>4</sup> / h<sup>2</sup>)(1 / n<sub>1</sub><sup>2</sup> − 1 / n<sub>2</sub><sup>2</sup>)',
+    formulaLatex: '\\frac{hc}{\\lambda} = E_2 - E_1 = \\frac{2\\pi^2 m e^4}{h^2}\\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)',
     note: 'n₂ > n₁ হলে শক্তি বিকিরিত হয় (উৎসর্জন বর্ণালি) এবং n₁ → n₂ হলে শক্তি শোষিত হয়।',
   },
   {
@@ -877,6 +885,7 @@ const DERIVATION_STEPS = [
     explanation:
       'উভয় পক্ষকে hc দিয়ে ভাগ করে ধ্রুবক অংশটিকে রিডবার্গ ধ্রুবক R_H হিসেবে লিখলে হাইড্রোজেনের বর্ণালি রেখার তরঙ্গদৈর্ঘ্য নির্ণয়ের চূড়ান্ত সমীকরণ পাওয়া যায়।',
     formulaHtml: '1 / λ = R<sub>H</sub> (1 / n<sub>1</sub><sup>2</sup> − 1 / n<sub>2</sub><sup>2</sup>)',
+    formulaLatex: '\\frac{1}{\\lambda} = R_H\\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)',
     note: 'R_H = (2π² m e⁴) / (c h³) ≈ 1.097 × 10⁷ m⁻¹ (SI এককে R_H = m e⁴ / 8ε₀² c h³)।',
   },
 ];
@@ -942,7 +951,7 @@ function DerivationTab() {
             <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.explanation}
             </p>
-            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
             <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -1122,7 +1131,7 @@ function FlameTestCanvas({ selectedSalt, loopStage }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 500 ? 290 : 330;
+      const nextHeight = nextWidth < 500 ? 245 : 310;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -1463,10 +1472,11 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
-        <div className="mb-2.5 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-          <Flame className="h-4 w-4 text-orange-500" aria-hidden="true" />
-          <span>লবণ দ্রবণ নির্বাচন করুন (শিখা পরীক্ষা / Flame Test)</span>
-        </div>
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="শিখা পরীক্ষার জন্য একটি লবণ দ্রবণ নির্বাচন করুন"
+        />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {FLAME_SALTS.map((salt) => {
             const active = salt.id === selectedId;
@@ -1503,54 +1513,63 @@ function PracticalTab() {
       </div>
 
       {/* Animated Bunsen Burner */}
-      <FlameTestCanvas selectedSalt={selectedSalt} loopStage={loopStage} />
+      <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={2}
+          title="রিডিং সংগ্রহ করুন"
+          hint="দ্রবণে ডুবিয়ে শিখায় ধরুন এবং পর্যবেক্ষণ রেকর্ড করুন"
+        />
+        <FlameTestCanvas selectedSalt={selectedSalt} loopStage={loopStage} />
 
-      {/* Control Buttons */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <button
-          type="button"
-          onClick={handleDip}
-          className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-        >
-          ১. দ্রবণে ডোবান
-        </button>
-        <button
-          type="button"
-          onClick={handleHoldFlame}
-          className="min-h-[44px] rounded-xl bg-orange-600 px-3 text-xs font-bold text-white transition-colors hover:bg-orange-700 dark:bg-orange-500 dark:text-slate-950"
-        >
-          ২. শিখায় ধরুন
-        </button>
-        <button
-          type="button"
-          onClick={() => setLoopStage('idle')}
-          className="min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
-        >
-          শিখা থেকে সরান
-        </button>
-        <button
-          type="button"
-          onClick={handleRecordReading}
-          className="min-h-[44px] rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
-        >
-          রিডিং নিন
-        </button>
+        {/* Control Buttons */}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <button
+            type="button"
+            onClick={handleDip}
+            className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          >
+            ১. দ্রবণে ডোবান
+          </button>
+          <button
+            type="button"
+            onClick={handleHoldFlame}
+            className="min-h-[44px] rounded-xl bg-orange-600 px-3 text-xs font-bold text-white transition-colors hover:bg-orange-700 dark:bg-orange-500 dark:text-slate-950"
+          >
+            ২. শিখায় ধরুন
+          </button>
+          <button
+            type="button"
+            onClick={() => setLoopStage('idle')}
+            className="min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"
+          >
+            শিখা থেকে সরান
+          </button>
+          <button
+            type="button"
+            onClick={handleRecordReading}
+            className="min-h-[44px] rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+          >
+            রিডিং নিন
+          </button>
+        </div>
       </div>
 
       {/* Observation Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/80">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-700">
-          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-            পর্যবেক্ষণ সারণি ({toBengaliNumber(readings.length)}টি রিডিং)
-          </h4>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-700">
+          <PracticalStepHeader
+            step={3}
+            title={`পর্যবেক্ষণ সারণি ও গ্রাফ (${toBengaliNumber(readings.length)}টি রিডিং)`}
+            className="mb-0"
+          />
           {readings.length > 0 && (
             <button
               type="button"
               onClick={() => setReadings([])}
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>মুছুন</span>
+              <span>রিসেট</span>
             </button>
           )}
         </div>

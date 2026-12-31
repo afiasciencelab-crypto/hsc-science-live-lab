@@ -15,6 +15,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const PLANETS = [
@@ -621,7 +622,9 @@ function SimulationTab({ isDark }) {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
+    <div className="space-y-4">
+      <GuidedBanner text="আদিবেগ (v₀), নিক্ষেপণ কোণ (θ) ও গ্রহ নির্বাচন করে “নিক্ষেপ করুন” চাপুন — ৪৫° কোণে পাল্লা (R) সর্বোচ্চ হয়।" />
+      <div className="grid gap-6 lg:grid-cols-12">
       <div className="space-y-4 lg:col-span-7">
         <ProjectileCanvas
           v0={v0}
@@ -812,6 +815,7 @@ function SimulationTab({ isDark }) {
         <p className="mt-5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
           টিপস: ৩০° ও ৬০° কোণে একই বেগে নিক্ষেপ করে দেখুন—দুটি ক্ষেত্রেই পাল্লা (R) সমান হয়!
         </p>
+      </div>
       </div>
     </div>
   );
@@ -1103,6 +1107,11 @@ function PracticalTargetTab({ isDark }) {
 
       {/* Controls & Record */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="আদিবেগ (v₀) ও নিক্ষেপণ কোণ (θ) ঠিক করে টার্গেট ভেদের চেষ্টা করুন।"
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <div className="flex justify-between text-sm">
@@ -1147,38 +1156,50 @@ function PracticalTargetTab({ isDark }) {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={handleFire}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-500"
-          >
-            <Crosshair className="h-4 w-4" aria-hidden="true" />
-            <span>টার্গেটে নিক্ষেপ</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleRecord}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-500"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>রিডিং নিন</span>
-          </button>
-          {readings.length > 0 && (
+        <div className="mt-5 border-t border-slate-200/80 pt-4 dark:border-slate-800">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="নিক্ষেপ করে ফলাফল দেখুন এবং মানগুলো সারণিতে রেকর্ড করুন।"
+          />
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => setReadings([])}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              onClick={handleFire}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-500"
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-              <span>টেবিল পরিষ্কার</span>
+              <Crosshair className="h-4 w-4" aria-hidden="true" />
+              <span>টার্গেটে নিক্ষেপ</span>
             </button>
-          )}
+            <button
+              type="button"
+              onClick={handleRecord}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-sky-600 px-5 py-2 text-sm font-semibold text-white hover:bg-sky-500"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>রিডিং নিন</span>
+            </button>
+            {readings.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setReadings([])}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <span>টেবিল পরিষ্কার</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Live θ vs R Graph */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint="কোণ (θ) বনাম পাল্লা (R) লেখচিত্র ও পর্যবেক্ষণ ছক।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-50">
             θ বনাম পাল্লা (R) লেখচিত্র

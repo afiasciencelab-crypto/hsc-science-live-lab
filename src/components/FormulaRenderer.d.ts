@@ -1,7 +1,9 @@
 export interface FormulaRendererProps {
-  html: string;
+  latex?: string;
+  html?: string;
   label?: string;
   inline?: boolean;
+  display?: boolean;
   className?: string;
 }
 

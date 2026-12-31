@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const G = 6.674e-11; // N·m²/kg²
@@ -609,6 +610,7 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
+      <GuidedBanner text="উৎক্ষেপণ বেগ (v) ও উচ্চতা (h) নির্ধারণ করে “উৎক্ষেপণ করুন” চাপুন — ১১.২ km/s বেগে উপগ্রহ পৃথিবী ছেড়ে চলে যাবে।" />
       {/* Top Action Bar */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <button
@@ -977,6 +979,11 @@ function PracticalTab() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={1}
+          title="পরীক্ষার মান ঠিক করুন"
+          hint="উপগ্রহের উচ্চতা (h) নির্বাচন করুন অথবা LEO/MEO/GEO প্রিসেট ব্যবহার করুন।"
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             ভার্চুয়াল ব্যবহারিক: কেপলারের ৩য় সূত্র যাচাই (T² / r³ = ধ্রুবক)
@@ -1007,38 +1014,50 @@ function PracticalTab() {
           />
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          {[
-            { label: 'LEO (400 km)', h: 400 },
-            { label: 'MEO (20,200 km)', h: 20200 },
-            { label: 'GEO (35,786 km)', h: 35786 },
-          ].map((preset) => (
-            <button
-              key={preset.h}
-              type="button"
-              onClick={() => {
-                setAltKm(preset.h);
-                addReading(preset.h);
-              }}
-              className="min-h-[38px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
-            >
-              {preset.label} + রিডিং
-            </button>
-          ))}
+        <div className="mt-4 border-t border-slate-200/80 pt-3.5 dark:border-slate-700">
+          <PracticalStepHeader
+            step={2}
+            title="রিডিং সংগ্রহ করুন"
+            hint="প্রিসেট অথবা “রিডিং নিন” বাটনে চেপে কক্ষপথের তথ্য সারণিতে যোগ করুন।"
+          />
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: 'LEO (400 km)', h: 400 },
+              { label: 'MEO (20,200 km)', h: 20200 },
+              { label: 'GEO (35,786 km)', h: 35786 },
+            ].map((preset) => (
+              <button
+                key={preset.h}
+                type="button"
+                onClick={() => {
+                  setAltKm(preset.h);
+                  addReading(preset.h);
+                }}
+                className="min-h-[40px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+              >
+                {preset.label} + রিডিং
+              </button>
+            ))}
 
-          <button
-            type="button"
-            onClick={() => addReading(altKm)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            রিডিং নিন
-          </button>
+            <button
+              type="button"
+              onClick={() => addReading(altKm)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer dark:bg-sky-500 dark:text-slate-950"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              রিডিং নিন
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/70">
+        <PracticalStepHeader
+          step={3}
+          title="পর্যবেক্ষণ সারণি ও গ্রাফ"
+          hint="T²/r³ অনুপাতের ধ্রুব মান ও মূলবিন্দুগামী সরলরেখা যাচাই করুন।"
+        />
         <div className="mb-3 flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">পর্যবেক্ষণ ছক</h4>
           {rows.length > 0 && (
@@ -1103,7 +1122,8 @@ function PracticalTab() {
         <h4 className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
           r³ বনাম T² লেখচিত্র (মূলবিন্দুগামী সরলরেখা)
         </h4>
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full max-w-[480px]">
+        <div className="overflow-x-auto">
+          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="mx-auto block w-full min-w-[320px] max-w-[480px]">
           {[0.25, 0.5, 0.75, 1].map((f) => {
             const gx = padL + f * plotW;
             const gy = padT + (1 - f) * plotH;
@@ -1206,6 +1226,7 @@ function PracticalTab() {
             T² (×10⁸ s²)
           </text>
         </svg>
+        </div>
       </div>
     </div>
   );

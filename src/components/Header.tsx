@@ -87,9 +87,9 @@ function SearchResultsDropdown({ query, results, onPick }: SearchResultsDropdown
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 truncate font-mono text-xs text-sky-700 dark:text-sky-300">
-                      <FormulaText html={topic.formulaHtml} />
-                    </p>
+                    <div className="formula-scroll-area mt-1 max-w-full overflow-x-auto text-xs text-sky-700 dark:text-sky-300">
+                      <FormulaText latex={topic.formulaLatex} html={topic.formulaHtml} />
+                    </div>
                   </div>
                   <ChevronRight
                     className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500"

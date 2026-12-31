@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
+import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { toBengaliNumber } from '../data/subjects';
 
 const ANODES = [
@@ -91,7 +92,7 @@ function GalvanicCanvas({ anode, cathode, cAnode, cCathode, eCell, isDark }) {
     const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const nextWidth = Math.max(280, Math.floor(rect.width));
-      const nextHeight = nextWidth < 520 ? 310 : 350;
+      const nextHeight = nextWidth < 520 ? 255 : 330;
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (nextWidth === width && nextHeight === height && nextDpr === dpr) return;
       width = nextWidth;
@@ -129,8 +130,8 @@ function GalvanicCanvas({ anode, cathode, cAnode, cCathode, eCell, isDark }) {
       const leftCx = width * 0.25;
       const rightCx = width * 0.75;
       const bw = Math.min(165, width * 0.34);
-      const bh = height - 185;
-      const bTop = height - bh - 48;
+      const bh = Math.max(76, height - 158);
+      const bTop = height - bh - 38;
       const liqTop = bTop + bh * 0.24;
       const liqH = bTop + bh - liqTop;
 
@@ -348,15 +349,26 @@ function SimulationTab() {
 
   return (
     <div className="space-y-4">
+      <GuidedBanner text="অ্যানোড ও ক্যাথোড ধাতু এবং আয়নের ঘনমাত্রা বদলে নার্নস্ট সমীকরণ অনুযায়ী কোষ বিভব (Ecell) ও ইলেকট্রন প্রবাহ দেখুন।" />
+
+      <GalvanicCanvas
+        anode={anode}
+        cathode={cathode}
+        cAnode={cAnode}
+        cCathode={cCathode}
+        eCell={eCell}
+        isDark={isDark}
+      />
+
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">কোষ বিভব (E_cell)</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">কোষ বিভব (Ecell)</p>
           <p className="font-mono text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatBn(eCell, 3)} V
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80">
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">প্রমাণ বিভব (E°_cell)</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">প্রমাণ বিভব (E°cell)</p>
           <p className="font-mono text-base font-bold tabular-nums text-slate-900 dark:text-white">
             {formatBn(e0, 2)} V
           </p>
@@ -374,15 +386,6 @@ function SimulationTab() {
           </p>
         </div>
       </div>
-
-      <GalvanicCanvas
-        anode={anode}
-        cathode={cathode}
-        cAnode={cAnode}
-        cCathode={cCathode}
-        eCell={eCell}
-        isDark={isDark}
-      />
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
@@ -469,6 +472,7 @@ const STEPS = [
     title: 'অর্ধকোষ বিক্রিয়া (জারণ ও বিজারণ)',
     explanation: 'অ্যানোডে (বামে) ধাতু ইলেকট্রন ছেড়ে জারিত হয় এবং ক্যাথোডে (ডানে) দ্রবণের আয়ন ইলেকট্রন গ্রহণ করে বিজারিত হয়।',
     formulaHtml: 'Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>  |  Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu',
+    formulaLatex: '\\text{Zn} \\rightarrow \\text{Zn}^{2+} + 2e^- ; \\text{Cu}^{2+} + 2e^- \\rightarrow \\text{Cu}',
     note: 'ইলেকট্রন সর্বদা বহিঃস্থ তার দিয়ে অ্যানোড থেকে ক্যাথোডে যায়।',
   },
   {
@@ -476,6 +480,7 @@ const STEPS = [
     title: 'কোষ সংকেত (Cell Notation)',
     explanation: 'আন্তর্জাতিক IUPAC নিয়ম অনুযায়ী বামে অ্যানোড, মাঝে দুটি খাড়া রেখা (|| = লবণ সেতু) এবং ডানে ক্যাথোড লেখা হয়।',
     formulaHtml: 'Zn(s) | Zn<sup>2+</sup>(aq) || Cu<sup>2+</sup>(aq) | Cu(s)',
+    formulaLatex: '\\text{Zn}(s)\\,\\mid\\,\\text{Zn}^{2+}(aq)\\,\\Vert\\,\\text{Cu}^{2+}(aq)\\,\\mid\\,\\text{Cu}(s)',
     note: 'একক খাড়া রেখা (|) দশা সীমানা বোঝায়।',
   },
   {
@@ -483,6 +488,7 @@ const STEPS = [
     title: 'প্রমাণ কোষ বিভব (E°_cell)',
     explanation: '২৫°C তাপমাত্রা ও ১ M ঘনমাত্রায় অ্যানোডের জারণ বিভব ও ক্যাথোডের বিজারণ বিভবের যোগফলই প্রমাণ কোষ বিভব।',
     formulaHtml: 'E°<sub>cell</sub> = E°<sub>ox</sub>(anode) + E°<sub>red</sub>(cathode)',
+    formulaLatex: 'E^\\circ_{\\text{cell}} = E^\\circ_{\\text{ox}}(\\text{anode}) + E^\\circ_{\\text{red}}(\\text{cathode})',
     note: 'ড্যানিয়েল কোষে: E° = (+0.76) + (+0.34) = +1.10 V।',
   },
   {
@@ -490,6 +496,7 @@ const STEPS = [
     title: 'নার্নস্ট সমীকরণ (যে কোনো তাপমাত্রায়)',
     explanation: 'আয়নের ঘনমাত্রা ১ M না হলে মুক্ত শক্তির পরিবর্তন (ΔG = ΔG° + RT ln Q) থেকে নার্নস্ট সমীকরণ পাওয়া যায়।',
     formulaHtml: 'E<sub>cell</sub> = E°<sub>cell</sub> − (RT / nF) ln Q',
+    formulaLatex: 'E_{\\text{cell}} = E^\\circ_{\\text{cell}} - \\frac{RT}{nF}\\ln Q',
     note: 'এখানে Q = [অ্যানোড আয়ন] / [ক্যাথোড আয়ন] এবং n = বিনিময়কৃত ইলেকট্রন সংখ্যা।',
   },
   {
@@ -497,6 +504,7 @@ const STEPS = [
     title: '২৫°C তাপমাত্রায় ব্যবহারিক নার্নস্ট সমীকরণ',
     explanation: 'T = 298 K, R = 8.314, F = 96500 C বসিয়ে প্রাকৃতিক লগ (ln) কে সাধারণ লগ (log₁₀)-এ রূপান্তর করলে পাওয়া যায়:',
     formulaHtml: 'E<sub>cell</sub> = E°<sub>cell</sub> − (0.0592 / n) log<sub>10</sub>([Anode] / [Cathode])',
+    formulaLatex: 'E_{\\text{cell}} = E^\\circ_{\\text{cell}} - \\frac{0.0592}{n}\\log_{10}\\!\\left(\\frac{[\\text{Anode}]}{[\\text{Cathode}]}\\right)',
     note: 'ক্যাথোড আয়নের ঘনমাত্রা বাড়ালে বা অ্যানোড আয়নের ঘনমাত্রা কমালে E_cell বৃদ্ধি পায়।',
   },
 ];
@@ -559,7 +567,7 @@ function DerivationTab() {
             <p className="mb-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.explanation}
             </p>
-            <FormulaRenderer html={item.formulaHtml} label="" className="py-3.5" />
+            <FormulaRenderer latex={item.formulaLatex} html={item.formulaHtml} label="" className="py-3.5" />
             <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">{item.note}</p>
           </div>
         ))}
@@ -680,58 +688,66 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
-        <p className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
-          ড্যানিয়েল কোষ নার্নস্ট যাচাই ([Cu²⁺] = ১.০ M স্থির)
-        </p>
-        <label className="block">
-          <div className="mb-1 flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>[Zn²⁺] ঘনমাত্রা পরিবর্তন করুন</span>
-            <span className="font-mono">
-              {cZn.toFixed(2)} M · log Q = {logQ.toFixed(2)} → E = {eCell.toFixed(3)} V
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0.01}
-            max={2.0}
-            step={0.01}
-            value={cZn}
-            onChange={(e) => setCZn(Number(e.target.value))}
-            className="h-2.5 w-full cursor-pointer accent-emerald-600"
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/80">
+        <div>
+          <PracticalStepHeader
+            step={1}
+            title="পরীক্ষার মান ঠিক করুন"
+            hint="ড্যানিয়েল কোষ নার্নস্ট যাচাই ([Cu²⁺] = ১.০ M স্থির)"
           />
-        </label>
+          <label className="block">
+            <div className="mb-1 flex flex-wrap justify-between gap-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <span>[Zn²⁺] ঘনমাত্রা পরিবর্তন করুন</span>
+              <span className="font-mono">
+                {cZn.toFixed(2)} M · log Q = {logQ.toFixed(2)} → E = {eCell.toFixed(3)} V
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0.01}
+              max={2.0}
+              step={0.01}
+              value={cZn}
+              onChange={(e) => setCZn(Number(e.target.value))}
+              className="h-2.5 w-full cursor-pointer accent-emerald-600"
+            />
+          </label>
+        </div>
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={addReading}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>রিডিং নিন</span>
-          </button>
-          <button
-            type="button"
-            onClick={fillIdeal}
-            className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
-          >
-            আদর্শ সরলরেখা প্লট করুন
-          </button>
-          <button
-            type="button"
-            onClick={() => setReadings([])}
-            className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>মুছুন</span>
-          </button>
+        <div className="border-t border-slate-100 pt-3 dark:border-slate-700/70">
+          <PracticalStepHeader step={2} title="রিডিং সংগ্রহ করুন" />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={addReading}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>রিডিং নিন</span>
+            </button>
+            <button
+              type="button"
+              onClick={fillIdeal}
+              className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+            >
+              আদর্শ সরলরেখা প্লট করুন
+            </button>
+            <button
+              type="button"
+              onClick={() => setReadings([])}
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:text-slate-400"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>রিসেট</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* SVG Nernst line */}
+      {/* Step 3: SVG Nernst line */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900">
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[380px]">
+        <PracticalStepHeader step={3} title="পর্যবেক্ষণ সারণি ও গ্রাফ" />
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full min-w-[320px]">
           {[1.08, 1.1, 1.12, 1.14, 1.16].map((ev) => (
             <g key={ev}>
               <line x1={padL} y1={toY(ev)} x2={svgW - padR} y2={toY(ev)} stroke="#94a3b8" strokeOpacity="0.22" strokeDasharray="3 3" />

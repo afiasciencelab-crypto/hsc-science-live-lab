@@ -74,11 +74,13 @@ function FormulaCard({ topic, paperId, onOpenTopic, isBookmarked, onToggleBookma
           </button>
         </div>
 
-        <div className="mt-3 overflow-x-auto rounded-lg bg-slate-50 px-3 py-2.5 text-center dark:bg-slate-950/70">
+        <div className="formula-scroll-area mt-3 w-full max-w-full overflow-x-auto rounded-lg bg-slate-50 px-3 py-2.5 text-center dark:bg-slate-950/70">
           <FormulaRenderer
+            latex={topic.formulaLatex}
             html={topic.formulaHtml}
             inline
-            className="inline-block whitespace-nowrap text-[15px] font-semibold text-slate-900 dark:text-slate-50 sm:text-base"
+            display
+            className="mx-auto flex min-w-fit flex-col items-center justify-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-50 sm:text-[15px]"
           />
         </div>
 

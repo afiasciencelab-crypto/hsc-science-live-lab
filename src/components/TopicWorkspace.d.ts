@@ -5,7 +5,8 @@ export interface TopicWorkspaceProps {
   topic: TopicWithContext;
   onBack: () => void;
   onSelectSubject: (subjectId: SubjectId) => void;
-  onOpenSolvedExamples?: (topicId: string) => void;
+  onOpenSolvedExamples?: (topicId?: string | null) => void;
+  onOpenReverseSolver?: (topicOrSolverId?: string | null) => void;
   simulationFocusNonce?: number;
 }
 

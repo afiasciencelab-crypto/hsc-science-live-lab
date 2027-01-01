@@ -73,6 +73,18 @@ export const physicsSyllabus = [
             hasLiveLab: true,
           },
           {
+            id: 'vector-triangle-polygon-law',
+            title: 'ভেক্টরের ত্রিভুজ ও বহুভুজ সূত্র',
+            formulaHtml: 'R⃗ = A⃗ + B⃗  |  ∑Fx = 0, ∑Fy = 0',
+            formulaLatex: "\\vec{R} = \\vec{A} + \\vec{B} | \\sum F_x = 0, \\sum F_y = 0",
+            shortDesc: 'ভেক্টরের ত্রিভুজ সূত্র এবং বহুভুজ সূত্রের সাহায্যে লব্ধি নির্ণয় এবং বন্ধ বহুভুজে সাম্যাবস্থা (R=0) ল্যাব।',
+            variables: [
+              { symbol: 'A', name: 'প্রথম ভেক্টর', unit: 'unit', min: 1, max: 10, defaultVal: 4 },
+              { symbol: 'B', name: 'দ্বিতীয় ভেক্টর', unit: 'unit', min: 1, max: 10, defaultVal: 3 },
+            ],
+            hasLiveLab: true,
+          },
+          {
             id: 'parallelogram-law-vectors',
             title: 'ভেক্টরের যোগ-বিয়োগ ও সামান্তরিক সূত্র',
             formulaHtml: 'R = √(P<sup>2</sup> + Q<sup>2</sup> + 2PQ cos α)  |  |P − Q|',

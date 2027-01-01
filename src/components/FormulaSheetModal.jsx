@@ -7,6 +7,7 @@ import {
   FlaskConical,
   Search,
   Star,
+  Wand2,
   X,
 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
@@ -36,6 +37,7 @@ function FormulaCard({
   pastelIndex = 0,
   onOpenTopic,
   onOpenSolved,
+  onOpenSolver,
   isBookmarked,
   onToggleBookmark,
 }) {
@@ -145,6 +147,17 @@ function FormulaCard({
         </button>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {onOpenSolver && (
+            <button
+              type="button"
+              onClick={() => onOpenSolver(topic.id)}
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-sky-200/80 bg-sky-50/85 px-2.5 text-xs font-bold text-sky-900 transition-colors hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-sky-400/30 dark:bg-sky-500/20 dark:text-sky-100 dark:hover:bg-sky-500/30"
+            >
+              <Wand2 className="h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-300" aria-hidden="true" />
+              <span className="whitespace-nowrap">চলক সলভার</span>
+            </button>
+          )}
+
           {onOpenSolved && (
             <button
               type="button"
@@ -177,6 +190,7 @@ export function FormulaSheetModal({
   onClose,
   onSelectTopic,
   onOpenSolvedExamples,
+  onOpenReverseSolver,
 }) {
   const { isBookmarked, toggleBookmark, bookmarkedTopics } = useProgress();
   const [selectedFilter, setSelectedFilter] = useState('all');
@@ -453,6 +467,7 @@ export function FormulaSheetModal({
                                 onToggleBookmark={toggleBookmark}
                                 onOpenTopic={handleOpenTopic}
                                 onOpenSolved={onOpenSolvedExamples}
+                                onOpenSolver={onOpenReverseSolver}
                               />
                             ))}
                           </div>

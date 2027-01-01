@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Flame,
+  Sparkles,
   Star,
   Table2,
 } from 'lucide-react';
@@ -19,8 +21,8 @@ import {
 } from '../data/syllabusData';
 import { SUBJECTS, toBengaliNumber, type SubjectId, type SubjectItem } from '../data/subjects';
 import type { ChemistryRefTab } from './ChemistryReferenceModal';
-import { FormulaRenderer } from './FormulaRenderer';
 import { FormulaText } from './FormulaText';
+import { ProgressRing } from './ProgressRing';
 import { QUIZ_QUESTION_COUNT } from './QuickQuizModal';
 import {
   ChapterIcon,
@@ -31,6 +33,7 @@ import {
 interface DashboardProps {
   selectedSubjectId: SubjectId | null;
   onSelectSubject: (subjectId: SubjectId | null) => void;
+  onSelectChapter?: (subjectId: SubjectId, chapterId: string) => void;
   onBackFromSubject?: () => void;
   onSelectTopic: (topicId: string) => void;
   onOpenFormulaSheet: () => void;
@@ -41,7 +44,7 @@ interface DashboardProps {
 
 const DASHBOARD_GRID_THEMES: Record<
   string,
-  { card: string; iconWrap: string; badge: string; accent: string; bar: string }
+  { card: string; iconWrap: string; badge: string; accent: string; bar: string; ring: string }
 > = {
   'physics-1': {
     card: 'bg-sky-50/80 border-sky-200/80 hover:border-sky-400/80 dark:bg-sky-950/45 dark:border-sky-400/25 dark:hover:border-sky-400/55',
@@ -49,6 +52,7 @@ const DASHBOARD_GRID_THEMES: Record<
     badge: 'bg-sky-100/90 text-sky-900 dark:bg-sky-500/25 dark:text-sky-100',
     accent: 'text-sky-800 dark:text-sky-300',
     bar: 'bg-sky-600 dark:bg-sky-400',
+    ring: 'text-sky-600 dark:text-sky-400',
   },
   'physics-2': {
     card: 'bg-indigo-50/80 border-indigo-200/80 hover:border-indigo-400/80 dark:bg-indigo-950/45 dark:border-indigo-400/25 dark:hover:border-indigo-400/55',
@@ -56,6 +60,7 @@ const DASHBOARD_GRID_THEMES: Record<
     badge: 'bg-indigo-100/90 text-indigo-900 dark:bg-indigo-500/25 dark:text-indigo-100',
     accent: 'text-indigo-800 dark:text-indigo-300',
     bar: 'bg-indigo-600 dark:bg-indigo-400',
+    ring: 'text-indigo-600 dark:text-indigo-400',
   },
   'chemistry-1': {
     card: 'bg-emerald-50/80 border-emerald-200/80 hover:border-emerald-400/80 dark:bg-emerald-950/40 dark:border-emerald-400/25 dark:hover:border-emerald-400/55',
@@ -63,6 +68,7 @@ const DASHBOARD_GRID_THEMES: Record<
     badge: 'bg-emerald-100/90 text-emerald-900 dark:bg-emerald-500/25 dark:text-emerald-100',
     accent: 'text-emerald-800 dark:text-emerald-300',
     bar: 'bg-emerald-600 dark:bg-emerald-400',
+    ring: 'text-emerald-600 dark:text-emerald-400',
   },
   'chemistry-2': {
     card: 'bg-amber-50/80 border-amber-200/80 hover:border-amber-400/80 dark:bg-amber-950/40 dark:border-amber-400/25 dark:hover:border-amber-400/55',
@@ -70,6 +76,7 @@ const DASHBOARD_GRID_THEMES: Record<
     badge: 'bg-amber-100/90 text-amber-900 dark:bg-amber-500/25 dark:text-amber-100',
     accent: 'text-amber-800 dark:text-amber-300',
     bar: 'bg-amber-600 dark:bg-amber-400',
+    ring: 'text-amber-600 dark:text-amber-400',
   },
   'formula-sheet': {
     card: 'bg-violet-50/80 border-violet-200/80 hover:border-violet-400/80 dark:bg-violet-950/40 dark:border-violet-400/25 dark:hover:border-violet-400/55',
@@ -77,6 +84,7 @@ const DASHBOARD_GRID_THEMES: Record<
     badge: 'bg-violet-100/90 text-violet-900 dark:bg-violet-500/25 dark:text-violet-100',
     accent: 'text-violet-800 dark:text-violet-300',
     bar: 'bg-violet-600 dark:bg-violet-400',
+    ring: 'text-violet-600 dark:text-violet-400',
   },
   'quiz-challenge': {
     card: 'bg-rose-50/80 border-rose-200/80 hover:border-rose-400/80 dark:bg-rose-950/40 dark:border-rose-400/25 dark:hover:border-rose-400/55',
@@ -84,6 +92,7 @@ const DASHBOARD_GRID_THEMES: Record<
     badge: 'bg-rose-100/90 text-rose-900 dark:bg-rose-500/25 dark:text-rose-100',
     accent: 'text-rose-800 dark:text-rose-300',
     bar: 'bg-rose-600 dark:bg-rose-400',
+    ring: 'text-rose-600 dark:text-rose-400',
   },
   'periodic-elements': {
     card: 'bg-teal-50/80 border-teal-200/80 hover:border-teal-400/80 dark:bg-teal-950/40 dark:border-teal-400/25 dark:hover:border-teal-400/55',
@@ -91,6 +100,7 @@ const DASHBOARD_GRID_THEMES: Record<
     badge: 'bg-teal-100/90 text-teal-900 dark:bg-teal-500/25 dark:text-teal-100',
     accent: 'text-teal-800 dark:text-teal-300',
     bar: 'bg-teal-600 dark:bg-teal-400',
+    ring: 'text-teal-600 dark:text-teal-400',
   },
   'solved-examples': {
     card: 'bg-blue-50/80 border-blue-200/80 hover:border-blue-400/80 dark:bg-blue-950/40 dark:border-blue-400/25 dark:hover:border-blue-400/55',
@@ -98,39 +108,26 @@ const DASHBOARD_GRID_THEMES: Record<
     badge: 'bg-blue-100/90 text-blue-900 dark:bg-blue-500/25 dark:text-blue-100',
     accent: 'text-blue-800 dark:text-blue-300',
     bar: 'bg-blue-600 dark:bg-blue-400',
+    ring: 'text-blue-600 dark:text-blue-400',
   },
 };
 
 function SubjectBrowserView({
   subject,
   onBack,
+  onSelectChapter,
   onSelectTopic,
   onOpenChemistryRef,
 }: {
   subject: SubjectItem;
   onBack: () => void;
+  onSelectChapter?: (subjectId: SubjectId, chapterId: string) => void;
   onSelectTopic: (topicId: string) => void;
   onOpenChemistryRef: (tab: ChemistryRefTab) => void;
 }) {
-  const { isCompleted, isBookmarked } = useProgress();
+  const { isCompleted } = useProgress();
   const paper = getPaperById(subject.id);
   const counts = getPaperCounts(subject.id);
-
-  // All chapters start collapsed by default
-  const [expandedChapters, setExpandedChapters] = useState<Set<string>>(() => new Set());
-
-  useEffect(() => {
-    setExpandedChapters(new Set());
-  }, [subject.id]);
-
-  const toggleChapter = (chapterId: string) => {
-    setExpandedChapters((prev) => {
-      const next = new Set(prev);
-      if (next.has(chapterId)) next.delete(chapterId);
-      else next.add(chapterId);
-      return next;
-    });
-  };
 
   const completedInPaper = paper
     ? paper.chapters.reduce(
@@ -212,116 +209,75 @@ function SubjectBrowserView({
         </div>
       )}
 
-      {/* Minimalist Collapsed Chapters List */}
-      <div className="space-y-2.5">
+      {/* 2-Column Illustrated Chapter Grid */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
         {paper?.chapters.map((chapter, chapterIdx) => {
-          const isExpanded = expandedChapters.has(chapter.id);
           const pastel = getChapterPastelTheme(chapterIdx);
+          const totalTopics = chapter.topics.length;
+          const completedCount = chapter.topics.filter((topic) => isCompleted(topic.id)).length;
+          const chapterPct = totalTopics > 0 ? Math.round((completedCount / totalTopics) * 100) : 0;
+          const liveLabCount = chapter.topics.filter((topic) => topic.hasLiveLab).length;
 
           return (
-            <div
+            <button
               key={chapter.id}
-              className={`overflow-hidden rounded-2xl border shadow-[0_6px_22px_rgba(15,23,42,0.05)] backdrop-blur-md transition-all dark:shadow-[0_8px_24px_rgba(0,0,0,0.38)] ${pastel.card}`}
+              type="button"
+              onClick={() => {
+                if (onSelectChapter) {
+                  onSelectChapter(subject.id, chapter.id);
+                } else if (chapter.topics[0]) {
+                  onSelectTopic(chapter.topics[0].id);
+                }
+              }}
+              className={`group glass-card flex flex-col justify-between rounded-2xl border p-3 text-center transition-all duration-150 hover:border-sky-400/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] dark:hover:border-sky-400/45 sm:p-4 ${pastel.card}`}
             >
-              <button
-                type="button"
-                onClick={() => toggleChapter(chapter.id)}
-                aria-expanded={isExpanded}
-                className="flex min-h-[60px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500 dark:hover:bg-white/5 sm:px-4 sm:py-3"
-              >
-                <div className="flex min-w-0 items-center gap-3">
+              <div className="flex flex-col items-center">
+                {/* Chapter Badge & Live indicator */}
+                <div className="flex w-full items-center justify-between gap-1">
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border backdrop-blur-md sm:h-11 sm:w-11 ${pastel.iconWrap}`}
+                    className={`inline-flex items-center rounded-lg border px-2 py-0.5 text-[10px] font-bold sm:text-[11px] ${pastel.badge}`}
                   >
-                    <ChapterIcon chapterId={chapter.id} className="h-7 w-7 sm:h-8 sm:w-8" />
+                    অধ্যায় {toBengaliNumber(chapter.chapterNumber)}
                   </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10.5px] font-bold ${pastel.badge}`}
-                      >
-                        অধ্যায় {toBengaliNumber(chapter.chapterNumber)}
-                      </span>
-                      <span className="text-[11.5px] font-semibold text-slate-700 dark:text-slate-200">
-                        {toBengaliNumber(chapter.topics.length)}টি পাঠ
-                      </span>
-                    </div>
-                    <h3 className="font-display mt-0.5 whitespace-normal text-[14.5px] font-bold leading-snug text-slate-900 dark:text-white sm:text-base">
-                      {chapter.title}
-                    </h3>
-                  </div>
+                  {liveLabCount > 0 && (
+                    <span className="rounded-md bg-emerald-600/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/25 dark:text-emerald-200">
+                      {toBengaliNumber(liveLabCount)} লাইভ
+                    </span>
+                  )}
                 </div>
-                {isExpanded ? (
-                  <ChevronDown
-                    className="h-4.5 w-4.5 shrink-0 text-slate-800 dark:text-slate-100"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <ChevronRight
-                    className="h-4.5 w-4.5 shrink-0 text-slate-700 dark:text-slate-200"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
 
-              {isExpanded && (
-                <div className="space-y-2 border-t border-slate-300/45 bg-white/45 p-2.5 dark:border-white/10 dark:bg-slate-950/35 sm:p-3.5">
-                  {chapter.topics.map((topic) => {
-                    const completed = isCompleted(topic.id);
-                    const bookmarked = isBookmarked(topic.id);
-                    return (
-                      <button
-                        key={topic.id}
-                        type="button"
-                        onClick={() => onSelectTopic(topic.id)}
-                        className="group glass-card flex w-full flex-col gap-2 rounded-xl p-3 text-left transition-all hover:border-sky-400/75 hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:border-sky-400/45 dark:hover:bg-slate-900/85 sm:p-3.5"
-                      >
-                        <div className="flex items-center justify-between gap-2.5">
-                          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                            {completed && (
-                              <CheckCircle2
-                                className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
-                                aria-label="সম্পন্ন"
-                              />
-                            )}
-                            <span className="text-[14px] font-bold leading-snug text-slate-900 dark:text-white sm:text-[15px]">
-                              {topic.title}
-                            </span>
-                            {bookmarked && (
-                              <Star
-                                className="h-3.5 w-3.5 shrink-0 fill-amber-500 text-amber-500"
-                                aria-label="সংরক্ষিত"
-                              />
-                            )}
-                            {topic.hasLiveLab && (
-                              <span className="rounded-md bg-emerald-600/15 px-1.5 py-0.5 text-[10.5px] font-bold text-emerald-800 dark:bg-emerald-500/25 dark:text-emerald-200">
-                                লাইভ
-                              </span>
-                            )}
-                          </div>
+                {/* Top-center Illustrated SVG Icon */}
+                <span
+                  className={`mt-2.5 flex h-13 w-13 items-center justify-center rounded-2xl border shadow-xs backdrop-blur-md transition-transform duration-150 group-hover:scale-105 sm:mt-3 sm:h-15 sm:w-15 ${pastel.iconWrap}`}
+                >
+                  <ChapterIcon chapterId={chapter.id} className="h-9 w-9 sm:h-11 sm:w-11" />
+                </span>
 
-                          <ArrowRight
-                            className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${pastel.accent}`}
-                            aria-hidden="true"
-                          />
-                        </div>
+                {/* Bold Bengali Chapter Title */}
+                <h3 className="font-display mt-2.5 line-clamp-2 text-[13.5px] font-bold leading-snug text-slate-900 dark:text-white sm:text-[15px]">
+                  {chapter.title}
+                </h3>
+                <p className="mt-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                  {toBengaliNumber(totalTopics)}টি পাঠ
+                </p>
+              </div>
 
-                        {/* Clean KaTeX Formula Strip */}
-                        <div className="w-full rounded-lg border border-white/80 bg-white/80 px-2.5 py-1.5 text-center shadow-xs dark:border-white/10 dark:bg-slate-900/70">
-                          <FormulaRenderer
-                            latex={topic.formulaLatex}
-                            html={topic.formulaHtml}
-                            inline
-                            display
-                            className="justify-center text-[13px] font-semibold text-slate-900 dark:text-white sm:text-sm"
-                          />
-                        </div>
-                      </button>
-                    );
-                  })}
+              {/* Crisp Thin Progress Bar */}
+              <div className="mt-3 w-full border-t border-slate-900/10 pt-2 text-left dark:border-white/12">
+                <div className="flex items-center justify-between gap-1 text-[10.5px] font-bold tabular-nums text-slate-700 dark:text-slate-200">
+                  <span>{toBengaliNumber(chapterPct)}% সম্পন্ন</span>
+                  <span className={pastel.accent}>
+                    {toBengaliNumber(completedCount)}/{toBengaliNumber(totalTopics)}
+                  </span>
                 </div>
-              )}
-            </div>
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/15">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${subject.accentBar}`}
+                    style={{ width: `${chapterPct}%` }}
+                  />
+                </div>
+              </div>
+            </button>
           );
         })}
       </div>
@@ -332,6 +288,7 @@ function SubjectBrowserView({
 export function Dashboard({
   selectedSubjectId,
   onSelectSubject,
+  onSelectChapter,
   onBackFromSubject,
   onSelectTopic,
   onOpenFormulaSheet,
@@ -339,7 +296,8 @@ export function Dashboard({
   onOpenChemistryRef,
   onOpenSolvedExamples,
 }: DashboardProps) {
-  const { completedTopics, bookmarkedTopics, isCompleted } = useProgress();
+  const { completedTopics, bookmarkedTopics, xp, dailyStreak, studentName, isCompleted } =
+    useProgress();
   const [showBookmarks, setShowBookmarks] = useState(false);
 
   const selectedSubject = SUBJECTS.find((item) => item.id === selectedSubjectId) ?? null;
@@ -349,6 +307,7 @@ export function Dashboard({
       <SubjectBrowserView
         subject={selectedSubject}
         onBack={() => (onBackFromSubject ? onBackFromSubject() : onSelectSubject(null))}
+        onSelectChapter={onSelectChapter}
         onSelectTopic={onSelectTopic}
         onOpenChemistryRef={onOpenChemistryRef}
       />
@@ -390,17 +349,29 @@ export function Dashboard({
               আফিয়া সায়েন্স ল্যাব
             </h1>
             <p className="mt-0.5 text-xs font-medium text-slate-700 dark:text-slate-200 sm:text-sm">
-              পদার্থবিজ্ঞান ও রসায়নের ইন্টার‍্যাক্টিভ লাইভ ল্যাব
+              {studentName.trim()
+                ? `স্বাগতম, ${studentName.trim()} — বিজ্ঞান ল্যাব`
+                : 'পদার্থবিজ্ঞান ও রসায়নের ইন্টার‍্যাক্টিভ লাইভ ল্যাব'}
             </p>
           </div>
         </div>
 
-        <div className="glass-pill inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold tabular-nums text-sky-900 dark:text-sky-100">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-          <span>
-            {toBengaliNumber(completedPercent)}% • {toBengaliNumber(completedCount)}/
-            {toBengaliNumber(totals.topicCount)} পাঠ
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="glass-pill inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tabular-nums text-amber-900 dark:text-amber-200">
+            <Flame className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+            <span>{toBengaliNumber(dailyStreak)} দিন স্ট্রিক</span>
+            <span className="opacity-45" aria-hidden="true">•</span>
+            <Sparkles className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <span>{toBengaliNumber(xp)} XP</span>
+          </div>
+
+          <div className="glass-pill inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold tabular-nums text-sky-900 dark:text-sky-100">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span>
+              {toBengaliNumber(completedPercent)}% • {toBengaliNumber(completedCount)}/
+              {toBengaliNumber(totals.topicCount)} পাঠ
+            </span>
+          </div>
         </div>
       </section>
 
@@ -482,12 +453,22 @@ export function Dashboard({
                 className={`group flex flex-col justify-between rounded-2xl border p-3 text-left shadow-[0_6px_22px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] dark:shadow-[0_8px_24px_rgba(0,0,0,0.4)] sm:p-4 ${theme.card}`}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-xs transition-transform duration-150 group-hover:scale-105 sm:h-13 sm:w-13 sm:rounded-2xl ${theme.iconWrap}`}
-                    >
-                      <SubjectToolIcon id={subject.id} className="h-8 w-8 sm:h-10 sm:w-10" />
-                    </span>
+                  <div className="flex items-start justify-between gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-xs transition-transform duration-150 group-hover:scale-105 sm:h-13 sm:w-13 sm:rounded-2xl ${theme.iconWrap}`}
+                      >
+                        <SubjectToolIcon id={subject.id} className="h-8 w-8 sm:h-10 sm:w-10" />
+                      </span>
+                      <ProgressRing
+                        percent={paperPct}
+                        size={38}
+                        strokeWidth={3.5}
+                        indicatorClassName={theme.ring}
+                        textClassName="text-[10px] font-bold text-slate-900 dark:text-white"
+                        ariaLabel={`${subject.title} অগ্রগতি ${toBengaliNumber(paperPct)}%`}
+                      />
+                    </div>
                     <span
                       className={`rounded-lg px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${theme.badge}`}
                     >

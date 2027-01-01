@@ -11,6 +11,7 @@ import {
   Lightbulb,
   SlidersHorizontal,
   Star,
+  Wand2,
 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { SUBJECTS, toBengaliNumber } from '../data/subjects';
@@ -32,6 +33,7 @@ export function TopicWorkspace({
   onBack,
   onSelectSubject,
   onOpenSolvedExamples,
+  onOpenReverseSolver,
   simulationFocusNonce = 0,
 }) {
   const { isCompleted, isBookmarked, toggleComplete, toggleBookmark } = useProgress();
@@ -133,6 +135,17 @@ export function TopicWorkspace({
                 className="glass-pill inline-flex min-h-[34px] shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold text-sky-900 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-sky-100 dark:hover:bg-slate-800 sm:min-h-[40px] sm:px-3 sm:text-sm"
               >
                 <span>সূত্র ও বিবরণ {showSimDetails ? '▲' : '▼'}</span>
+              </button>
+            )}
+
+            {onOpenReverseSolver && (
+              <button
+                type="button"
+                onClick={() => onOpenReverseSolver(topic.id)}
+                className="inline-flex min-h-[36px] sm:min-h-[40px] items-center gap-1.5 rounded-xl border border-sky-300/80 bg-sky-50/85 px-3 text-xs font-bold text-sky-900 transition-colors hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-sky-400/30 dark:bg-sky-500/20 dark:text-sky-100 dark:hover:bg-sky-500/30"
+              >
+                <Wand2 className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-300" aria-hidden="true" />
+                <span className="whitespace-nowrap">চলক সলভার</span>
               </button>
             )}
 

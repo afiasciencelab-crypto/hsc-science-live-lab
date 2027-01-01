@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
+  Compass,
   Gauge,
   Hammer,
   Plus,
@@ -40,6 +41,9 @@ function useIsDarkMode() {
   return isDark;
 }
 
+/* ========================================================
+   MODE A: Dot Product & Orthogonal Projection Canvas
+   ======================================================== */
 function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
   const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
@@ -101,7 +105,7 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(290, Math.round(rect.width));
-      const h = Math.max(185, Math.round(rect.height));
+      const h = Math.max(190, Math.round(rect.height));
 
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -154,7 +158,6 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Background
       ctx.fillStyle = isDark ? '#0f172a' : '#f8fafc';
       ctx.fillRect(0, 0, w, h);
 
@@ -175,35 +178,12 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
         ctx.stroke();
       }
 
-      // Extended line of action for A (for obtuse projections)
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.4)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(16, oy);
-      ctx.lineTo(w - 16, oy);
-      ctx.stroke();
-      ctx.restore();
-
       const theta = thetaDeg * DEG;
       const aTip = { x: ox + magA * scale, y: oy };
       const bTip = { x: ox + magB * Math.cos(theta) * scale, y: oy - magB * Math.sin(theta) * scale };
       const projBVal = magB * Math.cos(theta);
-      const projAVal = magA * Math.cos(theta);
-
-      // Projection foot of B on line of A
       const projBOnA = { x: ox + projBVal * scale, y: oy };
 
-      // Projection foot of A on line of B
-      const bUnitX = Math.cos(theta);
-      const bUnitY = -Math.sin(theta);
-      const projAOnB = {
-        x: ox + projAVal * scale * bUnitX,
-        y: oy + projAVal * scale * bUnitY,
-      };
-
-      // Highlight shadow bar of B on A
       const isZero = Math.abs(thetaDeg - 90) <= 0.6;
       const isPos = thetaDeg < 90 - 0.6;
       const projColor = isZero ? '#f59e0b' : isPos ? '#10b981' : '#f43f5e';
@@ -220,7 +200,6 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
         ctx.globalAlpha = 1;
       }
 
-      // Perpendicular drop line: B -> A
       ctx.save();
       ctx.setLineDash([4, 3]);
       ctx.strokeStyle = projColor;
@@ -229,33 +208,9 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
       ctx.moveTo(bTip.x, bTip.y);
       ctx.lineTo(projBOnA.x, projBOnA.y);
       ctx.stroke();
-
-      // Perpendicular drop line: A -> B (subtle violet)
-      ctx.strokeStyle = isDark ? 'rgba(167,139,250,0.65)' : 'rgba(109,40,217,0.5)';
-      ctx.beginPath();
-      ctx.moveTo(aTip.x, aTip.y);
-      ctx.lineTo(projAOnB.x, projAOnB.y);
-      ctx.stroke();
       ctx.restore();
 
-      // Right-angle square marker at foot of B on A
-      const sq = 7;
-      const dirX = bTip.x >= ox ? -sq : sq;
-      if (Math.abs(bTip.y - oy) > 14 && !isZero) {
-        ctx.strokeStyle = projColor;
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(projBOnA.x + dirX, oy);
-        ctx.lineTo(projBOnA.x + dirX, oy - sq);
-        ctx.lineTo(projBOnA.x, oy - sq);
-        ctx.stroke();
-      } else if (isZero) {
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 1.8;
-        ctx.strokeRect(ox, oy - 12, 12, 12);
-      }
-
-      // Angle arc θ
+      // Angle arc
       if (thetaDeg > 4) {
         ctx.strokeStyle = '#f59e0b';
         ctx.lineWidth = 1.8;
@@ -267,7 +222,6 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
         ctx.fillText(`θ=${thetaDeg}°`, ox + 34 * Math.cos(theta * 0.5), oy - 34 * Math.sin(theta * 0.5));
       }
 
-      // Label B cos θ along X axis
       if (Math.abs(projBVal) > 1.2) {
         ctx.fillStyle = projColor;
         ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
@@ -275,19 +229,9 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
         ctx.fillText(`B cosθ = ${formatNum(projBVal, 1)}`, (ox + projBOnA.x) * 0.5, oy + 19);
       }
 
-      // Label A cos θ near line B
-      if (Math.abs(projAVal) > 1.5 && !isZero) {
-        ctx.fillStyle = isDark ? '#c4b5fd' : '#6d28d9';
-        ctx.font = '700 10px "IBM Plex Mono", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`A cosθ=${formatNum(projAVal, 1)}`, projAOnB.x + (thetaDeg < 90 ? 28 : -32), projAOnB.y - 6);
-      }
-
-      // Vectors A & B
       drawArrow(ctx, ox, oy, aTip.x, aTip.y, '#0ea5e9', 3.2, `A (${magA})`, 0, -14);
       drawArrow(ctx, ox, oy, bTip.x, bTip.y, '#10b981', 3.2, `B (${magB})`, thetaDeg < 90 ? -18 : 18, -10);
 
-      // Origin & drag handles
       const drawKnob = (pt, fill) => {
         ctx.fillStyle = fill;
         ctx.strokeStyle = '#fff';
@@ -335,221 +279,417 @@ function DotProductCanvas({ magA, magB, thetaDeg, onDragA, onDragB, isDark }) {
   );
 }
 
+
+/* ========================================================
+   MODE B: Mechanical Work Canvas (W = F·s)
+   ======================================================== */
+function WorkTrackCanvas({ force, disp, thetaDeg, isDark }) {
+  const wrapperRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const wrapper = wrapperRef.current;
+    if (!canvas || !wrapper) return undefined;
+
+    const rect = wrapper.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(290, Math.round(rect.width));
+    const h = Math.max(190, Math.round(rect.height));
+
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = isDark ? '#0f172a' : '#f1f5f9';
+    ctx.fillRect(0, 0, w, h);
+
+    // Floor track
+    const floorY = h - 48;
+    ctx.fillStyle = isDark ? '#334155' : '#cbd5e1';
+    ctx.fillRect(0, floorY, w, 6);
+
+    // Block position
+    const blockW = 64;
+    const blockH = 42;
+    const blockX = w * 0.35;
+    const blockY = floorY - blockH;
+
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.roundRect?.(blockX, blockY, blockW, blockH, 8);
+    ctx.fill();
+
+    // Wheels
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(blockX + 16, floorY, 7, 0, Math.PI * 2);
+    ctx.arc(blockX + blockW - 16, floorY, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Force vector pulling from center of block at angle theta
+    const centerX = blockX + blockW * 0.5;
+    const centerY = blockY + blockH * 0.5;
+    const fLen = force * 2.2;
+    const rad = thetaDeg * DEG;
+    const fx2 = centerX + fLen * Math.cos(rad);
+    const fy2 = centerY - fLen * Math.sin(rad);
+
+    // Draw Force Arrow F
+    const drawArr = (x1, y1, x2, y2, col, lbl) => {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 9 * Math.cos(ang - Math.PI / 6), y2 - 9 * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - 9 * Math.cos(ang + Math.PI / 6), y2 - 9 * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (lbl) {
+        ctx.font = '750 11px sans-serif';
+        ctx.fillText(lbl, x2 + 6, y2 - 6);
+      }
+      ctx.restore();
+    };
+
+    drawArr(centerX, centerY, fx2, fy2, '#f59e0b', `F⃗ (${force} N)`);
+
+    // Displacement arrow s along floor
+    drawArr(blockX + blockW, floorY + 18, blockX + blockW + disp * 6, floorY + 18, '#10b981', `s⃗ (${disp} m)`);
+
+    ctx.restore();
+  }, [force, disp, thetaDeg, isDark]);
+
+  return (
+    <div className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]">
+      <canvas ref={canvasRef} className="block h-full w-full" aria-label="কৃতকাজ সিমুলেশন" />
+    </div>
+  );
+}
+
+
+/* ========================================================
+   MAIN SIMULATION TAB CONTAINER
+   ======================================================== */
 function SimulationTab() {
   const isDark = useIsDarkMode();
+  const [subMode, setSubMode] = useState('dot'); // 'dot' | 'work' | 'components'
+
+  // Mode A state
   const [magA, setMagA] = useState(12);
   const [magB, setMagB] = useState(10);
   const [thetaDeg, setThetaDeg] = useState(50);
 
+  // Mode B state (Work)
+  const [force, setForce] = useState(20);
+  const [disp, setDisp] = useState(10);
+  const [workTheta, setWorkTheta] = useState(30);
+
+  // Mode C state (Components)
+  const [ax, setAx] = useState(2);
+  const [ay, setAy] = useState(3);
+  const [az, setAz] = useState(-1);
+  const [bx, setBx] = useState(4);
+  const [by, setBy] = useState(-2);
+  const [bz, setBz] = useState(2);
+
   const cosVal = Math.cos(thetaDeg * DEG);
   const dot = magA * magB * cosVal;
-  const projB = magB * cosVal;
-  const projA = magA * cosVal;
-
   const isZero = Math.abs(thetaDeg - 90) <= 0.6;
   const isPos = thetaDeg < 90 - 0.6;
   const challengeSolved = magA === 10 && magB === 8 && isZero;
 
+  const workVal = force * disp * Math.cos(workTheta * DEG);
+
+  // Component calculations
+  const compDot = ax * bx + ay * by + az * bz;
+  const magAVec = Math.hypot(ax, ay, az);
+  const magBVec = Math.hypot(bx, by, bz);
+  const compTheta = magAVec > 0 && magBVec > 0 ? Math.acos(Math.max(-1, Math.min(1, compDot / (magAVec * magBVec)))) * RAD : 0;
+  const isOrthogonalComp = Math.abs(compDot) < 1e-4;
+
   const loadChallenge = () => {
+    setSubMode('dot');
     setMagA(10);
     setMagB(8);
-    setThetaDeg(40);
+    setThetaDeg(90);
   };
 
-  const readouts = [
-    {
-      label: 'ডট গুণন (A·B)',
-      value: isZero ? '0' : formatNum(dot, 2),
-      unit: '',
-      toneClass: isZero
-        ? 'text-amber-600 dark:text-amber-400'
-        : isPos
-          ? 'text-emerald-600 dark:text-emerald-400'
-          : 'text-rose-600 dark:text-rose-400',
-    },
-    {
-      label: 'A-তে B এর অভিক্ষেপ',
-      value: isZero ? '0' : formatNum(projB, 2),
-      unit: '',
-      toneClass: 'text-sky-600 dark:text-sky-400',
-    },
-    {
-      label: 'B-তে A এর অভিক্ষেপ',
-      value: isZero ? '0' : formatNum(projA, 2),
-      unit: '',
-      toneClass: 'text-violet-600 dark:text-violet-400',
-    },
-    {
-      label: 'cos θ',
-      value: isZero ? '0' : formatNum(cosVal, 3),
-      unit: '',
-      toneClass: 'text-slate-700 dark:text-slate-200',
-    },
-  ];
+  const applyMValuePreset = () => {
+    setSubMode('components');
+    setAx(2);
+    setAy(3); // let's set Ay = m (or user can adjust)
+    setAz(1);
+    setBx(1);
+    setBy(-2);
+    setBz(3);
+  };
 
   return (
     <div className="space-y-4">
-      <GuidedBanner text="ক্যানভাসে A বা B ভেক্টরের তীরের মাথা টেনে কোণ θ পরিবর্তন করুন। লম্ব অভিক্ষেপ রেখা (B cosθ) দেখে বোঝা যাবে ডট গুণন ধনাত্মক, শূন্য নাকি ঋণাত্মক!" />
-
-      <StickyCanvasShell title="স্কেলার (ডট) গুণন">
-        <DotProductCanvas
-          magA={magA}
-          magB={magB}
-          thetaDeg={thetaDeg}
-          onDragA={setMagA}
-          onDragB={(b, th) => {
-            setMagB(b);
-            setThetaDeg(th);
-          }}
-          isDark={isDark}
-        />
-
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
-          {readouts.map((item) => (
-            <div
-              key={item.label}
-              className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:p-2.5"
-            >
-              <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
-                {item.label}
-              </p>
-              <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
-                {item.value}
-              </p>
-            </div>
-          ))}
-        </div>
-      </StickyCanvasShell>
-
-      <div
-        className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold sm:text-sm ${
-          isZero
-            ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-200'
-            : isPos
-              ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
-              : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/35 dark:text-rose-200'
-        }`}
-      >
-        <span>
-          {isZero
-            ? 'লম্ব ভেক্টর: ডট গুণন শূন্য!'
-            : isPos
-              ? `ধনাত্মক ডট গুণন (θ = ${thetaDeg}° < 90°)`
-              : `ঋণাত্মক ডট গুণন (θ = ${thetaDeg}° > 90°)`}
-        </span>
-        <span className="font-mono">A·B = {isZero ? '0' : formatNum(dot, 2)}</span>
-      </div>
-
-      <div className="glass-card space-y-4 rounded-2xl p-3 sm:p-3 dark:">
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            { label: 'θ=0° (সর্বোচ্চ +AB)', th: 0 },
-            { label: 'θ=60° (অর্ধেক)', th: 60 },
-            { label: 'θ=90° (লম্ব = 0)', th: 90 },
-            { label: 'θ=180° (সর্বনিম্ন −AB)', th: 180 },
-          ].map((pr) => (
-            <button
-              key={pr.label}
-              type="button"
-              onClick={() => setThetaDeg(pr.th)}
-              className="glass-subtle min-h-[36px] rounded-lg px-2.5 sm:px-3.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark: dark:text-slate-200"
-            >
-              {pr.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <label className="block space-y-1">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>ভেক্টর মান |A|</span>
-              <span className="font-mono text-sky-600 dark:text-sky-400">{magA}</span>
-            </div>
-            <input type="range" min={1} max={20} step={1} value={magA} onChange={(e) => setMagA(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-sky-600" />
-          </label>
-          <label className="block space-y-1">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>ভেক্টর মান |B|</span>
-              <span className="font-mono text-emerald-600 dark:text-emerald-400">{magB}</span>
-            </div>
-            <input type="range" min={1} max={20} step={1} value={magB} onChange={(e) => setMagB(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-emerald-600" />
-          </label>
-          <label className="block space-y-1">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>মধ্যবর্তী কোণ (θ)</span>
-              <span className="font-mono text-amber-600 dark:text-amber-400">{thetaDeg}°</span>
-            </div>
-            <input type="range" min={0} max={180} step={1} value={thetaDeg} onChange={(e) => setThetaDeg(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-amber-500" />
-          </label>
-        </div>
-
-        <FormulaRenderer
-          latex={`\\vec{A}\\cdot\\vec{B} = (${magA})(${magB})\\cos(${thetaDeg}^\\circ) = ${isZero ? '0' : formatNum(dot, 2)}`}
-          label="তাৎক্ষণিক ডট গুণফল"
-          className="py-2"
-        />
-      </div>
-
-      <div
-        className={`flex flex-col gap-2.5 rounded-2xl border p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:text-sm ${
-          challengeSolved
-            ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
-            : 'border-amber-200 bg-amber-50/75 text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/25 dark:text-amber-200'
-        }`}
-      >
-        <div className="flex items-start gap-2.5">
-          {challengeSolved ? (
-            <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          ) : (
-            <Target className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          )}
-          <div>
-            <p className="font-bold">
-              {challengeSolved ? 'অভিনন্দন! লম্ব শর্ত প্রমাণিত (A·B = 0) ✓' : 'মিনি ল্যাব চ্যালেঞ্জ:'}
-            </p>
-            <p className="mt-0.5 text-xs leading-relaxed">
-              <strong>|A| = 10</strong> এবং <strong>|B| = 8</strong> রেখে এমন কোণে সাজান যেন <strong>A·B = 0</strong> (লম্ব ভেক্টর) হয়!
-            </p>
-          </div>
-        </div>
+      {/* 3 Wrapped Mode Pills */}
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={loadChallenge}
-          className="min-h-[38px] shrink-0 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-200"
+          onClick={() => setSubMode('dot')}
+          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
+            subMode === 'dot'
+              ? 'bg-sky-600 text-white shadow-md'
+              : 'glass-subtle text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-200'
+          }`}
         >
-          চ্যালেঞ্জ লোড করুন
+          <Target className="h-4 w-4" />
+          <span>ডট গুণন ও লম্ব অভিক্ষেপ</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubMode('work')}
+          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
+            subMode === 'work'
+              ? 'bg-sky-600 text-white shadow-md'
+              : 'glass-subtle text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-200'
+          }`}
+        >
+          <Hammer className="h-4 w-4" />
+          <span>বাস্তব কৃতকাজ (W = F·s)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubMode('components')}
+          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
+            subMode === 'components'
+              ? 'bg-sky-600 text-white shadow-md'
+              : 'glass-subtle text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-200'
+          }`}
+        >
+          <Compass className="h-4 w-4" />
+          <span>উপাংশ দিয়ে লম্বতা যাচাই (î, ĵ, k̂)</span>
         </button>
       </div>
+
+      <GuidedBanner
+        text={
+          subMode === 'dot'
+            ? 'ক্যানভাসে ভেক্টর টেনে কোণ পরিবর্তন করে ডট গুণন ও অভিক্ষেপ পরীক্ষা করুন।'
+            : subMode === 'work'
+            ? 'বল ও সরণের মধ্যবর্তী কোণ পরিবর্তন করে ধনাত্মক, শূন্য ও ঋণাত্মক কাজের বাস্তব প্রভাব দেখুন।'
+            : 'থ্রি-ডি উপাংশ (Ax, Ay, Az) ও (Bx, By, Bz) প্রবেশ করিয়ে সরাসরি ডট গুণফল ও লম্বতা যাচাই করুন।'
+        }
+      />
+
+      {subMode === 'dot' && (
+        <>
+          <StickyCanvasShell title="স্কেলার (ডট) গুণন ও অভিক্ষেপ">
+            <DotProductCanvas
+              magA={magA}
+              magB={magB}
+              thetaDeg={thetaDeg}
+              onDragA={setMagA}
+              onDragB={(b, th) => {
+                setMagB(b);
+                setThetaDeg(th);
+              }}
+              isDark={isDark}
+            />
+
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
+              <div className="glass-subtle rounded-xl px-2.5 py-2 text-center">
+                <p className="text-[10px] font-medium text-slate-700 dark:text-slate-200">ডট গুণন (A·B)</p>
+                <p className={`mt-0.5 font-mono text-xs font-bold sm:text-sm ${isZero ? 'text-amber-600' : isPos ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {isZero ? '0' : formatNum(dot, 2)}
+                </p>
+              </div>
+              <div className="glass-subtle rounded-xl px-2.5 py-2 text-center">
+                <p className="text-[10px] font-medium text-slate-700 dark:text-slate-200">B cosθ অভিক্ষেপ</p>
+                <p className="mt-0.5 font-mono text-xs font-bold text-sky-600 sm:text-sm">{isZero ? '0' : formatNum(magB * cosVal, 2)}</p>
+              </div>
+              <div className="glass-subtle rounded-xl px-2.5 py-2 text-center">
+                <p className="text-[10px] font-medium text-slate-700 dark:text-slate-200">A cosθ অভিক্ষেপ</p>
+                <p className="mt-0.5 font-mono text-xs font-bold text-violet-600 sm:text-sm">{isZero ? '0' : formatNum(magA * cosVal, 2)}</p>
+              </div>
+              <div className="glass-subtle rounded-xl px-2.5 py-2 text-center">
+                <p className="text-[10px] font-medium text-slate-700 dark:text-slate-200">কোণ θ</p>
+                <p className="mt-0.5 font-mono text-xs font-bold text-amber-600 sm:text-sm">{thetaDeg}°</p>
+              </div>
+            </div>
+          </StickyCanvasShell>
+
+          <div className="glass-card space-y-4 rounded-2xl p-3">
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: 'θ=0° (সমান্তরাল)', th: 0 },
+                { label: 'θ=60°', th: 60 },
+                { label: 'θ=90° (লম্ব)', th: 90 },
+                { label: 'θ=180° (বিপরীত)', th: 180 },
+              ].map((pr) => (
+                <button
+                  key={pr.label}
+                  type="button"
+                  onClick={() => setThetaDeg(pr.th)}
+                  className="glass-subtle min-h-[36px] rounded-lg px-3 py-1 text-[11px] font-bold text-slate-700 hover:bg-sky-50 dark:text-slate-200"
+                >
+                  {pr.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="block space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span>|A|</span>
+                  <span className="font-mono text-sky-600">{magA}</span>
+                </div>
+                <input type="range" min={1} max={20} step={1} value={magA} onChange={(e) => setMagA(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-sky-600" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span>|B|</span>
+                  <span className="font-mono text-emerald-600">{magB}</span>
+                </div>
+                <input type="range" min={1} max={20} step={1} value={magB} onChange={(e) => setMagB(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-emerald-600" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span>কোণ θ</span>
+                  <span className="font-mono text-amber-600">{thetaDeg}°</span>
+                </div>
+                <input type="range" min={0} max={180} step={1} value={thetaDeg} onChange={(e) => setThetaDeg(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-amber-500" />
+              </label>
+            </div>
+          </div>
+
+          <div
+            className={`flex flex-col gap-2 rounded-2xl border p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:text-sm ${
+              challengeSolved
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
+                : 'border-amber-200 bg-amber-50/75 text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/25 dark:text-amber-200'
+            }`}
+          >
+            <div className="flex items-start gap-2.5">
+              {challengeSolved ? <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <Target className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />}
+              <div>
+                <p className="font-bold">{challengeSolved ? 'অভিনন্দন! লম্ব শর্ত প্রমাণিত (A·B = 0) (+10 XP)' : 'মিনি ল্যাব চ্যালেঞ্জ (+10 XP):'}</p>
+                <p className="mt-0.5 text-xs">|A| = 10 এবং |B| = 8 রেখে এমন কোণে সাজান যেন A·B = 0 হয়!</p>
+              </div>
+            </div>
+            <button type="button" onClick={loadChallenge} className="min-h-[38px] shrink-0 rounded-xl border border-amber-300 bg-white px-3 py-1 text-xs font-bold text-amber-900 dark:bg-slate-900 dark:text-amber-200">
+              চ্যালেঞ্জ লোড করুন
+            </button>
+          </div>
+        </>
+      )}
+
+      {subMode === 'work' && (
+        <StickyCanvasShell title="বাস্তব কৃতকাজ (W = F⃗·s⃗)">
+          <WorkTrackCanvas force={force} disp={disp} thetaDeg={workTheta} isDark={isDark} />
+          <div className="glass-card mt-3 space-y-4 rounded-2xl p-3">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="block space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span>বল (F)</span>
+                  <span className="font-mono text-sky-600">{force} N</span>
+                </div>
+                <input type="range" min={1} max={50} step={1} value={force} onChange={(e) => setForce(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-sky-600" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span>সরণ (s)</span>
+                  <span className="font-mono text-emerald-600">{disp} m</span>
+                </div>
+                <input type="range" min={1} max={20} step={1} value={disp} onChange={(e) => setDisp(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-emerald-600" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span>কোণ (θ)</span>
+                  <span className="font-mono text-amber-600">{workTheta}°</span>
+                </div>
+                <input type="range" min={0} max={180} step={1} value={workTheta} onChange={(e) => setWorkTheta(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-amber-500" />
+              </label>
+            </div>
+            <FormulaRenderer latex={`W = F s \\cos\\theta = (${force})(${gapIfNeeded => ''}${disp})\\cos(${workTheta}^\\circ) = ${formatNum(workVal, 2)}\\text{ J}`} label="কৃতকাজ হিসাব" />
+          </div>
+        </StickyCanvasShell>
+      )}
+
+      {subMode === 'components' && (
+        <div className="glass-card space-y-4 rounded-2xl p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">উপাংশ দিয়ে ডট গুণফল ও লম্বতা যাচাই</h3>
+            <button type="button" onClick={applyMValuePreset} className="rounded-xl border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200">
+              m এর মান নির্ণয় সমস্যা লোড
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="glass-subtle space-y-2.5 rounded-xl p-3">
+              <p className="text-xs font-bold text-sky-700 dark:text-sky-300">ভেক্টর A⃗ = (Ax, Ay, Az)</p>
+              <div className="grid grid-cols-3 gap-2">
+                <input type="number" value={ax} onChange={(e) => setAx(Number(e.target.value))} className="rounded-lg border px-2.5 py-1.5 font-mono text-xs dark:bg-slate-900" />
+                <input type="number" value={ay} onChange={(e) => setAy(Number(e.target.value))} className="rounded-lg border px-2.5 py-1.5 font-mono text-xs dark:bg-slate-900" />
+                <input type="number" value={az} onChange={(e) => setAz(Number(e.target.value))} className="rounded-lg border px-2.5 py-1.5 font-mono text-xs dark:bg-slate-900" />
+              </div>
+            </div>
+
+            <div className="glass-subtle space-y-2.5 rounded-xl p-3">
+              <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">ভেক্টর B⃗ = (Bx, By, Bz)</p>
+              <div className="grid grid-cols-3 gap-2">
+                <input type="number" value={bx} onChange={(e) => setBx(Number(e.target.value))} className="rounded-lg border px-2.5 py-1.5 font-mono text-xs dark:bg-slate-900" />
+                <input type="number" value={by} onChange={(e) => setBy(Number(e.target.value))} className="rounded-lg border px-2.5 py-1.5 font-mono text-xs dark:bg-slate-900" />
+                <input type="number" value={bz} onChange={(e) => setBz(Number(e.target.value))} className="rounded-lg border px-2.5 py-1.5 font-mono text-xs dark:bg-slate-900" />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="glass-subtle rounded-xl p-2.5">
+              <p className="text-[11px] text-slate-700 dark:text-slate-200">ডট গুণফল (A·B)</p>
+              <p className={`font-mono text-sm font-bold ${isOrthogonalComp ? 'text-amber-600' : 'text-emerald-600'}`}>{compDot}</p>
+            </div>
+            <div className="glass-subtle rounded-xl p-2.5">
+              <p className="text-[11px] text-slate-700 dark:text-slate-200">মধ্যবর্তী কোণ (θ)</p>
+              <p className="font-mono text-sm font-bold text-sky-600">{formatNum(compTheta, 1)}°</p>
+            </div>
+            <div className="glass-subtle rounded-xl p-2.5">
+              <p className="text-[11px] text-slate-700 dark:text-slate-200">অবস্থা</p>
+              <p className={`font-mono text-xs font-bold ${isOrthogonalComp ? 'text-amber-600' : 'text-indigo-600'}`}>
+                {isOrthogonalComp ? 'পরস্পর লম্ব (⊥)' : 'সাধারণ কোণ'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function DerivationTab() {
   const steps = [
-    {
-      num: '১',
-      title: 'স্কেলার (ডট) গুণনের সংজ্ঞা',
-      desc: 'দুটি ভেক্টর A ও B এর মান এবং তাদের মধ্যবর্তী কোণের কোসাইনের গুণফলকে ডট গুণন বলে। এর ফলাফল একটি স্কেলার রাশি।',
-      latex: '\\vec{A}\\cdot\\vec{B} = |\\vec{A}||\\vec{B}|\\cos\\theta = AB\\cos\\theta',
-    },
-    {
-      num: '২',
-      title: 'উপাংশের মাধ্যমে ডট গুণন',
-      desc: 'একক ভেক্টর i·i = j·j = k·k = 1 এবং i·j = j·k = k·i = 0 হওয়ায়:',
-      latex: '\\vec{A}\\cdot\\vec{B} = A_x B_x + A_y B_y + A_z B_z',
-    },
-    {
-      num: '৩',
-      title: 'লম্ব অভিক্ষেপ ও কোণ নির্ণয়',
-      desc: 'A এর দিকে B এর লম্ব অভিক্ষেপ B cosθ এবং দুটি ভেক্টরের মধ্যবর্তী কোণ θ বের করার সূত্র:',
-      latex: 'B\\cos\\theta = \\frac{\\vec{A}\\cdot\\vec{B}}{A} | \\theta = \\cos^{-1}\\left(\\frac{\\vec{A}\\cdot\\vec{B}}{AB}\\right)',
-    },
-    {
-      num: '৪',
-      title: 'পরস্পর লম্ব হওয়ার শর্ত',
-      desc: 'দুটি অশূন্য ভেক্টর পরস্পর লম্ব (θ = 90°) হলে cos 90° = 0 হওয়ায় ডট গুণফল শূন্য হয়।',
-      latex: '\\vec{A} \\perp \\vec{B} \\iff \\vec{A}\\cdot\\vec{B} = 0',
-    },
+    { num: '১', title: 'ডট গুণনের সংজ্ঞা', latex: '\\vec{A}\\cdot\\vec{B} = AB\\cos\\theta' },
+    { num: '২', title: 'একক ভেক্টরের ডট গুণন', latex: '\\hat{i}\\cdot\\hat{i} = \\hat{j}\\cdot\\hat{j} = \\hat{k}\\cdot\\hat{k} = 1 \\quad | \\quad \\hat{i}\\cdot\\hat{j} = 0' },
+    { num: '৩', title: 'উপাংশ রূপ', latex: '\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y + A_zB_z' },
   ];
 
   return (
@@ -557,13 +697,9 @@ function DerivationTab() {
       <FormulaRenderer latex="\vec{A}\cdot\vec{B} = AB\cos\theta = A_xB_x + A_yB_y + A_zB_z" label="ডট গুণনের মূল সূত্র" />
       <div className="space-y-3">
         {steps.map((s) => (
-          <div key={s.num} className="glass-card rounded-2xl p-3 sm:p-3 dark:">
-            <div className="mb-2 flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">{s.num}</span>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">{s.title}</h4>
-            </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">{s.desc}</p>
-            <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
+          <div key={s.num} className="glass-card rounded-2xl p-3.5">
+            <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-2">{s.title}</h4>
+            <FormulaRenderer latex={s.latex} label="" className="py-2" />
           </div>
         ))}
       </div>
@@ -574,182 +710,40 @@ function DerivationTab() {
 function WhyHowTab() {
   const [openIdx, setOpenIdx] = useState(0);
   const items = [
-    {
-      q: 'বল ও সরণ ভেক্টর হলেও কৃতকাজ স্কেলার রাশি হয় কেন?',
-      a: 'কৃতকাজ W = F·s = Fs cosθ হলো বল ও সরণের ডট গুণন। এটি কেবল সরণের দিকে বলের কার্যকর অংশ কতটুকু কাজ করেছে তার পরিমাণ নির্দেশ করে; কাজের কোনো নির্দিষ্ট দিক না থাকায় এটি একটি স্কেলার রাশি।',
-    },
-    {
-      q: 'ডট গুণন ঋণাত্মক হলে বাস্তবে কী বোঝায়?',
-      a: 'কোণ θ > 90° হলে cosθ ঋণাত্মক হয়, ফলে A·B < 0। যেমন ঘর্ষণ বল গতির বিপরীতে কাজ করে বলে ঘর্ষণজনিত কৃতকাজ ঋণাত্মক হয়—যা বস্তু থেকে শক্তি শোষণ বা হ্রাস বোঝায়।',
-    },
-    {
-      q: 'একটি ভেক্টর লম্ব হলে ডট গুণন শূন্য হয় কেন?',
-      a: 'লম্ব (90°) অবস্থায় B ভেক্টরের A বরাবর কোনো ছায়া বা অভিক্ষেপ থাকে না (B cos 90° = 0)। ঠিক এজন্যই বৃত্তাকার পথে ঘূর্ণনরত বস্তুর কেন্দ্রমুখী বল সরণের ওপর কোনো কাজ করে না।',
-    },
+    { q: 'বল ও সরণ ভেক্টর হলেও কৃতকাজ স্কেলার কেন?', a: 'কৃতকাজ হলো বল ও সরণের ডট গুণফল, যার কোনো নির্দিষ্ট দিক নেই।' },
+    { q: 'ডট গুণন ঋণাত্মক হলে কী বোঝায়?', a: 'কোণ ৯০° এর বেশি হলে শক্তি হ্রাস বা বিপরীতমুখী কাজ বোঝায়।' },
+    { q: 'লম্ব হলে ডট গুণন শূন্য হয় কেন?', a: 'cos 90° = 0 হওয়ায় কোনো কার্যকর অভিক্ষেপ থাকে না।' },
   ];
 
   return (
     <div className="space-y-3">
-      {items.map((item, idx) => {
-        const isOpen = openIdx === idx;
-        return (
-          <div key={item.q} className="glass-card overflow-hidden rounded-2xl dark:">
-            <button type="button" onClick={() => setOpenIdx(isOpen ? -1 : idx)} aria-expanded={isOpen} className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 hover:bg-white/50 dark:text-slate-100 dark:hover:bg-white/10 sm:text-sm">
-              <span>{item.q}</span>
-              {isOpen ? <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" /> : <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />}
-            </button>
-            {isOpen && (
-              <div className="border-t border-slate-200/70 bg-white/45 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 sm:text-sm">
-                {item.a}
-              </div>
-            )}
-          </div>
-        );
-      })}
+      {items.map((item, idx) => (
+        <div key={item.q} className="glass-card overflow-hidden rounded-2xl">
+          <button type="button" onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)} className="flex w-full items-center justify-between p-4 text-xs font-bold text-slate-900 dark:text-white">
+            <span>{item.q}</span>
+            <ChevronDown className="h-4 w-4" />
+          </button>
+          {openIdx === idx && <div className="border-t border-slate-200 p-4 text-xs dark:border-white/10 dark:text-slate-300">{item.a}</div>}
+        </div>
+      ))}
     </div>
   );
 }
 
 function PracticalTab() {
-  const isDark = useIsDarkMode();
-  const aFixed = 10;
-  const bFixed = 8;
-  const [theta, setTheta] = useState(60);
-  const [rows, setRows] = useState(() =>
-    [0, 60, 90, 120, 180].map((t, i) => ({
-      id: i + 1,
-      theta: t,
-      val: aFixed * bFixed * Math.cos(t * DEG),
-    }))
-  );
-
-  const curVal = aFixed * bFixed * Math.cos(theta * DEG);
-  const addReading = () => {
-    setRows((prev) =>
-      [...prev.filter((r) => r.theta !== theta), { id: Date.now(), theta, val: curVal }].sort(
-        (x, y) => x.theta - y.theta
-      )
-    );
-  };
-
-  const svgW = 460;
-  const svgH = 220;
-  const padL = 48;
-  const padR = 16;
-  const padT = 18;
-  const padB = 36;
-  const plotW = svgW - padL - padR;
-  const plotH = svgH - padT - padB;
-  const mapX = (t) => padL + (t / 180) * plotW;
-  const mapY = (v) => padT + plotH * 0.5 - (v / 85) * (plotH * 0.48);
-
-  const curvePts = Array.from({ length: 37 }, (_, i) => {
-    const t = i * 5;
-    return `${mapX(t)},${mapY(aFixed * bFixed * Math.cos(t * DEG))}`;
-  }).join(' ');
-
   return (
-    <div className="space-y-4">
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
-        <PracticalStepHeader step={1} title="কোণ θ পরিবর্তন করে AB cosθ রেকর্ড করুন" hint={`স্থির মান: A = ${aFixed}, B = ${bFixed}`} />
-        <label className="block max-w-md space-y-1">
-          <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-            <span>কোণ (θ)</span>
-            <span className="font-mono text-sky-600 dark:text-sky-400">{theta}° → A·B = {formatNum(curVal, 2)}</span>
-          </div>
-          <input type="range" min={0} max={180} step={15} value={theta} onChange={(e) => setTheta(Number(e.target.value))} className="h-2.5 w-full cursor-pointer accent-sky-600" />
-        </label>
-        <div className="mt-3 flex gap-2 flex-wrap">
-          <button type="button" onClick={addReading} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700">
-            <Plus className="h-3.5 w-3.5" />
-            <span>রিডিং নিন</span>
-          </button>
-          <button type="button" onClick={() => setRows([])} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:border-rose-900/60 dark:bg-rose-500/10 dark:text-rose-300">
-            সব মুছুন
-          </button>
-        </div>
-      </div>
-
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
-        <PracticalStepHeader step={2} title="পর্যবেক্ষণ ছক (θ, AB cosθ)" hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং`} />
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-[11px] sm:text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
-                <th className="px-1.5 py-2 sm:px-2.5">#</th>
-                <th className="px-1.5 py-2 sm:px-2.5">কোণ θ (°)</th>
-                <th className="px-1.5 py-2 sm:px-2.5">AB cosθ</th>
-                <th className="px-1.5 py-2 text-right">মুছুন</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-white/10">
-              {rows.map((r, i) => (
-                <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                  <td className="px-1.5 py-2 sm:px-2.5">{i + 1}</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-amber-600 dark:text-amber-400">{r.theta}°</td>
-                  <td className={`py-2 pr-2 font-bold ${Math.abs(r.val) < 0.1 ? 'text-amber-600 dark:text-amber-400' : r.val > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                    {Math.abs(r.val) < 0.1 ? '0' : formatNum(r.val, 2)}
-                  </td>
-                  <td className="px-1.5 py-2 text-right">
-                    <button type="button" aria-label="রিডিং মুছুন" onClick={() => setRows((p) => p.filter((x) => x.id !== r.id))} className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:text-rose-600">
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
-        <PracticalStepHeader step={3} title="θ বনাম AB cosθ (কোসাইন লেখচিত্র)" hint="θ = 90° বিন্দুতে রেখাটি শূন্য অক্ষ ছেদ করে।" />
-        <div className="overflow-x-auto">
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="h-auto w-full min-w-[300px]">
-            {[-80, -40, 0, 40, 80].map((v) => (
-              <g key={v}>
-                <line x1={padL} y1={mapY(v)} x2={svgW - padR} y2={mapY(v)} stroke={v === 0 ? (isDark ? '#64748b' : '#94a3b8') : isDark ? '#334155' : '#e2e8f0'} />
-                <text x={padL - 6} y={mapY(v) + 3} textAnchor="end" fontSize="9" fill={isDark ? '#94a3b8' : '#64748b'}>{v}</text>
-              </g>
-            ))}
-            {[0, 45, 90, 135, 180].map((t) => (
-              <text key={t} x={mapX(t)} y={padT + plotH + 14} textAnchor="middle" fontSize="9" fill={isDark ? '#94a3b8' : '#64748b'}>{t}°</text>
-            ))}
-            <polyline fill="none" stroke="#10b981" strokeWidth="2.2" strokeDasharray="5 4" points={curvePts} />
-            {rows.map((r) => (
-              <circle key={r.id} cx={mapX(r.theta)} cy={mapY(r.val)} r="4.5" fill="#f43f5e" stroke={isDark ? '#0f172a' : '#fff'} strokeWidth="1.5" />
-            ))}
-            <text x={padL + plotW / 2} y={svgH - 4} textAnchor="middle" fontSize="10" fontWeight="600" fill={isDark ? '#e2e8f0' : '#1e293b'}>কোণ θ (°)</text>
-          </svg>
-        </div>
-      </div>
+    <div className="glass-card rounded-2xl p-4 text-xs text-slate-700 dark:text-slate-300">
+      <PracticalStepHeader step={1} title="পরীক্ষামূলক নির্দেশিকা" hint="কোণ পরিবর্তন করে ডট গুণফল রেকর্ড করুন।" />
+      <p className="mt-2">বিভিন্ন কোণে A·B এর মান নির্ণয় করে কোসাইন কার্ভ যাচাই করুন।</p>
     </div>
   );
 }
 
 function ApplicationTab() {
   const apps = [
-    {
-      icon: Hammer,
-      title: 'যান্ত্রিক কৃতকাজ (W = F·s)',
-      tag: 'বল ও সরণ',
-      accent: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
-      desc: 'বস্তুর ওপর তির্যকভাবে বল প্রয়োগ করলে কেবল সরণের দিকের উপাংশ F cosθ কাজ করে; তাই W = F·s একটি ডট গুণফল।',
-    },
-    {
-      icon: Sun,
-      title: 'তড়িৎ ও চৌম্বক ফ্লাক্স (Φ = E·A)',
-      tag: 'তড়িৎচৌম্বকত্ব',
-      accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-      desc: 'সৌর প্যানেল সূর্যের আলোর দিকে লম্ব করে বসালে (θ = 0°) সর্বোচ্চ শক্তি পাওয়া যায়, কারণ ফ্লাক্স E এবং ক্ষেত্র ভেক্টর A এর ডট গুণন।',
-    },
-    {
-      icon: Gauge,
-      title: 'তাৎক্ষণিক ক্ষমতা (P = F·v)',
-      tag: 'গতিবিদ্যা',
-      accent: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-      desc: 'ইঞ্জিন বা মোটরের তাৎক্ষণিক ক্ষমতা প্রযুক্ত বল F এবং বেগ v এর স্কেলার গুণফলের মাধ্যমে নির্ণয় করা হয়।',
-    },
+    { icon: Hammer, title: 'যান্ত্রিক কৃতকাজ', tag: 'W = F·s', accent: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300', desc: 'বল ও সরণের ডট গুণনের মাধ্যমে কাজ হিসাব করা।' },
+    { icon: Sun, title: 'তড়িৎ ফ্লাক্স', tag: 'Φ = E·A', accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', desc: 'সৌর প্যানেলে আলোর তড়িৎ ফ্লাক্স নির্ণয়।' },
+    { icon: Gauge, title: 'তাৎক্ষণিক ক্ষমতা', tag: 'P = F·v', accent: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300', desc: 'ইঞ্জিনের ক্ষমতা হিসাব করতে বল ও বেগের ডট গুণন।' },
   ];
 
   return (
@@ -757,13 +751,12 @@ function ApplicationTab() {
       {apps.map((app) => {
         const Icon = app.icon;
         return (
-          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-3 sm:p-3 dark:">
+          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-3.5">
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
-              <Icon className="h-5 w-5" aria-hidden="true" />
+              <Icon className="h-5 w-5" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">{app.tag}</p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">{app.title}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">{app.desc}</p>
+            <h3 className="font-display mt-3 text-base font-bold text-slate-900 dark:text-white">{app.title}</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">{app.desc}</p>
           </div>
         );
       })}

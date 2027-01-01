@@ -31,6 +31,7 @@ import { TitrationLab } from './TitrationLab';
 import { VectorBasicsLab } from './VectorBasicsLab';
 import { VectorCalculusLab } from './VectorCalculusLab';
 import { VectorParallelogramLab } from './VectorParallelogramLab';
+import { VectorPolygonLab } from './VectorPolygonLab';
 import { VectorResolutionLawnLab } from './VectorResolutionLawnLab';
 import { VernierScrewLab } from './VernierScrewLab';
 import { WaveDopplerLab } from './WaveDopplerLab';
@@ -44,6 +45,7 @@ import { YoungsModulusLab } from './YoungsModulusLab';
  */
 export const customLabRegistry = {
   'vector-basics-types': VectorBasicsLab,
+  'vector-triangle-polygon-law': VectorPolygonLab,
   'parallelogram-law-vectors': VectorParallelogramLab,
   'vector-resolution-lawn-roller': VectorResolutionLawnLab,
   'vector-dot-product': DotProductLab,

@@ -12,10 +12,12 @@ import {
   Target,
   Trash2,
   Trophy,
+  Box,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { StickyCanvasShell } from '../components/StickyCanvasShell';
+import { useProgress } from '../context/ProgressContext';
 import { toBengaliNumber } from '../data/subjects';
 
 function formatNum(value, decimals = 2) {
@@ -70,8 +72,8 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.8, label = '', dashed =
   if (label) {
     const mx = (x1 + x2) * 0.5;
     const my = (y1 + y2) * 0.5;
-    const nx = -Math.sin(ang) * 13;
-    const ny = Math.cos(ang) * 13;
+    const nx = -Math.sin(ang) * 14;
+    const ny = Math.cos(ang) * 14;
     ctx.font = '700 11px "IBM Plex Mono", "Hind Siliguri", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -84,14 +86,14 @@ const VECTOR_TYPES = [
   {
     id: 'like',
     title: 'সদৃশ (Like)',
-    desc: 'একই জাতীয় দুটি ভেক্টরের দিক একই কিন্তু মান ভিন্ন।',
+    desc: 'একই জাতীয় দুটি ভেক্টরের দিক একই কিন্তু মান ভিন্ন হতে পারে।',
     a: { x1: -4, y1: 1.5, x2: -0.5, y2: 3 },
     b: { x1: -2, y1: -2, x2: 4, y2: 0.57 },
   },
   {
     id: 'unlike',
     title: 'বিসদৃশ (Unlike)',
-    desc: 'একই জাতীয় দুটি ভেক্টরের দিক ঠিক পরস্পর বিপরীত, মান ভিন্ন হতে পারে।',
+    desc: 'একই জাতীয় দুটি ভেক্টরের দিক পরস্পর বিপরীত, মান ভিন্ন হতে পারে।',
     a: { x1: -4, y1: 1.5, x2: 1, y2: 1.5 },
     b: { x1: 3, y1: -1.5, x2: -0.5, y2: -1.5 },
   },
@@ -110,19 +112,43 @@ const VECTOR_TYPES = [
     b: { x1: 3.5, y1: -1, x2: -1.5, y2: -2.5 },
   },
   {
+    id: 'zero',
+    title: 'নাল বা শূন্য ভেক্টর (Null)',
+    desc: 'যে ভেক্টরের মান শূন্য এবং দিক অনিশ্চিত বা ইচ্ছামাফিক (A = 0)।',
+    a: { x1: -2, y1: 0, x2: -2, y2: 0 },
+    b: { x1: 2, y1: 0, x2: 2, y2: 0 },
+    isZero: true,
+  },
+  {
     id: 'unit',
-    title: 'একক ভেক্টর (Unit)',
-    desc: 'কোনো ভেক্টরকে তার মান দিয়ে ভাগ করলে ১ একক মানের দিকনির্দেশক ভেক্টর â = A/|A| পাওয়া যায়।',
+    title: 'একক ভেক্টর (Unit Vector)',
+    desc: 'যে ভেক্টরের মান ১ একক, তা কেবল দিক নির্দেশ করে (â = A / |A|)।',
     a: { x1: -3, y1: -1, x2: 1, y2: 2 },
     b: { x1: -3, y1: -1, x2: -2.2, y2: -0.4 },
     isUnit: true,
   },
 ];
 
-function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, lawKind, lawStep, isDark }) {
+function VectorSimulationCanvas({
+  viewMode, // '2d' | '3d'
+  subMode, // 'position' | 'types' | 'law'
+  ptA,
+  ptB,
+  onChangeA,
+  onChangeB,
+  typeId,
+  lawKind,
+  lawStep,
+  pos3D,
+  rot3D,
+  onRotate3D,
+  isDark,
+}) {
   const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
+  const isDragging3DRef = useRef(false);
+  const lastMousePosRef = useRef({ x: 0, y: 0 });
   const metricsRef = useRef({ cx: 200, cy: 140, unit: 24 });
 
   const getPointerCoord = (e) => {
@@ -133,39 +159,56 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
   };
 
   const handlePointerDown = (e) => {
-    if (subMode !== 'position') return;
     const pos = getPointerCoord(e);
     if (!pos) return;
-    const { cx, cy, unit } = metricsRef.current;
-    const ax = cx + ptA.x * unit;
-    const ay = cy - ptA.y * unit;
-    const bx = cx + ptB.x * unit;
-    const by = cy - ptB.y * unit;
 
-    const dA = Math.hypot(pos.x - ax, pos.y - ay);
-    const dB = Math.hypot(pos.x - bx, pos.y - by);
-    if (dA < 26 && dA <= dB) {
-      dragRef.current = 'A';
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-    } else if (dB < 26) {
-      dragRef.current = 'B';
+    if (viewMode === '2d' && subMode === 'position') {
+      const { cx, cy, unit } = metricsRef.current;
+      const ax = cx + ptA.x * unit;
+      const ay = cy - ptA.y * unit;
+      const bx = cx + ptB.x * unit;
+      const by = cy - ptB.y * unit;
+
+      const dA = Math.hypot(pos.x - ax, pos.y - ay);
+      const dB = Math.hypot(pos.x - bx, pos.y - by);
+      if (dA < 28 && dA <= dB) {
+        dragRef.current = 'A';
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } else if (dB < 28) {
+        dragRef.current = 'B';
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }
+    } else if (viewMode === '3d') {
+      isDragging3DRef.current = true;
+      lastMousePosRef.current = { x: e.clientX, y: e.clientY };
       e.currentTarget.setPointerCapture?.(e.pointerId);
     }
   };
 
   const handlePointerMove = (e) => {
-    if (!dragRef.current || subMode !== 'position') return;
     const pos = getPointerCoord(e);
     if (!pos) return;
-    const { cx, cy, unit } = metricsRef.current;
-    const gx = Math.max(-5, Math.min(5, Math.round((pos.x - cx) / unit)));
-    const gy = Math.max(-4, Math.min(4, Math.round((cy - pos.y) / unit)));
-    if (dragRef.current === 'A') onChangeA({ x: gx, y: gy });
-    else onChangeB({ x: gx, y: gy });
+
+    if (viewMode === '2d' && subMode === 'position' && dragRef.current) {
+      const { cx, cy, unit } = metricsRef.current;
+      const gx = Math.max(-5, Math.min(5, Math.round((pos.x - cx) / unit)));
+      const gy = Math.max(-4, Math.min(4, Math.round((cy - pos.y) / unit)));
+      if (dragRef.current === 'A') onChangeA({ x: gx, y: gy });
+      else onChangeB({ x: gx, y: gy });
+    } else if (viewMode === '3d' && isDragging3DRef.current) {
+      const dx = e.clientX - lastMousePosRef.current.x;
+      const dy = e.clientY - lastMousePosRef.current.y;
+      lastMousePosRef.current = { x: e.clientX, y: e.clientY };
+      onRotate3D((prev) => ({
+        yaw: prev.yaw + dx * 0.012,
+        pitch: Math.max(-Math.PI * 0.45, Math.min(Math.PI * 0.45, prev.pitch - dy * 0.012)),
+      }));
+    }
   };
 
   const handlePointerUp = () => {
     dragRef.current = null;
+    isDragging3DRef.current = false;
   };
 
   useEffect(() => {
@@ -177,7 +220,7 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(185, Math.round(rect.height));
+      const h = Math.max(200, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -189,8 +232,8 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
       if (!ctx) return;
 
       const cx = w * 0.5;
-      const cy = h * 0.54;
-      const unit = Math.min(w / 12.2, h / 9.4);
+      const cy = h * 0.55;
+      const unit = Math.min(w / 12, h / 9);
       metricsRef.current = { cx, cy, unit };
 
       ctx.save();
@@ -200,144 +243,252 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
       ctx.fillStyle = isDark ? '#0f172a' : '#f8fafc';
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle Cartesian grid
-      ctx.strokeStyle = isDark ? 'rgba(51,65,85,0.55)' : 'rgba(203,213,225,0.8)';
-      ctx.lineWidth = 1;
-      for (let gx = -6; gx <= 6; gx++) {
-        const x = cx + gx * unit;
+      if (viewMode === '2d') {
+        // Cartesian grid
+        ctx.strokeStyle = isDark ? 'rgba(51,65,85,0.5)' : 'rgba(203,213,225,0.75)';
+        ctx.lineWidth = 1;
+        for (let gx = -6; gx <= 6; gx++) {
+          const x = cx + gx * unit;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let gy = -5; gy <= 5; gy++) {
+          const y = cy - gy * unit;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = isDark ? '#64748b' : '#475569';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
+        ctx.moveTo(0, cy);
+        ctx.lineTo(w, cy);
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, h);
         ctx.stroke();
-      }
-      for (let gy = -5; gy <= 5; gy++) {
-        const y = cy - gy * unit;
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
 
-      // Main Axes
-      ctx.strokeStyle = isDark ? '#64748b' : '#475569';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(0, cy);
-      ctx.lineTo(w, cy);
-      ctx.moveTo(cx, 0);
-      ctx.lineTo(cx, h);
-      ctx.stroke();
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = '600 10px "IBM Plex Mono", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('O', cx - 5, cy + 12);
+        ctx.fillText('+x', w - 8, cy - 6);
+        ctx.textAlign = 'left';
+        ctx.fillText('+y', cx + 6, 14);
 
-      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '600 9.5px "IBM Plex Mono", sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText('O', cx - 5, cy + 12);
-      ctx.fillText('+x', w - 6, cy - 5);
-      ctx.textAlign = 'left';
-      ctx.fillText('+y', cx + 5, 12);
+        const toPx = (gx, gy) => ({ x: cx + gx * unit, y: cy - gy * unit });
 
-      const toPx = (gx, gy) => ({ x: cx + gx * unit, y: cy - gy * unit });
+        if (subMode === 'position') {
+          const O = toPx(0, 0);
+          const A = toPx(ptA.x, ptA.y);
+          const B = toPx(ptB.x, ptB.y);
 
-      if (subMode === 'position') {
-        const O = toPx(0, 0);
-        const A = toPx(ptA.x, ptA.y);
-        const B = toPx(ptB.x, ptB.y);
+          // Component helper
+          ctx.save();
+          ctx.strokeStyle = isDark ? 'rgba(244,63,94,0.3)' : 'rgba(225,29,72,0.3)';
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(B.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.stroke();
+          ctx.restore();
 
-        // Component dashed helper for displacement Δr
+          drawArrow(ctx, O.x, O.y, A.x, A.y, '#0ea5e9', 2.6, 'r₁');
+          drawArrow(ctx, O.x, O.y, B.x, B.y, '#10b981', 2.6, 'r₂');
+          drawArrow(ctx, A.x, A.y, B.x, B.y, '#f43f5e', 3.2, 'Δr');
+
+          const drawHandle = (p, label, color) => {
+            ctx.fillStyle = color;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 10px "IBM Plex Mono", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, p.x, p.y + 0.5);
+            ctx.textBaseline = 'alphabetic';
+          };
+          drawHandle(A, 'A', '#0284c7');
+          drawHandle(B, 'B', '#059669');
+
+          ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+          ctx.font = '700 11px "Hind Siliguri", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('A ও B বিন্দু টেনে সরান', 12, 18);
+        } else if (subMode === 'types') {
+          const preset = VECTOR_TYPES.find((t) => t.id === typeId) ?? VECTOR_TYPES[0];
+          const a1 = toPx(preset.a.x1, preset.a.y1);
+          const a2 = toPx(preset.a.x2, preset.a.y2);
+          const b1 = toPx(preset.b.x1, preset.b.y1);
+          const b2 = toPx(preset.b.x2, preset.b.y2);
+
+          if (preset.isZero) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(a1.x, a1.y, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
+            ctx.font = '700 11px "Hind Siliguri", sans-serif';
+            ctx.fillText('শূন্য বিন্দু (মান ০)', a1.x + 12, a1.y + 4);
+          } else {
+            drawArrow(ctx, a1.x, a1.y, a2.x, a2.y, '#0ea5e9', 3.0, 'A');
+            drawArrow(
+              ctx,
+              b1.x,
+              b1.y,
+              b2.x,
+              b2.y,
+              preset.isUnit ? '#f59e0b' : '#10b981',
+              preset.isUnit ? 3.8 : 3.0,
+              preset.isUnit ? 'â' : 'B'
+            );
+          }
+
+          ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
+          ctx.font = '700 11px "Hind Siliguri", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(preset.title, 12, 18);
+        } else {
+          // Law step-by-step
+          const triPts = [
+            { x: -3.5, y: -1.5 },
+            { x: 0.5, y: -1.5 },
+            { x: 3.0, y: 2.2 },
+          ];
+          const polyPts = [
+            { x: -4, y: -2 },
+            { x: -1, y: -2.2 },
+            { x: 1.5, y: -0.5 },
+            { x: 3.2, y: 1.8 },
+            { x: 1.0, y: 3.2 },
+          ];
+          const pts = lawKind === 'triangle' ? triPts : polyPts;
+          const labels = ['A', 'B', 'C', 'D'];
+          const colors = ['#0ea5e9', '#10b981', '#8b5cf6', '#f59e0b'];
+          const shownEdges = lawStep === 1 ? 1 : lawStep === 2 ? pts.length - 1 : pts.length - 1;
+
+          for (let i = 0; i < shownEdges; i++) {
+            const p1 = toPx(pts[i].x, pts[i].y);
+            const p2 = toPx(pts[i + 1].x, pts[i + 1].y);
+            drawArrow(ctx, p1.x, p1.y, p2.x, p2.y, colors[i % colors.length], 2.8, labels[i]);
+          }
+
+          if (lawStep >= 3) {
+            const start = toPx(pts[0].x, pts[0].y);
+            const end = toPx(pts[pts.length - 1].x, pts[pts.length - 1].y);
+            drawArrow(ctx, start.x, start.y, end.x, end.y, '#f43f5e', 3.4, 'R = Σ');
+          }
+
+          ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
+          ctx.font = '700 11px "Hind Siliguri", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(
+            `${lawKind === 'triangle' ? 'ত্রিভুজ সূত্র' : 'বহুভুজ সূত্র'} — ধাপ ${toBengaliNumber(lawStep)}/৩`,
+            12,
+            18
+          );
+        }
+      } else {
+        // --- 3D Projection Canvas ---
+        const scale3D = Math.min(w, h) * 0.14;
+        const yaw = rot3D.yaw;
+        const pitch = rot3D.pitch;
+
+        const project3D = (x, y, z) => {
+          // Rotate around Y axis (yaw)
+          const x1 = x * Math.cos(yaw) + z * Math.sin(yaw);
+          const y1 = y;
+          const z1 = -x * Math.sin(yaw) + z * Math.cos(yaw);
+
+          // Rotate around X axis (pitch)
+          const x2 = x1;
+          const y2 = y1 * Math.cos(pitch) - z1 * Math.sin(pitch);
+          const z2 = y1 * Math.sin(pitch) + z1 * Math.cos(pitch);
+
+          // Perspective
+          const distance = 8;
+          const factor = scale3D / (distance + z2 * 0.35);
+          return {
+            x: cx + x2 * factor,
+            y: cy - y2 * factor,
+            depth: z2,
+          };
+        };
+
+        const origin = project3D(0, 0, 0);
+        const XEnd = project3D(6, 0, 0);
+        const YEnd = project3D(0, 6, 0);
+        const ZEnd = project3D(0, 0, 6);
+
+        // Draw Axes X (Red), Y (Green), Z (Blue)
+        drawArrow(ctx, origin.x, origin.y, XEnd.x, XEnd.y, '#ef4444', 2.2, 'X (î)');
+        drawArrow(ctx, origin.x, origin.y, YEnd.x, YEnd.y, '#10b981', 2.2, 'Y (ĵ)');
+        drawArrow(ctx, origin.x, origin.y, ZEnd.x, ZEnd.y, '#3b82f6', 2.2, 'Z (k̂)');
+
+        // Point P(x, y, z)
+        const px = pos3D.x;
+        const py = pos3D.y;
+        const pz = pos3D.z;
+
+        const P = project3D(px, py, pz);
+        const P_xy = project3D(px, py, 0); // projection on XY plane
+
+        // Dashed box
         ctx.save();
-        ctx.strokeStyle = isDark ? 'rgba(244,63,94,0.35)' : 'rgba(225,29,72,0.35)';
-        ctx.lineWidth = 1.3;
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.18)';
+        ctx.lineWidth = 1.2;
         ctx.setLineDash([4, 4]);
+
+        const XProj = project3D(px, 0, 0);
+        const YProj = project3D(0, py, 0);
+        const ZProj = project3D(0, 0, pz);
+
         ctx.beginPath();
-        ctx.moveTo(A.x, A.y);
-        ctx.lineTo(B.x, A.y);
-        ctx.lineTo(B.x, B.y);
+        ctx.moveTo(origin.x, origin.y);
+        ctx.lineTo(XProj.x, XProj.y);
+        ctx.lineTo(P_xy.x, P_xy.y);
+        ctx.lineTo(YProj.x, YProj.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(P_xy.x, P_xy.y);
+        ctx.lineTo(P.x, P.y);
+        ctx.lineTo(ZProj.x, ZProj.y);
         ctx.stroke();
         ctx.restore();
 
-        // Position vectors r1, r2 and Displacement Δr
-        drawArrow(ctx, O.x, O.y, A.x, A.y, '#0ea5e9', 2.6, 'r₁');
-        drawArrow(ctx, O.x, O.y, B.x, B.y, '#10b981', 2.6, 'r₂');
-        drawArrow(ctx, A.x, A.y, B.x, B.y, '#f43f5e', 3.0, 'Δr');
+        // Position Vector r⃗
+        drawArrow(ctx, origin.x, origin.y, P.x, P.y, '#8b5cf6', 3.2, 'r⃗');
 
-        // Draggable Handles A and B
-        const drawHandle = (p, label, color) => {
-          ctx.fillStyle = color;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '700 10px "IBM Plex Mono", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, p.x, p.y + 0.5);
-          ctx.textBaseline = 'alphabetic';
-        };
-        drawHandle(A, 'A', '#0284c7');
-        drawHandle(B, 'B', '#059669');
+        // Draw Point P sphere
+        ctx.fillStyle = '#8b5cf6';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
 
-        ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-        ctx.font = '700 10px "Hind Siliguri", sans-serif';
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.font = '700 11px "IBM Plex Mono", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('A ও B বিন্দু টেনে সরান (Drag)', 10, 16);
-      } else if (subMode === 'types') {
-        const preset = VECTOR_TYPES.find((t) => t.id === typeId) ?? VECTOR_TYPES[0];
-        const a1 = toPx(preset.a.x1, preset.a.y1);
-        const a2 = toPx(preset.a.x2, preset.a.y2);
-        const b1 = toPx(preset.b.x1, preset.b.y1);
-        const b2 = toPx(preset.b.x2, preset.b.y2);
+        ctx.fillText(`P(${px}, ${py}, ${pz})`, P.x + 12, P.y - 4);
 
-        drawArrow(ctx, a1.x, a1.y, a2.x, a2.y, '#0ea5e9', 3.0, 'A');
-        drawArrow(ctx, b1.x, b1.y, b2.x, b2.y, preset.isUnit ? '#f59e0b' : '#10b981', preset.isUnit ? 3.8 : 3.0, preset.isUnit ? 'â' : 'B');
-
-        ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
+        ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
         ctx.font = '700 11px "Hind Siliguri", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(preset.title, 10, 18);
-      } else {
-        // Triangle or Polygon Law step-by-step
-        const triPts = [
-          { x: -3.5, y: -1.5 },
-          { x: 0.5, y: -1.5 },
-          { x: 3.0, y: 2.2 },
-        ];
-        const polyPts = [
-          { x: -4, y: -2 },
-          { x: -1, y: -2.2 },
-          { x: 1.5, y: -0.5 },
-          { x: 3.2, y: 1.8 },
-          { x: 1.0, y: 3.2 },
-        ];
-        const pts = lawKind === 'triangle' ? triPts : polyPts;
-        const labels = ['A', 'B', 'C', 'D'];
-        const colors = ['#0ea5e9', '#10b981', '#8b5cf6', '#f59e0b'];
-
-        const maxEdges = pts.length - 1;
-        const shownEdges = lawStep === 1 ? 1 : lawStep === 2 ? maxEdges : maxEdges;
-
-        for (let i = 0; i < shownEdges; i++) {
-          const p1 = toPx(pts[i].x, pts[i].y);
-          const p2 = toPx(pts[i + 1].x, pts[i + 1].y);
-          drawArrow(ctx, p1.x, p1.y, p2.x, p2.y, colors[i % colors.length], 2.8, labels[i]);
-        }
-
-        if (lawStep >= 3) {
-          const start = toPx(pts[0].x, pts[0].y);
-          const end = toPx(pts[pts.length - 1].x, pts[pts.length - 1].y);
-          drawArrow(ctx, start.x, start.y, end.x, end.y, '#f43f5e', 3.4, 'R = Σ');
-        }
-
-        ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
-        ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(
-          `${lawKind === 'triangle' ? 'ত্রিভুজ সূত্র' : 'বহুভুজ সূত্র'} — ধাপ ${toBengaliNumber(lawStep)}/৩`,
-          10,
-          18
-        );
+        ctx.fillText('মাউস বা আঙুল টেনে ৩D অক্ষ ঘুরিয়ে দেখুন (360° Rotate)', 12, 18);
       }
 
       ctx.restore();
@@ -349,12 +500,12 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
     return () => {
       if (ro) ro.disconnect();
     };
-  }, [subMode, ptA, ptB, typeId, lawKind, lawStep, isDark]);
+  }, [viewMode, subMode, ptA, ptB, typeId, lawKind, lawStep, pos3D, rot3D, isDark]);
 
   return (
     <div
       ref={wrapperRef}
-      className="glass-subtle sim-canvas-stage relative h-[190px] w-full overflow-hidden rounded-xl sm:h-[240px]"
+      className="glass-subtle sim-canvas-stage relative h-[210px] w-full overflow-hidden rounded-xl sm:h-[260px]"
     >
       <canvas
         ref={canvasRef}
@@ -362,8 +513,8 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`block h-full w-full ${subMode === 'position' ? 'cursor-grab touch-none active:cursor-grabbing' : ''}`}
-        aria-label="ভেক্টরের মৌলিক ধারণা ও প্রকারভেদ সিমুলেশন"
+        className="block h-full w-full cursor-grab touch-none active:cursor-grabbing"
+        aria-label="ভেক্টর সিমুলেশন ক্যানভাস"
       />
     </div>
   );
@@ -371,6 +522,8 @@ function BasicsGridCanvas({ subMode, ptA, ptB, onChangeA, onChangeB, typeId, law
 
 function SimulationTab() {
   const isDark = useIsDarkMode();
+  const { xp, awardQuizXp } = useProgress();
+  const [viewMode, setViewMode] = useState('2d'); // '2d' | '3d'
   const [subMode, setSubMode] = useState('position'); // 'position' | 'types' | 'law'
   const [ptA, setPtA] = useState({ x: -2, y: 1 });
   const [ptB, setPtB] = useState({ x: 3, y: 2 });
@@ -378,70 +531,116 @@ function SimulationTab() {
   const [lawKind, setLawKind] = useState('triangle');
   const [lawStep, setLawStep] = useState(3);
 
+  // 3D Mode state
+  const [pos3D, setPos3D] = useState({ x: 3, y: 4, z: 0 });
+  const [rot3D, setRot3D] = useState({ yaw: 0.6, pitch: -0.4 });
+  const [challengeClaimed, setChallengeClaimed] = useState(false);
+
   const dx = ptB.x - ptA.x;
   const dy = ptB.y - ptA.y;
   const r1Mag = Math.hypot(ptA.x, ptA.y);
   const r2Mag = Math.hypot(ptB.x, ptB.y);
   const drMag = Math.hypot(dx, dy);
 
-  const challengeSolved = Math.abs(drMag - 5) < 0.05;
+  // 3D calculations
+  const mag3D = Math.hypot(pos3D.x, pos3D.y, pos3D.z);
+  const safeMag3D = Math.max(0.001, mag3D);
+  const cosX = pos3D.x / safeMag3D;
+  const cosY = pos3D.y / safeMag3D;
+  const cosZ = pos3D.z / safeMag3D;
+  const sumCosSq = cosX * cosX + cosY * cosY + cosZ * cosZ;
+
+  const challengeSolved = Math.abs(mag3D - 5) < 0.05;
+
+  useEffect(() => {
+    if (challengeSolved && !challengeClaimed) {
+      setChallengeClaimed(true);
+      awardQuizXp(); // +20 XP reward
+    }
+  }, [challengeSolved, challengeClaimed, awardQuizXp]);
 
   const activeType = useMemo(
     () => VECTOR_TYPES.find((t) => t.id === typeId) ?? VECTOR_TYPES[0],
     [typeId]
   );
 
-  const readouts = [
-    { label: 'অবস্থান |r₁| (A)', value: formatNum(r1Mag, 2), unit: 'একক', toneClass: 'text-sky-600 dark:text-sky-400' },
-    { label: 'অবস্থান |r₂| (B)', value: formatNum(r2Mag, 2), unit: 'একক', toneClass: 'text-emerald-600 dark:text-emerald-400' },
-    { label: 'সরণ |Δr| (AB)', value: formatNum(drMag, 2), unit: 'একক', toneClass: 'text-rose-600 dark:text-rose-400' },
-    {
-      label: 'ভেক্টর Δr',
-      value: `${dx >= 0 ? '' : '−'}${Math.abs(dx)}î ${dy >= 0 ? '+' : '−'} ${Math.abs(dy)}ĵ`,
-      toneClass: 'text-indigo-600 dark:text-indigo-400',
-    },
-  ];
-
   return (
     <div className="space-y-4">
-      <div className="glass-subtle grid grid-cols-3 gap-1.5 rounded-2xl p-1.5 dark:">
-        {[
-          { id: 'position', label: 'অবস্থান ও সরণ', icon: MoveRight },
-          { id: 'types', label: 'প্রকারভেদ', icon: Shapes },
-          { id: 'law', label: 'ত্রিভুজ / বহুভুজ', icon: Compass },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const active = subMode === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSubMode(tab.id)}
-              className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-bold transition-colors sm:text-xs ${
-                active
-                  ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-200 dark:hover:text-slate-100'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{tab.label}</span>
-            </button>
-          );
-        })}
+      {/* Top 2D / 3D Mode Toggle */}
+      <div className="flex rounded-2xl bg-slate-200/80 p-1 dark:bg-slate-800/80">
+        <button
+          type="button"
+          onClick={() => setViewMode('2d')}
+          className={`flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all ${
+            viewMode === '2d'
+              ? 'bg-white text-sky-700 shadow-sm dark:bg-slate-900 dark:text-sky-300'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+          }`}
+        >
+          <Shapes className="h-4 w-4" />
+          <span>Mode A: 2D ভেক্টর প্রকারভেদ ও সরণ</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode('3d')}
+          className={`flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl text-xs font-bold transition-all ${
+            viewMode === '3d'
+              ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+          }`}
+        >
+          <Box className="h-4 w-4" />
+          <span>Mode B: 3D স্থানাঙ্ক ও দিক কোসাইন</span>
+        </button>
       </div>
 
-      <GuidedBanner
-        text={
-          subMode === 'position'
-            ? 'গ্রিডের ওপর A ও B বিন্দু দুটি সরাসরি আঙুল বা মাউস দিয়ে টেনে সরিয়ে অবস্থান ভেক্টর (r₁, r₂) ও সরণ ভেক্টর (Δr) পরিবর্তন হতে দেখুন।'
-            : subMode === 'types'
-              ? activeType.desc
-              : 'ধাপ ১ → ২ → ৩ বাটনে ক্লিক করে দেখুন কীভাবে ক্রমান্বয়ে ভেক্টরগুলোর শীর্ষ-পাদদেশ যুক্ত হয়ে লব্ধি R তৈরি হয়!'
-        }
-      />
+      {viewMode === '2d' && (
+        <>
+          <div className="glass-subtle grid grid-cols-3 gap-1.5 rounded-2xl p-1.5">
+            {[
+              { id: 'position', label: 'অবস্থান ও সরণ', icon: MoveRight },
+              { id: 'types', label: 'প্রকারভেদ', icon: Shapes },
+              { id: 'law', label: 'ত্রিভুজ ও বহুভুজ', icon: Compass },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = subMode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSubMode(tab.id)}
+                  className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-bold transition-colors sm:text-xs ${
+                    active
+                      ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-      <StickyCanvasShell title="ভেক্টরের মৌলিক ধারণা">
-        <BasicsGridCanvas
+          <GuidedBanner
+            text={
+              subMode === 'position'
+                ? 'গ্রিডের ওপর A ও B বিন্দু সরাসরি টেনে অবস্থান ভেক্টর (r₁, r₂) ও সরণ ভেক্টর (Δr) পর্যবেক্ষণ করুন।'
+                : subMode === 'types'
+                  ? activeType.desc
+                  : 'ধাপ ১ → ২ → ৩ বাটনে ক্লিক করে লব্ধি R তৈরি হওয়ার প্রক্রিয়া দেখুন।'
+            }
+          />
+        </>
+      )}
+
+      {viewMode === '3d' && (
+        <GuidedBanner text="স্লাইডার দিয়ে x, y, z মান পরিবর্তন করুন এবং ক্যানভাস মাউস দিয়ে ঘুরিয়ে ৩D স্থানাঙ্ক ও দিক কোসাইন যাচাই করুন।" />
+      )}
+
+      <StickyCanvasShell title={viewMode === '2d' ? '2D ভেক্টর ল্যাব' : '3D দিক কোসাইন ল্যাব'}>
+        <VectorSimulationCanvas
+          viewMode={viewMode}
           subMode={subMode}
           ptA={ptA}
           ptB={ptB}
@@ -450,107 +649,77 @@ function SimulationTab() {
           typeId={typeId}
           lawKind={lawKind}
           lawStep={lawStep}
+          pos3D={pos3D}
+          rot3D={rot3D}
+          onRotate3D={setRot3D}
           isDark={isDark}
         />
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
-          {readouts.map((item) => (
-            <div
-              key={item.label}
-              className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:p-2.5"
-            >
-              <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">
-                {item.label}
-              </p>
-              <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
-                {item.value}
-                {item.unit ? (
-                  <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">
-                    {item.unit}
-                  </span>
-                ) : null}
-              </p>
-            </div>
-          ))}
-        </div>
+
+        {viewMode === '2d' ? (
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
+            {[
+              { label: 'অবস্থান |r₁|', value: formatNum(r1Mag, 2), unit: 'একক', tone: 'text-sky-600 dark:text-sky-400' },
+              { label: 'অবস্থান |r₂|', value: formatNum(r2Mag, 2), unit: 'একক', tone: 'text-emerald-600 dark:text-emerald-400' },
+              { label: 'সরণ |Δr|', value: formatNum(drMag, 2), unit: 'একক', tone: 'text-rose-600 dark:text-rose-400' },
+              { label: 'ভেক্টর Δr', value: `${dx >= 0 ? '' : '−'}${Math.abs(dx)}î ${dy >= 0 ? '+' : '−'} ${Math.abs(dy)}ĵ`, tone: 'text-indigo-600 dark:text-indigo-400' },
+            ].map((item) => (
+              <div key={item.label} className="glass-subtle rounded-xl p-2 text-center">
+                <p className="text-[10px] font-medium text-slate-600 dark:text-slate-300">{item.label}</p>
+                <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.tone}`}>
+                  {item.value} <span className="text-[10px] font-normal text-slate-500">{item.unit}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
+            {[
+              { label: 'ভেক্টর |r⃗|', value: formatNum(mag3D, 2), unit: 'একক', tone: 'text-indigo-600 dark:text-indigo-400' },
+              { label: 'দিক কোসাইন cos α', value: formatNum(cosX, 2), tone: 'text-red-600 dark:text-red-400' },
+              { label: 'দিক কোসাইন cos β', value: formatNum(cosY, 2), tone: 'text-emerald-600 dark:text-emerald-400' },
+              { label: 'cos²α+cos²β+cos²γ', value: formatNum(sumCosSq, 2), tone: 'text-amber-600 dark:text-amber-400' },
+            ].map((item) => (
+              <div key={item.label} className="glass-subtle rounded-xl p-2 text-center">
+                <p className="text-[10px] font-medium text-slate-600 dark:text-slate-300">{item.label}</p>
+                <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.tone}`}>
+                  {item.value} {item.unit}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </StickyCanvasShell>
 
-      {/* Controls immediately below Canvas */}
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
-        {subMode === 'position' && (
+      {/* Controls below canvas */}
+      <div className="glass-card rounded-2xl p-3.5">
+        {viewMode === '2d' && subMode === 'position' && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
-                  Aₓ: {ptA.x}
-                </span>
-                <input
-                  type="range"
-                  min={-5}
-                  max={5}
-                  step={1}
-                  value={ptA.x}
-                  onChange={(e) => setPtA((p) => ({ ...p, x: parseInt(e.target.value, 10) }))}
-                  className="h-2.5 w-full cursor-pointer accent-sky-600"
-                />
+                <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">Aₓ: {ptA.x}</span>
+                <input type="range" min={-5} max={5} step={1} value={ptA.x} onChange={(e) => setPtA((p) => ({ ...p, x: parseInt(e.target.value, 10) }))} className="h-2.5 w-full cursor-pointer accent-sky-600" />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
-                  Aᵧ: {ptA.y}
-                </span>
-                <input
-                  type="range"
-                  min={-4}
-                  max={4}
-                  step={1}
-                  value={ptA.y}
-                  onChange={(e) => setPtA((p) => ({ ...p, y: parseInt(e.target.value, 10) }))}
-                  className="h-2.5 w-full cursor-pointer accent-sky-600"
-                />
+                <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">Aᵧ: {ptA.y}</span>
+                <input type="range" min={-4} max={4} step={1} value={ptA.y} onChange={(e) => setPtA((p) => ({ ...p, y: parseInt(e.target.value, 10) }))} className="h-2.5 w-full cursor-pointer accent-sky-600" />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                  Bₓ: {ptB.x}
-                </span>
-                <input
-                  type="range"
-                  min={-5}
-                  max={5}
-                  step={1}
-                  value={ptB.x}
-                  onChange={(e) => setPtB((p) => ({ ...p, x: parseInt(e.target.value, 10) }))}
-                  className="h-2.5 w-full cursor-pointer accent-emerald-600"
-                />
+                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Bₓ: {ptB.x}</span>
+                <input type="range" min={-5} max={5} step={1} value={ptB.x} onChange={(e) => setPtB((p) => ({ ...p, x: parseInt(e.target.value, 10) }))} className="h-2.5 w-full cursor-pointer accent-emerald-600" />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                  Bᵧ: {ptB.y}
-                </span>
-                <input
-                  type="range"
-                  min={-4}
-                  max={4}
-                  step={1}
-                  value={ptB.y}
-                  onChange={(e) => setPtB((p) => ({ ...p, y: parseInt(e.target.value, 10) }))}
-                  className="h-2.5 w-full cursor-pointer accent-emerald-600"
-                />
+                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Bᵧ: {ptB.y}</span>
+                <input type="range" min={-4} max={4} step={1} value={ptB.y} onChange={(e) => setPtB((p) => ({ ...p, y: parseInt(e.target.value, 10) }))} className="h-2.5 w-full cursor-pointer accent-emerald-600" />
               </label>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setPtA({ x: -2, y: 1 });
-                setPtB({ x: 3, y: 2 });
-              }}
-              className="glass-subtle inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover: dark: dark:text-slate-200"
-            >
+            <button type="button" onClick={() => { setPtA({ x: -2, y: 1 }); setPtB({ x: 3, y: 2 }); }} className="glass-subtle inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <RotateCcw className="h-3.5 w-3.5" />
               <span>রিসেট</span>
             </button>
           </div>
         )}
 
-        {subMode === 'types' && (
+        {viewMode === '2d' && subMode === 'types' && (
           <div className="flex flex-wrap gap-2">
             {VECTOR_TYPES.map((vt) => (
               <button
@@ -559,7 +728,7 @@ function SimulationTab() {
                 onClick={() => setTypeId(vt.id)}
                 className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
                   typeId === vt.id
-                    ? 'border-sky-500 bg-sky-50 text-sky-800 dark:border-sky-500/80 dark:bg-sky-500/20 dark:text-sky-200'
+                    ? 'border-sky-500 bg-sky-50 text-sky-800 dark:bg-sky-500/20 dark:text-sky-200'
                     : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-300'
                 }`}
               >
@@ -569,53 +738,48 @@ function SimulationTab() {
           </div>
         )}
 
-        {subMode === 'law' && (
+        {viewMode === '2d' && subMode === 'law' && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setLawKind('triangle');
-                  setLawStep(1);
-                }}
-                className={`min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-bold ${
-                  lawKind === 'triangle'
-                    ? 'border-sky-500 bg-sky-50 text-sky-800 dark:border-sky-500/80 dark:bg-sky-500/20 dark:text-sky-200'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-300'
-                }`}
-              >
-                ত্রিভুজ সূত্র (A + B = R)
+              <button type="button" onClick={() => { setLawKind('triangle'); setLawStep(1); }} className={`min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-bold ${lawKind === 'triangle' ? 'border-sky-500 bg-sky-50 text-sky-800 dark:bg-sky-500/20 dark:text-sky-200' : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-300'}`}>
+                ত্রিভুজ সূত্র
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLawKind('polygon');
-                  setLawStep(1);
-                }}
-                className={`min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-bold ${
-                  lawKind === 'polygon'
-                    ? 'border-indigo-500 bg-indigo-50 text-indigo-800 dark:border-indigo-500/80 dark:bg-indigo-500/20 dark:text-indigo-200'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-300'
-                }`}
-              >
-                বহুভুজ সূত্র (A+B+C+D = R)
+              <button type="button" onClick={() => { setLawKind('polygon'); setLawStep(1); }} className={`min-h-[40px] rounded-xl border px-3.5 py-1.5 text-xs font-bold ${lawKind === 'polygon' ? 'border-indigo-500 bg-indigo-50 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-200' : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-300'}`}>
+                বহুভুজ সূত্র
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
               {[1, 2, 3].map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setLawStep(st)}
-                  className={`min-h-[38px] rounded-xl border px-3.5 py-1.5 text-xs font-bold ${
-                    lawStep === st
-                      ? 'border-amber-500 bg-amber-500 text-slate-950'
-                      : 'border-white/60 bg-white/70 backdrop-blur-md text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-300'
-                  }`}
-                >
-                  {st === 1 ? 'ধাপ ১: প্রথম ভেক্টর' : st === 2 ? 'ধাপ ২: বাকিগুলো যোগ' : 'ধাপ ৩: লব্ধি R'}
+                <button key={st} type="button" onClick={() => setLawStep(st)} className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-bold ${lawStep === st ? 'border-amber-500 bg-amber-500 text-slate-950' : 'border-slate-200 bg-white/70 text-slate-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-300'}`}>
+                  {st === 1 ? 'ধাপ ১' : st === 2 ? 'ধাপ ২' : 'ধাপ ৩ (লব্ধি R)'}
                 </button>
               ))}
+            </div>
+          </div>
+        )}
+
+        {viewMode === '3d' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-3">
+              <label className="block space-y-1">
+                <span className="text-[11px] font-semibold text-red-600 dark:text-red-400">X স্থানাঙ্ক: {pos3D.x}</span>
+                <input type="range" min={-5} max={5} step={1} value={pos3D.x} onChange={(e) => setPos3D((p) => ({ ...p, x: parseInt(e.target.value, 10) }))} className="h-2.5 w-full cursor-pointer accent-red-500" />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Y স্থানাঙ্ক: {pos3D.y}</span>
+                <input type="range" min={-5} max={5} step={1} value={pos3D.y} onChange={(e) => setPos3D((p) => ({ ...p, y: parseInt(e.target.value, 10) }))} className="h-2.5 w-full cursor-pointer accent-emerald-500" />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">Z স্থানাঙ্ক: {pos3D.z}</span>
+                <input type="range" min={-5} max={5} step={1} value={pos3D.z} onChange={(e) => setPos3D((p) => ({ ...p, z: parseInt(e.target.value, 10) }))} className="h-2.5 w-full cursor-pointer accent-blue-500" />
+              </label>
+            </div>
+            <div className="flex justify-between items-center pt-1">
+              <button type="button" onClick={() => { setPos3D({ x: 3, y: 4, z: 0 }); setRot3D({ yaw: 0.6, pitch: -0.4 }); }} className="glass-subtle inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-white px-3 py-1 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>রিসেট 3D</span>
+              </button>
+              <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">মোট XP: {xp}</span>
             </div>
           </div>
         )}
@@ -636,10 +800,10 @@ function SimulationTab() {
         )}
         <div className="min-w-0">
           <p className="font-bold">
-            {challengeSolved ? 'অভিনন্দন! মিনি ল্যাব চ্যালেঞ্জ সম্পন্ন হয়েছে ✓' : 'মিনি ল্যাব চ্যালেঞ্জ:'}
+            {challengeSolved ? 'চ্যালেঞ্জ সফল! (+20 XP অর্জিত)' : 'মিনি ল্যাব চ্যালেঞ্জ:'}
           </p>
           <p className="mt-0.5 text-xs leading-relaxed">
-            A ও B বিন্দু সরিয়ে সরণ ভেক্টরের মান ঠিক <strong>|Δr| = 5.00 একক</strong> তৈরি করুন (ইঙ্গিত: পিথাগোরিয়ান ৩–৪–৫ ত্রিভুজ, যেমন A(0,0) ও B(3,4))।
+            3D বিন্দু P কে এমনভাবে সেট করো যেন ভেক্টরের মান ঠিক <strong>5 একক</strong> হয় (যেমন x=3, y=4, z=0 বা x=0, y=3, z=4)! বর্তমান মান: <strong>{formatNum(mag3D, 2)} একক</strong>।
           </p>
         </div>
       </div>
@@ -651,52 +815,46 @@ function DerivationTab() {
   const steps = [
     {
       num: '১',
-      title: 'অবস্থান ভেক্টর (Position Vector)',
-      desc: 'মূলবিন্দু O(0,0) এর সাপেক্ষে সমতলে যেকোনো বিন্দু P(x,y) এর অবস্থান নির্দেশকারী ভেক্টর:',
-      latex: '\\vec{r} = x\\hat{i} + y\\hat{j} | |\\vec{r}| = \\sqrt{x^2 + y^2}',
+      title: 'ত্রিমাত্রিক অবস্থান ভেক্টর (3D Position Vector)',
+      desc: 'মূলবিন্দু O(0,0,0) এর সাপেক্ষে যেকোনো বিন্দু P(x, y, z) এর অবস্থান ভেক্টর:',
+      latex: '\\vec{r} = x\\hat{i} + y\\hat{j} + z\\hat{k} | |\\vec{r}| = \\sqrt{x^2 + y^2 + z^2}',
     },
     {
       num: '২',
-      title: 'সরণ ভেক্টর (Displacement Vector)',
-      desc: 'কোনো কণা A(x₁, y₁) অবস্থান থেকে B(x₂, y₂) অবস্থানে গেলে সরণ ভেক্টর Δr হয় শেষ অবস্থান বিয়োগ আদি অবস্থান:',
-      latex: '\\Delta\\vec{r} = \\vec{r}_2 - \\vec{r}_1 | = (x_2 - x_1)\\hat{i} + (y_2 - y_1)\\hat{j}',
+      title: 'দিক কোসাইনসমূহ (Direction Cosines)',
+      desc: 'ভেক্টরটি x, y ও z অক্ষের সাথে যথাক্রমে α, β ও γ কোণ উৎপন্ন করলে:',
+      latex: '\\cos\\alpha = \\frac{x}{|\\vec{r}|}, \\quad \\cos\\beta = \\frac{y}{|\\vec{r}|}, \\quad \\cos\\gamma = \\frac{z}{|\\vec{r}|}',
     },
     {
       num: '৩',
-      title: 'সরণ ভেক্টরের মান ও দিক',
-      desc: 'দুটি বিন্দুর মধ্যবর্তী সরলরৈখিক দূরত্বই সরণ ভেক্টরের মান:',
-      latex: '|\\Delta\\vec{r}| = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}',
+      title: 'দিক কোসাইনের মৌলিক উপপাদ্য',
+      desc: 'যেকোনো ভেক্টরের দিক কোসাইনগুলোর বর্গের যোগফল সর্বদা ১ এর সমান:',
+      latex: '\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = \\frac{x^2+y^2+z^2}{|\\vec{r}|^2} = 1',
     },
     {
       num: '৪',
       title: 'একক ভেক্টর (Unit Vector)',
-      desc: 'মান শূন্য নয় এমন যেকোনো ভেক্টরকে তার মান দিয়ে ভাগ করলে ওই দিকের একক ভেক্টর পাওয়া যায়:',
-      latex: '\\hat{a} = \\frac{\\vec{A}}{|\\vec{A}|} | |\\hat{a}| = 1',
-    },
-    {
-      num: '৫',
-      title: 'ত্রিভুজ ও বহুভুজ সূত্র',
-      desc: 'ক্রমান্বয়ে সাজানো ভেক্টরগুলোর প্রথমটির আদি ও শেষটির শীর্ষ যুক্ত করলে লব্ধি ভেক্টর R পাওয়া যায়:',
-      latex: '\\vec{R} = \\vec{A} + \\vec{B} | \\vec{R} = \\vec{A} + \\vec{B} + \\vec{C} + \\vec{D}',
+      desc: 'কোনো ভেক্টরকে তার মান দিয়ে ভাগ করলে ওই দিকের একক ভেক্টর পাওয়া যায়:',
+      latex: '\\hat{r} = \\frac{\\vec{r}}{|\\vec{r}|} = \\cos\\alpha\\hat{i} + \\cos\\beta\\hat{j} + \\cos\\gamma\\hat{k}',
     },
   ];
 
   return (
     <div className="space-y-3">
       <FormulaRenderer
-        latex="\Delta\vec{r} = \vec{r}_2 - \vec{r}_1 | \hat{a} = \frac{\vec{A}}{|\vec{A}|}"
-        label="মূল সূত্রসমূহ"
+        latex="\vec{r} = x\hat{i} + y\hat{j} + z\hat{k} | \cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1"
+        label="দিক কোসাইন ও 3D সূত্রাবলী"
       />
       <div className="space-y-3">
         {steps.map((s) => (
-          <div key={s.num} className="glass-card rounded-2xl p-3 sm:p-3 dark:">
+          <div key={s.num} className="glass-card rounded-2xl p-3 sm:p-3">
             <div className="mb-2 flex items-center gap-2">
               <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
                 {s.num}
               </span>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">{s.title}</h4>
             </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">{s.desc}</p>
+            <p className="mb-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">{s.desc}</p>
             <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
           </div>
         ))}
@@ -709,16 +867,16 @@ function WhyHowTab() {
   const [openIdx, setOpenIdx] = useState(0);
   const items = [
     {
-      q: 'সরণ এবং অতিক্রান্ত দূরত্বের মধ্যে মূল পার্থক্য কী?',
-      a: 'অতিক্রান্ত দূরত্ব একটি স্কেলার রাশি যা যাত্রাপথের মোট দৈর্ঘ্য মাপে (সর্বদা ধনাত্মক)। অপরদিকে সরণ (Δr) একটি ভেক্টর রাশি যা কেবল আদি ও শেষ বিন্দুর মধ্যকার সরলরৈখিক দূরত্ব ও দিক নির্দেশ করে। কোনো বস্তু বৃত্তাকার পথে ঘুরে আগের বিন্দুতে ফিরে এলে দূরত্ব 2πr হলেও সরণ শূন্য হয়।',
+      q: 'শূন্য ভেক্টরের দিক অনিশ্চিত বা অনির্ধারিত কেন?',
+      a: 'শূন্য ভেক্টরের মান যেহেতু শূন্য, তাই নির্দিষ্ট কোনো অভিমুখ বা দিক নির্দেশ করার মতো কোনো মাত্রা বা দৈর্ঘ্য তার নেই। তাই গাণিতিকভাবে শূন্য ভেক্টরের দিক যেকোনো দিকে হতে পারে বলে একে অনির্ধারিত ধরা হয়।',
     },
     {
-      q: 'একক ভেক্টর (Unit Vector) পদার্থবিজ্ঞানে কেন এত গুরুত্বপূর্ণ?',
-      a: 'একক ভেক্টরের মান ঠিক ১ হওয়ায় এটি কোনো রাশির মান পরিবর্তন করে না, কেবল নির্ভুল দিক নির্দেশ করে। x, y ও z অক্ষ বরাবর যথাক্রমে î, ĵ এবং k̂ একক ভেক্টর ব্যবহার করে ত্রিমাত্রিক জায়গার যেকোনো বল, বেগ বা ক্ষেত্রকে সহজেই গাণিতিক সমীকরণে লেখা যায়।',
+      q: 'একক ভেক্টরের মান সবসময় ১ একক হয় কীভাবে?',
+      a: 'যেকোনো ভেক্টর রাশিকে তার নিজস্ব স্কেলার মান দিয়ে ভাগ করলেই কেবল দিক অবশিষ্ট থাকে যার দৈর্ঘ্য বা মান সমানুপাতিকভাবে ঠিক ১ হয়। পদার্থবিজ্ঞানে দিক বোঝাতে এটি অত্যন্ত শক্তিশালী হাতিয়ার।',
     },
     {
-      q: 'সমান ভেক্টরের জন্য কেবল মান সমান হওয়াই যথেষ্ট নয় কেন?',
-      a: 'দুটি ভেক্টরকে সমান (A = B) হতে হলে তাদের মান, একক (সমজাতীয়তা) এবং দিক—তিনটিই অভিন্ন হতে হবে। দুটি গাড়ি সমান ৬০ km/h বেগে চললেও একটি উত্তরে ও অন্যটি পূর্বে গেলে তাদের বেগ ভেক্টর মোটেও সমান নয়।',
+      q: 'অবস্থান ভেক্টর ও সরণ ভেক্টরের মধ্যে মূল পার্থক্য কী?',
+      a: 'অবস্থান ভেক্টর সর্বদা মূলবিন্দু O এর সাপেক্ষে কোনো বিন্দুর নির্দিষ্ট স্থানাঙ্ক নির্দেশ করে। অপরদিকে সরণ ভেক্টর হলো দুটি ভিন্ন অবস্থানের মধ্যকার সরলরৈখিক দূরত্বের পরিবর্তন (শেষ অবস্থান বিয়োগ আদি অবস্থান)।',
     },
   ];
 
@@ -727,7 +885,7 @@ function WhyHowTab() {
       {items.map((item, idx) => {
         const isOpen = openIdx === idx;
         return (
-          <div key={item.q} className="glass-card overflow-hidden rounded-2xl dark:">
+          <div key={item.q} className="glass-card overflow-hidden rounded-2xl">
             <button
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
@@ -738,7 +896,7 @@ function WhyHowTab() {
               {isOpen ? (
                 <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
               ) : (
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
               )}
             </button>
             {isOpen && (
@@ -754,40 +912,44 @@ function WhyHowTab() {
 }
 
 function PracticalTab() {
-  const [bx, setBx] = useState(3);
-  const [by, setBy] = useState(4);
+  const [x, setX] = useState(3);
+  const [y, setY] = useState(4);
+  const [z, setZ] = useState(0);
   const [rows, setRows] = useState(() => [
-    { id: 1, ax: 0, ay: 0, bx: 3, by: 4, dr: 5 },
-    { id: 2, ax: 0, ay: 0, bx: 6, by: 8, dr: 10 },
+    { id: 1, x: 3, y: 4, z: 0, mag: 5, cosAlpha: 0.6 },
+    { id: 2, x: 2, y: 3, z: 6, mag: 7, cosAlpha: 0.28 },
   ]);
 
+  const mag = Math.hypot(x, y, z);
+  const cosAlpha = x / Math.max(0.001, mag);
+
   const addReading = () => {
-    const dr = Math.hypot(bx, by);
-    setRows((prev) => [...prev, { id: Date.now(), ax: 0, ay: 0, bx, by, dr }]);
+    setRows((prev) => [
+      ...prev,
+      { id: Date.now(), x, y, z, mag, cosAlpha },
+    ]);
   };
 
   return (
     <div className="space-y-4">
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
+      <div className="glass-card rounded-2xl p-3.5">
         <PracticalStepHeader
           step={1}
-          title="স্থানাঙ্ক পরিবর্তন করে সরণ ভেক্টর |Δr| মাপুন"
-          hint="মূলবিন্দু A(0,0) সাপেক্ষে B(Bₓ, Bᵧ) বদলান এবং রিডিং নিন।"
+          title="3D স্থানাঙ্ক (x, y, z) পরিবর্তন করে মান ও দিক কোসাইন মাপুন"
+          hint="স্লাইডার দিয়ে মান পরিবর্তন করুন এবং পরিমাপ সংরক্ষণ করুন।"
         />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           <label className="block space-y-1">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>Bₓ মান</span>
-              <span className="font-mono text-sky-600 dark:text-sky-400">{bx}</span>
-            </div>
-            <input type="range" min={-10} max={10} step={1} value={bx} onChange={(e) => setBx(parseInt(e.target.value, 10))} className="h-2.5 w-full cursor-pointer accent-sky-600" />
+            <span className="text-xs font-semibold text-red-600 dark:text-red-400">X: {x}</span>
+            <input type="range" min={-5} max={5} step={1} value={x} onChange={(e) => setX(parseInt(e.target.value, 10))} className="h-2.5 w-full cursor-pointer accent-red-500" />
           </label>
           <label className="block space-y-1">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>Bᵧ মান</span>
-              <span className="font-mono text-emerald-600 dark:text-emerald-400">{by}</span>
-            </div>
-            <input type="range" min={-10} max={10} step={1} value={by} onChange={(e) => setBy(parseInt(e.target.value, 10))} className="h-2.5 w-full cursor-pointer accent-emerald-600" />
+            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Y: {y}</span>
+            <input type="range" min={-5} max={5} step={1} value={y} onChange={(e) => setY(parseInt(e.target.value, 10))} className="h-2.5 w-full cursor-pointer accent-emerald-500" />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">Z: {z}</span>
+            <input type="range" min={-5} max={5} step={1} value={z} onChange={(e) => setZ(parseInt(e.target.value, 10))} className="h-2.5 w-full cursor-pointer accent-blue-500" />
           </label>
         </div>
         <div className="mt-3 flex gap-2 flex-wrap">
@@ -801,32 +963,32 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
+      <div className="glass-card rounded-2xl p-3.5">
         <PracticalStepHeader
           step={2}
-          title="পর্যবেক্ষণ ছক (Bₓ, Bᵧ, |Δr|)"
+          title="পর্যবেক্ষণ ছক (x, y, z, |r⃗|, cos α)"
           hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং সংরক্ষিত আছে।`}
         />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[11px] sm:text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
-                <th className="px-1.5 py-2 sm:px-2.5">#</th>
-                <th className="px-1.5 py-2 sm:px-2.5">A(x,y)</th>
-                <th className="px-1.5 py-2 sm:px-2.5">B(x,y)</th>
-                <th className="px-1.5 py-2 sm:px-2.5">|Δr| = √(x²+y²)</th>
-                <th className="px-1.5 py-2 text-right">মুছুন</th>
+              <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-300 dark:border-slate-700">
+                <th className="px-2 py-2">#</th>
+                <th className="px-2 py-2">P(x,y,z)</th>
+                <th className="px-2 py-2">|r⃗|</th>
+                <th className="px-2 py-2">cos α</th>
+                <th className="px-2 py-2 text-right">মুছুন</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-white/10">
               {rows.map((r, i) => (
                 <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                  <td className="px-1.5 py-2 sm:px-2.5">{i + 1}</td>
-                  <td className="px-1.5 py-2 sm:px-2.5">({r.ax},{r.ay})</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-sky-600 dark:text-sky-400">({r.bx},{r.by})</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-rose-600 dark:text-rose-400">{formatNum(r.dr, 2)}</td>
-                  <td className="px-1.5 py-2 text-right">
-                    <button type="button" aria-label="রিডিং মুছুন" onClick={() => setRows((p) => p.filter((x) => x.id !== r.id))} className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:text-rose-600">
+                  <td className="px-2 py-2">{i + 1}</td>
+                  <td className="px-2 py-2 font-bold text-sky-600 dark:text-sky-400">({r.x},{r.y},{r.z})</td>
+                  <td className="px-2 py-2 font-bold text-indigo-600 dark:text-indigo-400">{formatNum(r.mag, 2)}</td>
+                  <td className="px-2 py-2">{formatNum(r.cosAlpha, 2)}</td>
+                  <td className="px-2 py-2 text-right">
+                    <button type="button" aria-label="রিডিং মুছুন" onClick={() => setRows((p) => p.filter((x) => x.id !== r.id))} className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </td>
@@ -837,15 +999,15 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
+      <div className="glass-card rounded-2xl p-3.5">
         <PracticalStepHeader
           step={3}
-          title="ফলাফল ও একক ভেক্টর যাচাই"
-          hint={`বর্তমান একক ভেক্টর â = (${formatNum(bx / Math.max(0.01, Math.hypot(bx, by)), 2)})î + (${formatNum(by / Math.max(0.01, Math.hypot(bx, by)), 2)})ĵ`}
+          title="ফলাফল ও যাচাই"
+          hint={`বর্তমান মান |r⃗| = ${formatNum(mag, 2)} একক`}
         />
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/75 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <span>যেকোনো সরণ ভেক্টরের উপাংশদ্বয়ের বর্গের যোগফলের বর্গমূল সর্বদা তার দৈর্ঘ্যের সমান হয় এবং |â| = 1।</span>
+          <span>ত্রিমাত্রিক স্থানাঙ্কে দিক কোসাইনের বর্গের সমষ্টি সর্বদা ১ এর সমান হয়।</span>
         </div>
       </div>
     </div>
@@ -856,24 +1018,24 @@ function ApplicationTab() {
   const apps = [
     {
       icon: Navigation,
-      title: 'GPS ও গুগল ম্যাপস নেভিগেশন',
-      tag: 'অবস্থান ও সরণ ভেক্টর',
+      title: 'GPS লোকেশন ও স্যাটেলাইট নেভিগেশন',
+      tag: 'অবস্থান ভেক্টর r⃗',
       accent: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
-      desc: 'আপনার বর্তমান অবস্থান (r₁) এবং গন্তব্যের অবস্থান (r₂) থেকে GPS মুহূর্তেই সরণ ভেক্টর (Δr) ও সঠিক দিক হিসাব করে পথ নির্দেশ করে।',
+      desc: 'পৃথিবীর চারপাশে প্রদক্ষিণরত স্যাটেলাইট থেকে জিপিএস রিসিভারের ত্রিমাত্রিক অবস্থান (x,y,z) ভেক্টরের সাহায্যে নিখুঁতভাবে মাপা হয়।',
     },
     {
       icon: Compass,
-      title: 'গেম ডেভেলপমেন্ট ও রোবোটিক্স',
-      tag: 'একক ভেক্টর â',
+      title: 'থ্রি-ডি গেম ডিজাইন ও অ্যানিমেশন',
+      tag: 'দিক কোসাইন ও একক ভেক্টর',
       accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-      desc: 'ভিডিও গেমের ক্যারেক্টার চলাচল এবং রোবটিক হাতকে নির্দিষ্ট কোণে ঘোরানোর জন্য প্রতি ফ্রেমে একক দিকনির্দেশক ভেক্টর ও স্থানাঙ্ক হিসাব করা হয়।',
+      desc: 'ত্রিমাত্রিক গ্রাফিক্স ইঞ্জিনে ক্যামেরার দিক এবং অবজেক্টের ঘূর্ণন হিসাব করার জন্য î, ĵ, k̂ ভেক্টর এবং দিক কোসাইন অপরিহার্য।',
     },
     {
       icon: MoveRight,
-      title: 'ক্রীড়া ও বলের গতিপথ বিশ্লেষণ',
-      tag: 'ত্রিভুজ ও বহুভুজ সূত্র',
+      title: 'ড্রোন কো-অর্ডিনেট ও ফ্লাইট কন্ট্রোল',
+      tag: '3D সরণ ও বেগ ভেক্টর',
       accent: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-      desc: 'ক্রিকেটে ফিল্ডারের থ্রো বা ফুটবলের পাসিংয়ে একাধিক গতির ভেক্টর যোগ করে বলটি ঠিক কোথায় নামবে তা বিশ্লেষণ করা হয়।',
+      desc: 'আকাশে ড্রোন ও স্বয়ংক্রিয় রোবটের সুনির্দিষ্ট উচ্চতা ও দিক বজায় রেখে চলাচল নিশ্চিত করতে 3D ভেক্টর সমীকরণ ব্যবহৃত হয়।',
     },
   ];
 
@@ -882,13 +1044,13 @@ function ApplicationTab() {
       {apps.map((app) => {
         const Icon = app.icon;
         return (
-          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-3 sm:p-3 dark:">
+          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-3.5">
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">{app.tag}</p>
+            <p className="mt-3 text-[11px] font-semibold text-slate-600 dark:text-slate-400">{app.tag}</p>
             <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">{app.title}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">{app.desc}</p>
+            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">{app.desc}</p>
           </div>
         );
       })}

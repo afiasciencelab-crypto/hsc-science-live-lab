@@ -4,6 +4,12 @@ import type { ReactNode } from 'react';
 export interface ProgressContextValue {
   completedTopics: string[];
   bookmarkedTopics: string[];
+  xp: number;
+  dailyStreak: number;
+  quizzesCompleted: number;
+  studentName: string;
+  setStudentName: (name: string) => void;
+  awardQuizXp: () => void;
   toggleComplete: (topicId: string) => void;
   toggleBookmark: (topicId: string) => void;
   isCompleted: (topicId: string) => boolean;

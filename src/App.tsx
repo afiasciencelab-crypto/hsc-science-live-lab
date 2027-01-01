@@ -1,29 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthModal } from './components/AuthModal';
+import { BottomNav, type BottomNavTab } from './components/BottomNav';
+import {
+  ExamHubView,
+  LabsHubView,
+  ProfileView,
+  StudyRoomView,
+} from './components/BottomTabViews';
 import {
   ChemistryReferenceModal,
   type ChemistryRefTab,
 } from './components/ChemistryReferenceModal';
+import { ChapterView } from './components/ChapterView';
 import { Dashboard } from './components/Dashboard';
 import { Footer } from './components/Footer';
 import { FormulaSheetModal } from './components/FormulaSheetModal';
 import { Header } from './components/Header';
 import { QuickQuizModal } from './components/QuickQuizModal';
+import { ReverseSolverModal } from './components/ReverseSolverModal';
 import { Sidebar } from './components/Sidebar';
 import { SolvedExamplesModal } from './components/SolvedExamplesModal';
 import { TopicWorkspace } from './components/TopicWorkspace';
 import { ProgressProvider } from './context/ProgressContext';
 import { SUBJECTS, type SubjectId } from './data/subjects';
-import { getTopicById } from './data/syllabusData';
+import { getPaperById, getTopicById } from './data/syllabusData';
+import { REVERSE_SOLVERS } from './utils/reverseSolvers';
 
 const THEME_STORAGE_KEY = 'hsc-live-lab-theme';
 
-type NavView = 'home' | 'subject' | 'topic';
-type TopicNavSource = 'search' | 'subject' | 'direct';
+type NavView = 'home' | 'subject' | 'chapter' | 'topic' | 'labs' | 'exam' | 'study' | 'profile';
+type TopicNavSource = 'search' | 'subject' | 'chapter' | 'direct';
 
 interface NavState {
   view: NavView;
   subjectId: SubjectId | null;
+  chapterId?: string | null;
   topicId: string | null;
   openedFromSearch?: boolean;
 }
@@ -31,6 +42,7 @@ interface NavState {
 const HOME_NAV_STATE: NavState = {
   view: 'home',
   subjectId: null,
+  chapterId: null,
   topicId: null,
   openedFromSearch: false,
 };
@@ -49,8 +61,26 @@ function normalizeNavState(raw: unknown): NavState {
       return {
         view: 'topic',
         subjectId: found.paperId as SubjectId,
+        chapterId: candidate.chapterId === found.chapterId ? found.chapterId : null,
         topicId: found.id,
         openedFromSearch: Boolean(candidate.openedFromSearch),
+      };
+    }
+  }
+
+  if (
+    candidate.view === 'chapter' &&
+    isValidSubjectId(candidate.subjectId) &&
+    typeof candidate.chapterId === 'string'
+  ) {
+    const paper = getPaperById(candidate.subjectId);
+    if (paper?.chapters.some((ch) => ch.id === candidate.chapterId)) {
+      return {
+        view: 'chapter',
+        subjectId: candidate.subjectId,
+        chapterId: candidate.chapterId,
+        topicId: null,
+        openedFromSearch: false,
       };
     }
   }
@@ -59,6 +89,22 @@ function normalizeNavState(raw: unknown): NavState {
     return {
       view: 'subject',
       subjectId: candidate.subjectId,
+      chapterId: null,
+      topicId: null,
+      openedFromSearch: false,
+    };
+  }
+
+  if (
+    candidate.view === 'labs' ||
+    candidate.view === 'exam' ||
+    candidate.view === 'study' ||
+    candidate.view === 'profile'
+  ) {
+    return {
+      view: candidate.view,
+      subjectId: null,
+      chapterId: null,
       topicId: null,
       openedFromSearch: false,
     };
@@ -93,6 +139,8 @@ function AppShell() {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [isSolvedModalOpen, setIsSolvedModalOpen] = useState(false);
   const [solvedModalTopicId, setSolvedModalTopicId] = useState<string | null>(null);
+  const [isSolverModalOpen, setIsSolverModalOpen] = useState(false);
+  const [solverModalId, setSolverModalId] = useState<string | null>(null);
   const [isChemRefOpen, setIsChemRefOpen] = useState(false);
   const [chemRefTab, setChemRefTab] = useState<ChemistryRefTab>('elements');
   const [simulationFocusNonce, setSimulationFocusNonce] = useState(0);
@@ -106,6 +154,20 @@ function AppShell() {
   const selectedSubjectId = navState.subjectId;
   const activeTopicId = navState.topicId;
   const activeTopic = activeTopicId ? getTopicById(activeTopicId) : null;
+
+  const activeChapterContext = (() => {
+    if (navState.view !== 'chapter' || !navState.subjectId || !navState.chapterId) return null;
+    const subject = SUBJECTS.find((item) => item.id === navState.subjectId);
+    const paper = getPaperById(navState.subjectId);
+    if (!subject || !paper) return null;
+    const chapterIndex = paper.chapters.findIndex((ch) => ch.id === navState.chapterId);
+    if (chapterIndex < 0) return null;
+    return {
+      subject,
+      chapter: paper.chapters[chapterIndex],
+      chapterIndex,
+    };
+  })();
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -121,6 +183,7 @@ function AppShell() {
         trail.length > 1 &&
         trail[trail.length - 2].view === next.view &&
         trail[trail.length - 2].subjectId === next.subjectId &&
+        (trail[trail.length - 2].chapterId ?? null) === (next.chapterId ?? null) &&
         trail[trail.length - 2].topicId === next.topicId
       ) {
         trail.pop();
@@ -153,6 +216,7 @@ function AppShell() {
     if (
       prev.view === next.view &&
       prev.subjectId === next.subjectId &&
+      (prev.chapterId ?? null) === (next.chapterId ?? null) &&
       prev.topicId === next.topicId
     ) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -176,6 +240,20 @@ function AppShell() {
       pushNavState({
         view: 'subject',
         subjectId,
+        chapterId: null,
+        topicId: null,
+        openedFromSearch: false,
+      });
+    },
+    [pushNavState]
+  );
+
+  const handleSelectChapter = useCallback(
+    (subjectId: SubjectId, chapterId: string) => {
+      pushNavState({
+        view: 'chapter',
+        subjectId,
+        chapterId,
         topicId: null,
         openedFromSearch: false,
       });
@@ -190,6 +268,7 @@ function AppShell() {
       pushNavState({
         view: 'topic',
         subjectId: found.paperId as SubjectId,
+        chapterId: source === 'chapter' ? found.chapterId : null,
         topicId,
         openedFromSearch: source === 'search',
       });
@@ -216,6 +295,31 @@ function AppShell() {
     pushNavState(HOME_NAV_STATE);
   }, [pushNavState]);
 
+  const handleBackFromChapter = useCallback(() => {
+    const current = navStateRef.current;
+    const trail = historyTrailRef.current;
+    if (
+      current.subjectId &&
+      trail.length > 1 &&
+      trail[trail.length - 2].view === 'subject' &&
+      trail[trail.length - 2].subjectId === current.subjectId
+    ) {
+      window.history.back();
+      return;
+    }
+    if (current.subjectId) {
+      pushNavState({
+        view: 'subject',
+        subjectId: current.subjectId,
+        chapterId: null,
+        topicId: null,
+        openedFromSearch: false,
+      });
+      return;
+    }
+    pushNavState(HOME_NAV_STATE);
+  }, [pushNavState]);
+
   const handleBackFromTopic = useCallback(() => {
     const current = navStateRef.current;
     const trail = historyTrailRef.current;
@@ -226,6 +330,26 @@ function AppShell() {
         return;
       }
       pushNavState(HOME_NAV_STATE);
+      return;
+    }
+
+    if (current.chapterId && current.subjectId) {
+      if (
+        trail.length > 1 &&
+        trail[trail.length - 2].view === 'chapter' &&
+        trail[trail.length - 2].subjectId === current.subjectId &&
+        trail[trail.length - 2].chapterId === current.chapterId
+      ) {
+        window.history.back();
+        return;
+      }
+      pushNavState({
+        view: 'chapter',
+        subjectId: current.subjectId,
+        chapterId: current.chapterId,
+        topicId: null,
+        openedFromSearch: false,
+      });
       return;
     }
 
@@ -241,6 +365,7 @@ function AppShell() {
       pushNavState({
         view: 'subject',
         subjectId: current.subjectId,
+        chapterId: null,
         topicId: null,
         openedFromSearch: false,
       });
@@ -250,10 +375,56 @@ function AppShell() {
     pushNavState(HOME_NAV_STATE);
   }, [pushNavState]);
 
+  const handleSelectBottomTab = useCallback(
+    (tab: BottomNavTab) => {
+      if (tab === 'home') {
+        handleGoHome();
+        return;
+      }
+      setSearchQuery('');
+      pushNavState({
+        view: tab,
+        subjectId: null,
+        chapterId: null,
+        topicId: null,
+        openedFromSearch: false,
+      });
+    },
+    [handleGoHome, pushNavState]
+  );
+
+  const activeBottomTab: BottomNavTab =
+    navState.view === 'exam'
+      ? 'exam'
+      : navState.view === 'study'
+        ? 'study'
+        : navState.view === 'profile'
+          ? 'profile'
+          : navState.view === 'labs' ||
+              navState.view === 'subject' ||
+              navState.view === 'chapter' ||
+              navState.view === 'topic'
+            ? 'labs'
+            : 'home';
+
   const handleOpenSolvedExamples = (topicId: string | null = null) => {
     setIsFormulaSheetOpen(false);
     setSolvedModalTopicId(topicId);
     setIsSolvedModalOpen(true);
+  };
+
+  const handleOpenReverseSolver = (topicOrSolverId: string | null = null) => {
+    setIsFormulaSheetOpen(false);
+    if (!topicOrSolverId) {
+      setSolverModalId(REVERSE_SOLVERS[0].id);
+    } else {
+      // Map topicId to relevant solver if possible, or use id directly
+      const match = REVERSE_SOLVERS.find(
+        (s) => s.id === topicOrSolverId || s.id.includes(topicOrSolverId)
+      );
+      setSolverModalId(match ? match.id : REVERSE_SOLVERS[0].id);
+    }
+    setIsSolverModalOpen(true);
   };
 
   const handleJumpToSimulation = (topicId: string) => {
@@ -300,7 +471,7 @@ function AppShell() {
           isDesktopOpen={isDesktopSidebarOpen}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col pb-24">
           <main
             className={`mx-auto w-full max-w-6xl flex-1 px-2.5 sm:px-6 lg:px-8 ${
               activeTopic ? 'py-2.5 sm:py-6' : 'py-4 sm:py-7'
@@ -312,12 +483,45 @@ function AppShell() {
                 onBack={handleBackFromTopic}
                 onSelectSubject={(id) => handleSelectSubject(id)}
                 onOpenSolvedExamples={(id) => handleOpenSolvedExamples(id)}
+                onOpenReverseSolver={(id) => handleOpenReverseSolver(id)}
                 simulationFocusNonce={simulationFocusNonce}
+              />
+            ) : activeChapterContext ? (
+              <ChapterView
+                subject={activeChapterContext.subject}
+                chapter={activeChapterContext.chapter}
+                chapterIndex={activeChapterContext.chapterIndex}
+                onBack={handleBackFromChapter}
+                onSelectTopic={(id) => handleSelectTopic(id, 'chapter')}
+                onOpenSolvedExamples={handleOpenSolvedExamples}
+              />
+            ) : navState.view === 'labs' ? (
+              <LabsHubView
+                onSelectSubject={handleSelectSubject}
+                onSelectTopic={(id) => handleSelectTopic(id, 'direct')}
+                onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
+                onOpenChemistryRef={handleOpenChemistryRef}
+              />
+            ) : navState.view === 'exam' ? (
+              <ExamHubView
+                onOpenQuiz={() => setIsQuizOpen(true)}
+                onOpenSolvedExamples={handleOpenSolvedExamples}
+              />
+            ) : navState.view === 'study' ? (
+              <StudyRoomView
+                onSelectTopic={(id) => handleSelectTopic(id, 'direct')}
+                onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
+              />
+            ) : navState.view === 'profile' ? (
+              <ProfileView
+                onOpenAuthModal={() => setIsAuthModalOpen(true)}
+                onSelectSubject={handleSelectSubject}
               />
             ) : (
               <Dashboard
                 selectedSubjectId={selectedSubjectId}
                 onSelectSubject={handleSelectSubject}
+                onSelectChapter={handleSelectChapter}
                 onBackFromSubject={handleBackFromSubject}
                 onSelectTopic={(id) =>
                   handleSelectTopic(id, selectedSubjectId ? 'subject' : 'direct')
@@ -334,12 +538,15 @@ function AppShell() {
         </div>
       </div>
 
+      <BottomNav activeTab={activeBottomTab} onSelectTab={handleSelectBottomTab} />
+
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
       <FormulaSheetModal
         isOpen={isFormulaSheetOpen}
         onClose={() => setIsFormulaSheetOpen(false)}
         onSelectTopic={(id) => handleSelectTopic(id, 'direct')}
         onOpenSolvedExamples={(id) => handleOpenSolvedExamples(id)}
+        onOpenReverseSolver={(id) => handleOpenReverseSolver(id)}
       />
       <QuickQuizModal
         isOpen={isQuizOpen}
@@ -351,6 +558,11 @@ function AppShell() {
         topicId={solvedModalTopicId}
         onClose={() => setIsSolvedModalOpen(false)}
         onJumpToSimulation={handleJumpToSimulation}
+      />
+      <ReverseSolverModal
+        isOpen={isSolverModalOpen}
+        initialSolverId={solverModalId}
+        onClose={() => setIsSolverModalOpen(false)}
       />
       <ChemistryReferenceModal
         isOpen={isChemRefOpen}

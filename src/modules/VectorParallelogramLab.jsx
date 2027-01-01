@@ -10,10 +10,13 @@ import {
   Target,
   Trash2,
   Trophy,
+  Wand2,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { StickyCanvasShell } from '../components/StickyCanvasShell';
+import { ReverseSolverModal } from '../components/ReverseSolverModal';
+import { useProgress } from '../context/ProgressContext';
 import { toBengaliNumber } from '../data/subjects';
 
 const DEG = Math.PI / 180;
@@ -113,7 +116,7 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(185, Math.round(rect.height));
+      const h = Math.max(190, Math.round(rect.height));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -233,7 +236,6 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
         ctx.fillText(`α=${alphaDeg}°`, ox + 30 * Math.cos(alpha * 0.5) + 4, oy - 30 * Math.sin(alpha * 0.5));
       }
 
-      // Draw original Q as faint ghost in subtraction mode
       if (mode === 'sub') {
         drawArrow(ctx, ox, oy, qTip.x, qTip.y, isDark ? 'rgba(16,185,129,0.45)' : 'rgba(16,185,129,0.5)', 2, true, 'Q');
         drawArrow(ctx, ox, oy, negQTip.x, negQTip.y, '#8b5cf6', 2.8, false, '−Q');
@@ -244,7 +246,6 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
       drawArrow(ctx, ox, oy, pTip.x, pTip.y, '#0ea5e9', 3, false, 'P');
       drawArrow(ctx, ox, oy, rTip.x, rTip.y, '#f43f5e', 3.4, false, mode === 'sub' ? 'P−Q' : 'R');
 
-      // Draggable tips for P and Q
       const drawKnob = (pt, color) => {
         ctx.fillStyle = color;
         ctx.strokeStyle = '#fff';
@@ -260,7 +261,7 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = '700 10px "Hind Siliguri", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('P বা Q এর তীরের মাথা টেনে সরান (Drag)', 10, 16);
+      ctx.fillText('P বা Q এর তীরের মাথা টেনে সরান', 10, 16);
 
       ctx.restore();
     };
@@ -285,7 +286,7 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         className="block h-full w-full cursor-grab touch-none active:cursor-grabbing"
-        aria-label="সামান্তরিক সূত্র ও ভেক্টর বিয়োগ সিমুলেশন"
+        aria-label="সামান্তরিক সূত্র সিমুলেশন"
       />
     </div>
   );
@@ -293,67 +294,95 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
 
 function SimulationTab() {
   const isDark = useIsDarkMode();
+  const { awardQuizXp } = useProgress();
   const [mode, setMode] = useState('add'); // 'add' | 'sub'
   const [P, setP] = useState(25);
   const [Q, setQ] = useState(20);
   const [alphaDeg, setAlphaDeg] = useState(60);
+  const [isSolverOpen, setIsSolverOpen] = useState(false);
+  const [challengeClaimed, setChallengeClaimed] = useState(false);
 
   const res = useMemo(() => calcParallelogram(P, Q, alphaDeg, mode), [P, Q, alphaDeg, mode]);
+  const subRes = useMemo(() => calcParallelogram(P, Q, alphaDeg, 'sub'), [P, Q, alphaDeg]);
   const rMax = P + Q;
   const rMin = Math.abs(P - Q);
 
-  const challengeSolved = mode === 'add' && Math.abs(P - Q) <= 0.5 && Math.abs(alphaDeg - 120) <= 1;
+  // Challenge: P = Q and α = 120° (or α = 90° and R = 10)
+  const challengeSolved = (mode === 'add' && Math.abs(P - Q) <= 0.5 && Math.abs(alphaDeg - 120) <= 1) ||
+                          (mode === 'add' && Math.abs(alphaDeg - 90) <= 1 && Math.abs(res.R - 10) <= 0.5);
+
+  useEffect(() => {
+    if (challengeSolved && !challengeClaimed) {
+      setChallengeClaimed(true);
+      awardQuizXp(); // +20 XP reward
+    }
+  }, [challengeSolved, challengeClaimed, awardQuizXp]);
+
+  // Smart Geometry Detection Badge
+  const geometryBadge = useMemo(() => {
+    if (alphaDeg === 0) return 'সর্বোচ্চ লব্ধি (R = P + Q)';
+    if (alphaDeg === 90) return 'আয়তক্ষেত্র (R = √(P² + Q²))';
+    if (alphaDeg === 180) return 'সর্বনিম্ন লব্ধি (R = |P − Q|)';
+    if (P === Q) return 'রম্বস! লব্ধি R⃗ কোণ α-কে সমান দুই ভাগে (θ = α/2) ভাগ করছে!';
+    if (alphaDeg === 120 && P === Q) return 'বিশেষ কেস: দুটি সমান ভেক터 ১২০° কোণে ক্রিয়া করলে R = P = Q হয়!';
+    return `সাধারণ সামান্তরিক (α = ${alphaDeg}°)`;
+  }, [alphaDeg, P, Q]);
 
   const presets = [
     { label: 'α=0° (সর্বোচ্চ)', p: 25, q: 20, a: 0, m: 'add' },
     { label: 'α=90° (আয়তক্ষেত্র)', p: 24, q: 18, a: 90, m: 'add' },
     { label: 'α=180° (সর্বনিম্ন)', p: 30, q: 18, a: 180, m: 'add' },
-    { label: 'P=Q, α=120° (R=P=Q)', p: 24, q: 24, a: 120, m: 'add' },
-  ];
-
-  const readouts = [
-    { label: mode === 'sub' ? 'বিয়োগফল |P−Q|' : 'লব্ধি (R)', value: formatNum(res.R, 2), unit: 'N', toneClass: 'text-rose-600 dark:text-rose-400' },
-    { label: 'দিক কোণ (θ)', value: formatNum(res.thetaDeg, 1), unit: '°', toneClass: 'text-amber-600 dark:text-amber-400' },
-    { label: 'সর্বোচ্চ (P+Q)', value: `${rMax}`, unit: 'N', toneClass: 'text-emerald-600 dark:text-emerald-400' },
-    { label: 'সর্বনিম্ন |P−Q|', value: `${rMin}`, unit: 'N', toneClass: 'text-sky-600 dark:text-sky-400' },
+    { label: 'P=Q, α=120°', p: 24, q: 24, a: 120, m: 'add' },
   ];
 
   return (
     <div className="space-y-4">
-      <div className="glass-subtle grid grid-cols-2 gap-2 rounded-2xl p-1.5 dark:">
+      {/* Mode Toggle & Reverse Solver Button */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-1 rounded-2xl bg-slate-200/80 p-1 dark:bg-slate-800/80">
+          <button
+            type="button"
+            onClick={() => setMode('add')}
+            className={`flex min-h-[40px] flex-1 items-center justify-center rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+              mode === 'add'
+                ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-900 dark:text-sky-300'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+            }`}
+          >
+            ভেক্টর যোগ (P + Q)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('sub')}
+            className={`flex min-h-[40px] flex-1 items-center justify-center rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+              mode === 'sub'
+                ? 'bg-white text-rose-700 shadow-xs dark:bg-slate-900 dark:text-rose-300'
+                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+            }`}
+          >
+            ভেক্টর বিয়োগ (P − Q)
+          </button>
+        </div>
+
         <button
           type="button"
-          onClick={() => setMode('add')}
-          className={`flex min-h-[42px] items-center justify-center rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
-            mode === 'add'
-              ? 'bg-white text-sky-700 shadow-xs dark:bg-slate-800 dark:text-sky-300'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-200 dark:hover:text-slate-100'
-          }`}
+          onClick={() => setIsSolverOpen(true)}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95"
         >
-          ভেক্টর যোগ (P + Q)
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode('sub')}
-          className={`flex min-h-[42px] items-center justify-center rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
-            mode === 'sub'
-              ? 'bg-white text-rose-700 shadow-xs dark:bg-slate-800 dark:text-rose-300'
-              : 'text-slate-600 hover:text-slate-900 dark:text-slate-200 dark:hover:text-slate-100'
-          }`}
-        >
-          বিয়োগ / আপেক্ষিক বেগ (P − Q)
+          <Wand2 className="h-4 w-4" />
+          <span>রিভার্স সলভারে খুলুন</span>
         </button>
       </div>
 
       <GuidedBanner
         text={
           mode === 'add'
-            ? 'ক্যানভাসে P বা Q এর তীরের মাথা সরাসরি টানুন অথবা নিচের স্লাইডার ও প্রিসেট বাটন ব্যবহার করে সামান্তরিক সূত্রের লব্ধি R যাচাই করুন।'
-            : 'ভেক্টর বিয়োগ মানেই উল্টানো ভেক্টর যোগ (P + (−Q))! চিত্রে ড্যাশড Q এর বিপরীতে বেগুনি −Q ভেক্টরের সাথে লব্ধি দেখুন।'
+            ? 'সামান্তরিক সূত্রে P ও Q এর মধ্যবর্তী কোণ α পরিবর্তন করে লব্ধি R এবং দিক θ রিয়েল-টাইমে পর্যবেক্ষণ করুন।'
+            : 'ভেক্টর বিয়োগ মোডে Q ভেক্টরটি ১৮০° ঘুরে (−Q) হিসেবে যুক্ত হয়ে আপেক্ষিক বেগ বা বিয়োগফল (P − Q) তৈরি করে।'
         }
       />
 
-      <StickyCanvasShell title={mode === 'sub' ? 'ভেক্টর বিয়োগ (P − Q)' : 'সামান্তরিক সূত্র (P + Q)'}>
+      <StickyCanvasShell title={mode === 'sub' ? 'ভেক্টর বিয়োগ ল্যাব (P − Q)' : 'সামান্তরিক সূত্র ল্যাব (P + Q)'}>
         <ParallelogramCanvas
           P={P}
           Q={Q}
@@ -366,23 +395,33 @@ function SimulationTab() {
           }}
           isDark={isDark}
         />
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
-          {readouts.map((item) => (
-            <div key={item.label} className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center sm:p-2.5">
-              <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200 sm:text-[11px]">{item.label}</p>
-              <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
-                {item.value}
-                <span className="ml-1 text-[10px] font-normal text-slate-700 dark:text-slate-200">{item.unit}</span>
-              </p>
-            </div>
-          ))}
+
+        {/* Live Side-by-Side Comparison Pill & Smart Geometry Detection Badge */}
+        <div className="space-y-2">
+          <div className="glass-subtle flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold">
+            <span className="text-sky-700 dark:text-sky-300">
+              |P⃗ + Q⃗| = <strong className="font-mono">{formatNum(calcParallelogram(P, Q, alphaDeg, 'add').R, 2)} N</strong>
+            </span>
+            <span className="h-4 w-px bg-slate-300 dark:bg-white/20 hidden sm:block" />
+            <span className="text-rose-700 dark:text-rose-300">
+              |P⃗ − Q⃗| = <strong className="font-mono">{formatNum(calcParallelogram(P, Q, alphaDeg, 'sub').R, 2)} N</strong>
+            </span>
+            <span className="h-4 w-px bg-slate-300 dark:bg-white/20 hidden sm:block" />
+            <span className="text-amber-700 dark:text-amber-300">
+              দিক θ = <strong className="font-mono">{formatNum(res.thetaDeg, 1)}°</strong>
+            </span>
+          </div>
+
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50/80 px-3.5 py-2 text-center text-xs font-bold text-indigo-900 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-indigo-200">
+            {geometryBadge}
+          </div>
         </div>
       </StickyCanvasShell>
 
-      {/* Controls immediately below Canvas */}
-      <div className="glass-card space-y-4 rounded-2xl p-3 sm:p-3 dark:">
+      {/* Controls */}
+      <div className="glass-card space-y-4 rounded-2xl p-3.5">
         <div>
-          <p className="mb-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+          <p className="mb-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">
             কী হবে যদি… (দ্রুত প্রিসেট)
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -396,7 +435,7 @@ function SimulationTab() {
                   setQ(pr.q);
                   setAlphaDeg(pr.a);
                 }}
-                className="glass-subtle min-h-[36px] rounded-lg px-2.5 sm:px-3.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark: dark:text-slate-200 dark:hover:bg-sky-900/30"
+                className="glass-subtle min-h-[36px] rounded-lg px-3 py-1 text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-200 dark:hover:bg-sky-900/30"
               >
                 {pr.label}
               </button>
@@ -444,13 +483,19 @@ function SimulationTab() {
         )}
         <div>
           <p className="font-bold">
-            {challengeSolved ? 'অভিনন্দন! R = P = Q প্রমাণিত হয়েছে ✓' : 'মিনি চ্যালেঞ্জ:'}
+            {challengeSolved ? 'চ্যালেঞ্জ সফল! (+20 XP অর্জিত)' : 'মিনি ল্যাব চ্যালেঞ্জ:'}
           </p>
           <p className="mt-0.5 text-xs leading-relaxed">
-            ভেক্টর যোগ মোডে দুটি সমান বল (<strong>P = Q</strong>) রেখে কোণ <strong>α = 120°</strong> করুন—তখন দেখবেন লব্ধির মানও বল দুটির ঠিক সমান!
+            ১) P ও Q সমান রেখে কোণ <strong>α = 120°</strong> সেট করো (অথবা α = 90° রেখে লব্ধি 10 N করো)। বর্তমান লব্ধি: <strong>{formatNum(res.R, 2)} N</strong>।
           </p>
         </div>
       </div>
+
+      <ReverseSolverModal
+        isOpen={isSolverOpen}
+        onClose={() => setIsSolverOpen(false)}
+        initialSolverId="parallelogram-law"
+      />
     </div>
   );
 }
@@ -459,50 +504,40 @@ function DerivationTab() {
   const steps = [
     {
       num: '১',
-      title: 'সামান্তরিক সূত্রের বিবৃতি',
-      desc: 'কোনো বিন্দুতে α কোণে ক্রিয়াশীল P ও Q ভেক্টর দুটিকে সামান্তরিকের দুটি সন্নিহিত বাহু ধরলে কর্ণটি লব্ধি R নির্দেশ করে।',
-      latex: '\\vec{R} = \\vec{P} + \\vec{Q}',
+      title: 'সামান্তরিক সূত্রের মূল প্রতিপাদন',
+      desc: 'P ও Q ভেক्टরদ্বয়ের মধ্যবর্তী কোণ α হলে লব্ধির মান নির্ণয়ের সমীকরণ:',
+      latex: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\alpha}',
     },
     {
       num: '২',
-      title: 'লব্ধির মানের সূত্র (পিথাগোরাস থেকে)',
-      desc: 'কর্ণের ওপর লম্ব এঁকে সমকোণী ত্রিভুজে পিথাগোরাস প্রয়োগ করলে:',
-      latex: 'R^2 = (P + Q\\cos\\alpha)^2 + (Q\\sin\\alpha)^2 \\implies R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\alpha}',
-    },
-    {
-      num: '৩',
-      title: 'লব্ধির দিক নির্ণয় (θ)',
-      desc: 'P ভেক্টরের সাথে লব্ধি R এর উৎপন্ন কোণ θ হলে:',
+      title: 'লব্ধির দিক (θ) নির্ণয়',
+      desc: 'P ভেক्टরের সাথে লব্ধি R যে কোণ উৎপন্ন করে:',
       latex: '\\tan\\theta = \\frac{Q\\sin\\alpha}{P + Q\\cos\\alpha}',
     },
     {
-      num: '৪',
-      title: 'ভেক্টর বিয়োগ ও আপেক্ষিক বেগ',
-      desc: 'P থেকে Q বিয়োগ করতে হলে Q কে উল্টে (−Q) যোগ করতে হয়; তখন কোণ হয় (180° − α) এবং cos(180°−α) = −cosα:',
+      num: '৩',
+      title: 'ভেক্টর বিয়োগ (P − Q)',
+      desc: 'বিয়োগফলের মান নির্ণয়ে কোণ α এর পরিবর্তে (180° − α) ব্যবহার করা হয়:',
       latex: '|\\vec{P} - \\vec{Q}| = \\sqrt{P^2 + Q^2 - 2PQ\\cos\\alpha}',
-    },
-    {
-      num: '৫',
-      title: 'বিশেষ ক্ষেত্রসমূহ',
-      desc: 'α = 0° হলে সর্বোচ্চ (P+Q), α = 180° হলে সর্বনিম্ন |P−Q| এবং P = Q ও α = 120° হলে R = P = Q হয়।',
-      latex: 'R_{\\max} = P+Q | R_{\\min} = |P-Q| | R_{120^\\circ} = P',
     },
   ];
 
   return (
     <div className="space-y-3">
       <FormulaRenderer
-        latex="R = \sqrt{P^2 + Q^2 + 2PQ\cos\alpha} | \tan\theta = \frac{Q\sin\alpha}{P + Q\cos\alpha}"
-        label="মূল সূত্রসমূহ"
+        latex="R = \sqrt{P^2 + Q^2 + 2PQ\cos\alpha} | |\vec{P} - \vec{Q}| = \sqrt{P^2 + Q^2 - 2PQ\cos\alpha}"
+        label="সামান্তরিক সূত্র ও বিয়োগ সূত্র"
       />
       <div className="space-y-3">
         {steps.map((s) => (
-          <div key={s.num} className="glass-card rounded-2xl p-3 sm:p-3 dark:">
+          <div key={s.num} className="glass-card rounded-2xl p-3 sm:p-3">
             <div className="mb-2 flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">{s.num}</span>
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
+                {s.num}
+              </span>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">{s.title}</h4>
             </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">{s.desc}</p>
+            <p className="mb-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">{s.desc}</p>
             <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
           </div>
         ))}
@@ -515,16 +550,16 @@ function WhyHowTab() {
   const [openIdx, setOpenIdx] = useState(0);
   const items = [
     {
-      q: 'ভেক্টরের যোগ সাধারণ বীজগণিতের মতো হয় না কেন?',
-      a: 'সাধারণ সংখ্যায় কেবল মান থাকে, কিন্তু ভেক্টরে মান ও দিক দুটিই থাকে। দুটি বল একই দিকে (0°) কাজ করলে যোগ হয়, বিপরীত দিকে (180°) কাজ করলে বিয়োগ হয়, আর মাঝামাঝি কোণে কাজ করলে সামান্তরিক সূত্র মেনে লব্ধি নির্ণয় করতে হয়।',
+      q: 'দুটি সমান ভেক্টর ১২০° কোণে ক্রিয়া করলে লব্ধি একটির সমান হয় কেন?',
+      a: 'P = Q এবং α = 120° বসালে R = √(P² + P² + 2P² cos120°) = √(2P² − P²) = P হয়। অর্থাৎ লব্ধি বল দুটির ঠিক সমান থাকে।',
     },
     {
-      q: 'বৃষ্টি খাড়া পড়লেও চলন্ত সাইকেল আরোহীকে ছাতা বাঁকা করে ধরতে হয় কেন?',
-      a: 'এটি ভেক্টর বিয়োগ বা আপেক্ষিক বেগের (v_rain/person = v_rain − v_person) সরাসরি ফল। আরোহীর বেগ উল্টে বৃষ্টির বেগের সাথে যুক্ত হওয়ায় বৃষ্টিকে সামনে থেকে তির্যকভাবে পড়তে দেখা যায়।',
+      q: 'ভেক্টর বিয়োগে −Q কেন নেওয়া হয়?',
+      a: 'ভেক্টরের ক্ষেত্রে সরাসরি বিয়োগের সরাসরি জ্যামিতিক নিয়ম নেই। তাই Q ভেক্টরের বিপরীত দিক (−Q) নিয়ে প্রথম ভেক্টরের সাথে যোগ করলেই নির্ভুল ভেক্টর বিয়োগ বা আপেক্ষিক বেগ পাওয়া যায়।',
     },
     {
-      q: 'কোন শর্তে দুটি সমান ভেক্টরের লব্ধি তাদের যেকোনো একটির সমান হয়?',
-      a: 'P = Q ধরে সামান্তরিক সূত্রে R = P বসালে P² = P² + P² + 2P² cosα ⇒ cosα = −½ ⇒ α = 120° পাওয়া যায়।',
+      q: 'লব্ধি বড় ভেক্টরের দিকে বেশি ঝুঁকে থাকে কেন?',
+      a: 'যে বলের মান বেশি, তার প্রভাব সামান্তরিকের বাহুতে বেশি থাকায় লব্ধি কর্ণটি বড় বলের কাছাকাছি অবস্থান করে এবং ছোট কোণ তৈরি করে।',
     },
   ];
 
@@ -533,10 +568,19 @@ function WhyHowTab() {
       {items.map((item, idx) => {
         const isOpen = openIdx === idx;
         return (
-          <div key={item.q} className="glass-card overflow-hidden rounded-2xl dark:">
-            <button type="button" onClick={() => setOpenIdx(isOpen ? -1 : idx)} aria-expanded={isOpen} className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 hover:bg-white/50 dark:text-slate-100 dark:hover:bg-white/10 sm:text-sm">
+          <div key={item.q} className="glass-card overflow-hidden rounded-2xl">
+            <button
+              type="button"
+              onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+              aria-expanded={isOpen}
+              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 transition-colors hover:bg-white/50 dark:text-slate-100 dark:hover:bg-white/10 sm:text-sm"
+            >
               <span>{item.q}</span>
-              {isOpen ? <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" /> : <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />}
+              {isOpen ? (
+                <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
+              ) : (
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+              )}
             </button>
             {isOpen && (
               <div className="border-t border-slate-200/70 bg-white/45 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 sm:text-sm">
@@ -563,7 +607,8 @@ function PracticalTab() {
 
   const addReading = () => {
     const r = calcParallelogram(pVal, qVal, alpha, 'add');
-    setRows((prev) => [...prev.filter((x) => x.a !== alpha), { id: Date.now(), a: alpha, ...r }].sort((a, b) => a.a - b.a));
+    const subR = calcParallelogram(pVal, qVal, alpha, 'sub');
+    setRows((prev) => [...prev.filter((x) => x.a !== alpha), { id: Date.now(), a: alpha, ...r, subR: subR.R }].sort((a, b) => a.a - b.a));
   };
 
   const svgW = 460;
@@ -584,7 +629,7 @@ function PracticalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
+      <div className="glass-card rounded-2xl p-3.5">
         <PracticalStepHeader step={1} title="কোণ α পরিবর্তন করে লব্ধি R রেকর্ড করুন" hint={`স্থির বল: P = ${pVal} N, Q = ${qVal} N`} />
         <label className="block max-w-md space-y-1">
           <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -604,28 +649,30 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
-        <PracticalStepHeader step={2} title="পর্যবেক্ষণ ছক (α, R, θ)" hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং`} />
+      <div className="glass-card rounded-2xl p-3.5">
+        <PracticalStepHeader step={2} title="পর্যবেক্ষণ ছক (α, |P+Q|, |P−Q|, θ)" hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং`} />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[11px] sm:text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-200 dark:border-slate-700">
-                <th className="px-1.5 py-2 sm:px-2.5">#</th>
-                <th className="px-1.5 py-2 sm:px-2.5">কোণ α (°)</th>
-                <th className="px-1.5 py-2 sm:px-2.5">লব্ধি R (N)</th>
-                <th className="px-1.5 py-2 sm:px-2.5">দিক θ (°)</th>
-                <th className="px-1.5 py-2 text-right">মুছুন</th>
+              <tr className="border-b border-slate-200 text-slate-700 dark:text-slate-300 dark:border-slate-700">
+                <th className="px-2 py-2">#</th>
+                <th className="px-2 py-2">কোণ α</th>
+                <th className="px-2 py-2">|P+Q|</th>
+                <th className="px-2 py-2">|P−Q|</th>
+                <th className="px-2 py-2">দিক θ</th>
+                <th className="px-2 py-2 text-right">মুছুন</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-white/10">
               {rows.map((r, i) => (
                 <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                  <td className="px-1.5 py-2 sm:px-2.5">{i + 1}</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-amber-600 dark:text-amber-400">{r.a}°</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-rose-600 dark:text-rose-400">{formatNum(r.R, 2)}</td>
-                  <td className="px-1.5 py-2 sm:px-2.5">{formatNum(r.thetaDeg, 1)}°</td>
-                  <td className="px-1.5 py-2 text-right">
-                    <button type="button" aria-label="রিডিং মুছুন" onClick={() => setRows((p) => p.filter((x) => x.id !== r.id))} className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:text-rose-600">
+                  <td className="px-2 py-2">{i + 1}</td>
+                  <td className="px-2 py-2 font-bold text-amber-600 dark:text-amber-400">{r.a}°</td>
+                  <td className="px-2 py-2 font-bold text-rose-600 dark:text-rose-400">{formatNum(r.R, 2)}</td>
+                  <td className="px-2 py-2 text-sky-600 dark:text-sky-400">{formatNum(r.subR ?? calcParallelogram(pVal, qVal, r.a, 'sub').R, 2)}</td>
+                  <td className="px-2 py-2">{formatNum(r.thetaDeg, 1)}°</td>
+                  <td className="px-2 py-2 text-right">
+                    <button type="button" aria-label="রিডিং মুছুন" onClick={() => setRows((p) => p.filter((x) => x.id !== r.id))} className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </td>
@@ -636,8 +683,8 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl p-3 sm:p-3 dark:">
-        <PracticalStepHeader step={3} title="α বনাম লব্ধি R লেখচিত্র" hint="কোণ 0° থেকে 180° বাড়ার সাথে লব্ধি ক্রমাগত কমে।" />
+      <div className="glass-card rounded-2xl p-3.5">
+        <PracticalStepHeader step={3} title="α বনাম লব্ধি R লেখচিত্র" hint="কোণ বৃদ্ধির সাথে লব্ধির মান হ্রাসের গ্রাফ।" />
         <div className="overflow-x-auto">
           <svg viewBox={`0 0 ${svgW} ${svgH}`} className="h-auto w-full min-w-[300px]">
             {[0, 10, 20, 30, 40].map((v) => (
@@ -665,24 +712,24 @@ function ApplicationTab() {
   const apps = [
     {
       icon: Ship,
-      title: 'দুই টাগবোট দিয়ে জাহাজ টানা',
+      title: 'টাগবোট দিয়ে জাহাজ টানা',
       tag: 'সামান্তরিক সূত্র',
       accent: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
       desc: 'বন্দরে বড় জাহাজকে দুটি টাগবোট নির্দিষ্ট কোণে টানলে জাহাজটি উভয় বলের লব্ধি বরাবর ঠিক মাঝখান দিয়ে নিরাপদে এগোয়।',
     },
     {
       icon: CloudRain,
-      title: 'বৃষ্টির আপেক্ষিক বেগ ও ছাতা',
-      tag: 'ভেক্টর বিয়োগ (P − Q)',
+      title: 'গুলতি ও স্লিং-শট মেকানিক্স',
+      tag: 'ভেক্টর যোগ ও বল',
       accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-      desc: 'দৌড়ানো বা সাইকেল চালানোর সময় বৃষ্টির প্রকৃত বেগ ও নিজের বেগের ভেক্টর বিয়োগফল অনুযায়ী ছাতা বাঁকিয়ে ধরলে বৃষ্টি থেকে বাঁচা যায়।',
+      desc: 'গুলতির রাবারে দুই পাশের টানের লব্ধি বলের কারণে পাথর বা গুলি অত্যন্ত বেগে নির্দিষ্ট লক্ষ্যে ছুটে যায়।',
     },
     {
       icon: Plane,
-      title: 'বিমানের বাতাস-গতি নেভিগেশন',
-      tag: 'লব্ধি বেগ',
+      title: 'দোলনায় বলের লব্ধি বিশ্লেষণ',
+      tag: 'সামান্তরিক সূত্র',
       accent: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-      desc: 'পাইলটরা বিমানের নিজস্ব বেগ ও পার্শ্ববাতাসের বেগের ভেক্টর যোগ হিসাব করে সঠিক কোণে বিমান চালান যাতে গন্তব্যে নির্ভুলভাবে নামা যায়।',
+      desc: 'দোলনার রশিতে টান এবং ঝুলে থাকা ওজনের ভেক্টর সাম্য ও লব্ধি বলের মাধ্যমে দোলনার গতিপথ নির্ধারিত হয়।',
     },
   ];
 
@@ -691,13 +738,13 @@ function ApplicationTab() {
       {apps.map((app) => {
         const Icon = app.icon;
         return (
-          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-3 sm:p-3 dark:">
+          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-3.5">
             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">{app.tag}</p>
+            <p className="mt-3 text-[11px] font-semibold text-slate-600 dark:text-slate-400">{app.tag}</p>
             <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">{app.title}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">{app.desc}</p>
+            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">{app.desc}</p>
           </div>
         );
       })}

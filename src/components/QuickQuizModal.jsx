@@ -6,9 +6,11 @@ import {
   FlaskConical,
   HelpCircle,
   RotateCcw,
+  Sparkles,
   X,
   XCircle,
 } from 'lucide-react';
+import { useProgress } from '../context/ProgressContext';
 import { toBengaliNumber } from '../data/subjects';
 import { FormulaRenderer } from './FormulaRenderer';
 
@@ -411,6 +413,7 @@ function getScoreFeedback(score, total) {
 }
 
 export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
+  const { awardQuizXp } = useProgress();
   const [subjectFilter, setSubjectFilter] = useState('all'); // 'all' | 'physics' | 'chemistry'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -498,6 +501,9 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
   const handleNext = () => {
     if (!hasAnswered) return;
     if (isLastQuestion) {
+      if (!isFinished) {
+        awardQuizXp();
+      }
       setIsFinished(true);
     } else {
       setCurrentIndex((prev) => prev + 1);
@@ -607,6 +613,10 @@ export function QuickQuizModal({ isOpen, onClose, onSelectTopic }) {
                 <p className="mx-auto mt-1.5 max-w-md text-sm font-normal leading-relaxed text-slate-700 dark:text-slate-200">
                   {feedback.subtitle}
                 </p>
+                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-100/90 px-3 py-1 text-xs font-bold text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/20 dark:text-amber-200">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>+২০ XP অর্জিত</span>
+                </div>
 
                 <dl className="mx-auto mt-5 grid max-w-md grid-cols-3 divide-x divide-slate-300/60 border-t border-slate-200/70 pt-4 dark:divide-white/15 dark:border-white/12">
                   <div className="pr-2">

@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpenCheck,
-  Check,
-  Copy,
   FlaskConical,
   Search,
   Star,
@@ -27,10 +25,6 @@ const FILTER_OPTIONS = [
 
 const subjectMetaMap = new Map(SUBJECTS.map((item) => [item.id, item]));
 
-function stripTags(html) {
-  return String(html ?? '').replace(/<[^>]*>/g, '');
-}
-
 function FormulaCard({
   topic,
   paperId,
@@ -41,19 +35,8 @@ function FormulaCard({
   isBookmarked,
   onToggleBookmark,
 }) {
-  const [copied, setCopied] = useState(false);
   const meta = subjectMetaMap.get(paperId);
   const pastel = getChapterPastelTheme(pastelIndex);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(stripTags(topic.formulaHtml));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Clipboard API may be unavailable in restricted contexts
-    }
-  };
 
   return (
     <article
@@ -126,26 +109,7 @@ function FormulaCard({
         </p>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-900/10 pt-2.5 dark:border-white/10">
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label={`${topic.title} সূত্র কপি করুন`}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-white/70 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              <span className="whitespace-nowrap text-emerald-700 dark:text-emerald-300">কপি হয়েছে</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="whitespace-nowrap">কপি</span>
-            </>
-          )}
-        </button>
-
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-900/10 pt-2.5 dark:border-white/10">
         <div className="flex flex-wrap items-center gap-1.5">
           {onOpenSolver && (
             <button

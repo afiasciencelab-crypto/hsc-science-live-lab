@@ -8,6 +8,8 @@ export interface ChapterViewProps {
   onBack: () => void;
   onSelectTopic: (topicId: string) => void;
   onOpenSolvedExamples?: (topicId?: string | null) => void;
+  onOpenReverseSolver?: (topicId?: string | null) => void;
+  onOpenFormulaSheet?: () => void;
 }
 
 export function ChapterView(props: ChapterViewProps): JSX.Element;

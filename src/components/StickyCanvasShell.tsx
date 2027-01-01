@@ -61,7 +61,7 @@ export function StickyCanvasShell({
       className={
         isFullscreen
           ? 'sticky-canvas-fullscreen fixed inset-0 z-50 flex flex-col justify-start overflow-y-auto bg-slate-100/95 p-3 backdrop-blur-2xl dark:bg-slate-950/95 sm:p-5'
-          : `${isPinned ? 'sticky top-[50px] z-20 sm:top-[68px]' : 'relative z-10'} glass-card mb-3 rounded-2xl p-2 sm:p-3 ${className}`
+          : `${isPinned ? 'sticky top-[48px] z-20 sm:top-[64px]' : 'relative z-10'} glass-card mb-2.5 rounded-2xl p-1.5 sm:p-2.5 ${className}`
       }
     >
       <div

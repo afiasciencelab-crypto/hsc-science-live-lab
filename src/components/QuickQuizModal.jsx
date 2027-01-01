@@ -16,7 +16,7 @@ import { FormulaRenderer } from './FormulaRenderer';
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
 
-const QUIZ_QUESTIONS = [
+export const QUIZ_QUESTIONS = [
   // ── Physics (15) ────────────────────────────────────────────────────────
   {
     id: 'q1',

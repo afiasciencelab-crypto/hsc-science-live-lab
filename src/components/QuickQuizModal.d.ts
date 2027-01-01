@@ -1,3 +1,16 @@
+export interface QuizQuestion {
+  id: string;
+  subject: string;
+  topicId: string;
+  paperLabel: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  formulaHtml?: string;
+  explanation: string;
+}
+
+export const QUIZ_QUESTIONS: QuizQuestion[];
 export const QUIZ_QUESTION_COUNT: number;
 
 export interface QuickQuizModalProps {

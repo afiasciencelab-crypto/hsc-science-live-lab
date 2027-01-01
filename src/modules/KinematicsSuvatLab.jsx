@@ -2,9 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calculator,
   CarFront,
-  Check,
   ChevronDown,
-  Copy,
   Pause,
   PlaneTakeoff,
   Play,
@@ -470,7 +468,6 @@ function SimulationTab({ knownIds, setKnownIds, rawVals, setRawVals, units, setU
 
   const [isPlaying, setIsPlaying] = useState(true);
   const [resetTick, setResetTick] = useState(0);
-  const [copied, setCopied] = useState(false);
   const [challengeWon, setChallengeWon] = useState(false);
 
   const toggleKnown = (id) => {
@@ -520,19 +517,6 @@ function SimulationTab({ knownIds, setKnownIds, rawVals, setRawVals, units, setU
     setIsPlaying(true);
   };
 
-  const handleCopy = async () => {
-    if (!result.values) return;
-    const { u, v, a, s, t } = result.values;
-    const text = `গতিবিদ্যা SUVAT সমাধান:\nu = ${formatNum(u)} m/s\nv = ${formatNum(v)} m/s\na = ${formatNum(a)} m/s²\ns = ${formatNum(s)} m\nt = ${formatNum(t)} s`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Ignore clipboard failures inside restricted frames
-    }
-  };
-
   const unknowns = SUVAT_VARS.filter((v) => !knownIds.includes(v.id));
 
   return (
@@ -568,17 +552,6 @@ function SimulationTab({ knownIds, setKnownIds, rawVals, setRawVals, units, setU
               <RotateCcw className="h-4 w-4" />
             </button>
           </div>
-
-          {!result.error && result.values && (
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="glass-subtle inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-slate-800"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? 'কপি হয়েছে' : 'ফলাফল কপি'}</span>
-            </button>
-          )}
         </div>
 
         {/* All 5 outputs summarized clearly */}

@@ -13,7 +13,6 @@ import {
 } from './components/ChemistryReferenceModal';
 import { ChapterView } from './components/ChapterView';
 import { Dashboard } from './components/Dashboard';
-import { Footer } from './components/Footer';
 import { FormulaSheetModal } from './components/FormulaSheetModal';
 import { Header } from './components/Header';
 import { QuickQuizModal } from './components/QuickQuizModal';
@@ -375,37 +374,38 @@ function AppShell() {
     pushNavState(HOME_NAV_STATE);
   }, [pushNavState]);
 
-  const handleSelectBottomTab = useCallback(
-    (tab: BottomNavTab) => {
-      if (tab === 'home') {
-        handleGoHome();
-        return;
-      }
+  const handleSelectSection = useCallback(
+    (section: 'labs' | 'exam' | 'study' | 'profile') => {
       setSearchQuery('');
       pushNavState({
-        view: tab,
+        view: section,
         subjectId: null,
         chapterId: null,
         topicId: null,
         openedFromSearch: false,
       });
     },
-    [handleGoHome, pushNavState]
+    [pushNavState]
+  );
+
+  const handleSelectBottomTab = useCallback(
+    (tab: BottomNavTab) => {
+      if (tab === 'home') {
+        handleGoHome();
+        return;
+      }
+      handleSelectSection('labs');
+    },
+    [handleGoHome, handleSelectSection]
   );
 
   const activeBottomTab: BottomNavTab =
-    navState.view === 'exam'
-      ? 'exam'
-      : navState.view === 'study'
-        ? 'study'
-        : navState.view === 'profile'
-          ? 'profile'
-          : navState.view === 'labs' ||
-              navState.view === 'subject' ||
-              navState.view === 'chapter' ||
-              navState.view === 'topic'
-            ? 'labs'
-            : 'home';
+    navState.view === 'labs' ||
+    navState.view === 'subject' ||
+    navState.view === 'chapter' ||
+    navState.view === 'topic'
+      ? 'labs'
+      : 'home';
 
   const handleOpenSolvedExamples = (topicId: string | null = null) => {
     setIsFormulaSheetOpen(false);
@@ -457,9 +457,11 @@ function AppShell() {
 
       <div className="mx-auto flex w-full max-w-[1440px] flex-1">
         <Sidebar
+          activeView={navState.view}
           selectedSubjectId={selectedSubjectId}
           activeTopicId={activeTopicId}
           onGoHome={handleGoHome}
+          onOpenSection={handleSelectSection}
           onSelectSubject={(id) => handleSelectSubject(id)}
           onSelectTopic={(id) => handleSelectTopic(id, 'direct')}
           onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
@@ -471,10 +473,10 @@ function AppShell() {
           isDesktopOpen={isDesktopSidebarOpen}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col pb-24">
+        <div className="flex min-w-0 flex-1 flex-col pb-20">
           <main
-            className={`mx-auto w-full max-w-6xl flex-1 px-2.5 sm:px-6 lg:px-8 ${
-              activeTopic ? 'py-2.5 sm:py-6' : 'py-4 sm:py-7'
+            className={`mx-auto w-full max-w-6xl flex-1 px-2 sm:px-6 lg:px-8 ${
+              activeTopic ? 'py-1.5 sm:py-3' : 'py-3 sm:py-6'
             }`}
           >
             {activeTopic ? (
@@ -494,6 +496,8 @@ function AppShell() {
                 onBack={handleBackFromChapter}
                 onSelectTopic={(id) => handleSelectTopic(id, 'chapter')}
                 onOpenSolvedExamples={handleOpenSolvedExamples}
+                onOpenReverseSolver={handleOpenReverseSolver}
+                onOpenFormulaSheet={() => setIsFormulaSheetOpen(true)}
               />
             ) : navState.view === 'labs' ? (
               <LabsHubView
@@ -533,8 +537,6 @@ function AppShell() {
               />
             )}
           </main>
-
-          <Footer />
         </div>
       </div>
 

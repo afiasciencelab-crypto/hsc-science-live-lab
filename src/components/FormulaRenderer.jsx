@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import katex from 'katex';
-import { Check, Copy } from 'lucide-react';
 
 /**
  * Splits a multi-part equation on top-level `;` or `|` delimiters (ignoring delimiters
@@ -209,10 +208,6 @@ function htmlToLatex(input) {
   return s;
 }
 
-function stripFormulaTags(html) {
-  return String(html ?? '').replace(/<[^>]*>/g, '');
-}
-
 /**
  * Renders a single KaTeX expression directly into a DOM element using katex.render
  * (avoids dangerouslySetInnerHTML while producing crisp textbook MathML/HTML).
@@ -253,8 +248,6 @@ export function FormulaRenderer({
   display,
   className = '',
 }) {
-  const [copied, setCopied] = useState(false);
-
   const sourceLatex = useMemo(() => {
     if (typeof latex === 'string' && latex.trim()) return latex.trim();
     return htmlToLatex(html);
@@ -292,27 +285,15 @@ export function FormulaRenderer({
     );
   }
 
-  const copyPayload = html ? stripFormulaTags(html) : sourceLatex;
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(copyPayload);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard API may be unavailable in restricted contexts
-    }
-  };
-
   return (
     <div
-      className={`glass-subtle relative w-full max-w-full rounded-2xl px-3 py-3.5 text-center shadow-xs sm:px-5 sm:py-4.5 ${className}`}
+      className={`glass-subtle relative w-full max-w-full rounded-2xl px-3 py-3 text-center shadow-xs sm:px-5 sm:py-4 ${className}`}
     >
       {label && (
-        <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">{label}</p>
+        <p className="mb-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">{label}</p>
       )}
 
-      <div className="formula-katex-responsive formula-scroll-area w-full max-w-full overflow-x-auto px-1 py-1.5">
+      <div className="formula-katex-responsive formula-scroll-area w-full max-w-full overflow-x-auto px-1 py-1">
         <div
           className={`mx-auto flex w-full max-w-full items-center justify-center text-[13px] font-medium text-slate-900 dark:text-white sm:text-base ${
             displayParts.length > 1 &&
@@ -333,25 +314,6 @@ export function FormulaRenderer({
           ))}
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={handleCopy}
-        aria-label="সূত্র কপি করুন"
-        className="glass-pill mt-2.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800"
-      >
-        {copied ? (
-          <>
-            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            <span className="text-emerald-700 dark:text-emerald-300">কপি হয়েছে</span>
-          </>
-        ) : (
-          <>
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>সূত্র কপি করুন</span>
-          </>
-        )}
-      </button>
     </div>
   );
 }

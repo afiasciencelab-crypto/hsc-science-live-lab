@@ -5,9 +5,12 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  ClipboardCheck,
   Home,
   Star,
   Table2,
+  Timer,
+  User,
   X,
 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
@@ -17,10 +20,14 @@ import type { ChemistryRefTab } from './ChemistryReferenceModal';
 import { QUIZ_QUESTION_COUNT } from './QuickQuizModal';
 import { ChapterIcon, SubjectToolIcon } from './SubjectChapterIcons';
 
+type SidebarSection = 'exam' | 'study' | 'profile';
+
 interface SidebarProps {
+  activeView: 'home' | 'subject' | 'chapter' | 'topic' | 'labs' | 'exam' | 'study' | 'profile';
   selectedSubjectId: SubjectId | null;
   activeTopicId: string | null;
   onGoHome: () => void;
+  onOpenSection: (section: SidebarSection) => void;
   onSelectSubject: (subjectId: SubjectId) => void;
   onSelectTopic: (topicId: string) => void;
   onOpenFormulaSheet: () => void;
@@ -33,9 +40,11 @@ interface SidebarProps {
 }
 
 interface SidebarContentProps {
+  activeView: 'home' | 'subject' | 'chapter' | 'topic' | 'labs' | 'exam' | 'study' | 'profile';
   selectedSubjectId: SubjectId | null;
   activeTopicId: string | null;
   onGoHome: () => void;
+  onOpenSection: (section: SidebarSection) => void;
   onSelectSubject: (subjectId: SubjectId) => void;
   onSelectTopic: (topicId: string) => void;
   onOpenFormulaSheet: () => void;
@@ -48,9 +57,11 @@ interface SidebarContentProps {
 const subjectMetaMap = new Map(SUBJECTS.map((item) => [item.id, item]));
 
 function SidebarContent({
+  activeView,
   selectedSubjectId,
   activeTopicId,
   onGoHome,
+  onOpenSection,
   onSelectSubject,
   onSelectTopic,
   onOpenFormulaSheet,
@@ -130,7 +141,13 @@ function SidebarContent({
     onAfterNavigate?.();
   };
 
-  const isHomeActive = activeTopicId === null && selectedSubjectId === null;
+  const isHomeActive = activeView === 'home';
+
+  const sectionItems: Array<{ id: SidebarSection; label: string; Icon: typeof ClipboardCheck }> = [
+    { id: 'exam', label: 'এক্সাম', Icon: ClipboardCheck },
+    { id: 'study', label: 'পড়ার ঘর', Icon: Timer },
+    { id: 'profile', label: 'প্রোফাইল', Icon: User },
+  ];
 
   return (
     <div className="flex h-full flex-col">
@@ -147,6 +164,31 @@ function SidebarContent({
           <Home className="h-5 w-5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
           <span className="whitespace-nowrap">মূল পাতা</span>
         </button>
+
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          {sectionItems.map(({ id, label, Icon }) => {
+            const isSectionActive = activeView === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  onOpenSection(id);
+                  onAfterNavigate?.();
+                }}
+                aria-current={isSectionActive ? 'page' : undefined}
+                className={`flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 text-center text-[11.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                  isSectionActive
+                    ? 'border-sky-500 bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-sm dark:border-sky-400 dark:from-sky-500 dark:to-indigo-500'
+                    : 'border-slate-200/80 bg-white/75 text-slate-800 hover:bg-white dark:border-white/12 dark:bg-white/8 dark:text-slate-100 dark:hover:bg-white/15'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                <span className="leading-tight">{label}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <div className="mt-2.5 space-y-1.5">
           <button
@@ -432,9 +474,11 @@ function SidebarContent({
 }
 
 export function Sidebar({
+  activeView,
   selectedSubjectId,
   activeTopicId,
   onGoHome,
+  onOpenSection,
   onSelectSubject,
   onSelectTopic,
   onOpenFormulaSheet,
@@ -474,9 +518,11 @@ export function Sidebar({
       >
         <div className="sticky top-16 h-[calc(100vh-4rem)] w-80">
           <SidebarContent
+            activeView={activeView}
             selectedSubjectId={selectedSubjectId}
             activeTopicId={activeTopicId}
             onGoHome={onGoHome}
+            onOpenSection={onOpenSection}
             onSelectSubject={onSelectSubject}
             onSelectTopic={onSelectTopic}
             onOpenFormulaSheet={onOpenFormulaSheet}
@@ -540,9 +586,11 @@ export function Sidebar({
 
           <div className="min-h-0 flex-1">
             <SidebarContent
+              activeView={activeView}
               selectedSubjectId={selectedSubjectId}
               activeTopicId={activeTopicId}
               onGoHome={onGoHome}
+              onOpenSection={onOpenSection}
               onSelectSubject={onSelectSubject}
               onSelectTopic={onSelectTopic}
               onOpenFormulaSheet={onOpenFormulaSheet}

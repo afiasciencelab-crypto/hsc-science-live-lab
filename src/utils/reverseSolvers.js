@@ -39,6 +39,14 @@ export const UNIT_CONVERSIONS = {
       'g': { label: 'অভিকর্ষজ ত্বরণ (g ≈ 9.8)', toBase: (v) => v * 9.8, fromBase: (v) => v / 9.8 },
     },
   },
+  force: {
+    base: 'N',
+    units: {
+      N: { label: 'নিউটন (N)', toBase: (v) => v, fromBase: (v) => v },
+      kN: { label: 'কিলোনিউটন (kN)', toBase: (v) => v * 1000, fromBase: (v) => v / 1000 },
+      dyne: { label: 'ডাইন (dyne)', toBase: (v) => v * 1e-5, fromBase: (v) => v * 1e5 },
+    },
+  },
   mass: {
     base: 'kg',
     units: {
@@ -611,9 +619,9 @@ export const REVERSE_SOLVERS = [
     title: 'ভেক্টরের সামান্তরিক সূত্র ও লব্ধি (R = √(P² + Q² + 2PQ cosα))',
     category: 'physics-1',
     variables: [
-      { id: 'R', name: 'লব্ধি (R)', type: 'acceleration', default: 35 },
-      { id: 'P', name: 'প্রথম বল (P)', type: 'acceleration', default: 25 },
-      { id: 'Q', name: 'দ্বিতীয় বল (Q)', type: 'acceleration', default: 20 },
+      { id: 'R', name: 'লব্ধি (R)', type: 'force', default: 35 },
+      { id: 'P', name: 'প্রথম বল (P)', type: 'force', default: 25 },
+      { id: 'Q', name: 'দ্বিতীয় বল (Q)', type: 'force', default: 20 },
       { id: 'alpha', name: 'মধ্যবর্তী কোণ (α)', type: 'angle', default: 60 },
     ],
     solve(targetId, inputs) {
@@ -685,8 +693,8 @@ export const REVERSE_SOLVERS = [
     title: 'সর্বোচ্চ ও সর্বনিম্ন লব্ধি থেকে বল দুটি নির্ণয় (R_max, R_min → P, Q)',
     category: 'physics-1',
     variables: [
-      { id: 'Rmax', name: 'সর্বোচ্চ লব্ধি (R_max = P + Q)', type: 'acceleration', default: 40 },
-      { id: 'Rmin', name: 'সর্বনিম্ন লব্ধি (R_min = |P − Q|)', type: 'acceleration', default: 10 },
+      { id: 'Rmax', name: 'সর্বোচ্চ লব্ধি (R_max = P + Q)', type: 'force', default: 40 },
+      { id: 'Rmin', name: 'সর্বনিম্ন লব্ধি (R_min = |P − Q|)', type: 'force', default: 10 },
     ],
     solve(targetId, inputs) {
       const Rmax = inputs.Rmax ?? 40;

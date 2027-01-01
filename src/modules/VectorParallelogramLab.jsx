@@ -127,44 +127,67 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const scale = Math.min(w / 108, h / 82);
-      const ox = mode === 'sub' ? w * 0.42 : w * 0.36;
-      const oy = mode === 'sub' ? h * 0.52 : h * 0.72;
+      const alpha = alphaDeg * DEG;
+      const effCos = (mode === 'sub' ? -Q : Q) * Math.cos(alpha);
+      const effSin = (mode === 'sub' ? -Q : Q) * Math.sin(alpha);
+      const samplePts = [
+        { x: 0, y: 0 },
+        { x: P, y: 0 },
+        { x: Q * Math.cos(alpha), y: -Q * Math.sin(alpha) },
+        { x: P + effCos, y: -effSin },
+      ];
+      if (mode === 'sub') {
+        samplePts.push({ x: -Q * Math.cos(alpha), y: Q * Math.sin(alpha) });
+      }
+      const minVX = Math.min(...samplePts.map((pt) => pt.x));
+      const maxVX = Math.max(...samplePts.map((pt) => pt.x));
+      const minVY = Math.min(...samplePts.map((pt) => pt.y));
+      const maxVY = Math.max(...samplePts.map((pt) => pt.y));
+      const padX = 28;
+      const padTop = 28;
+      const padBot = 22;
+      const usableW = Math.max(180, w - padX * 2);
+      const usableH = Math.max(110, h - padTop - padBot);
+      const spanX = Math.max(58, maxVX - minVX);
+      const spanY = Math.max(44, maxVY - minVY);
+      const scale = Math.min(usableW / spanX, usableH / spanY);
+      const ox = padX + usableW * 0.5 - ((minVX + maxVX) * 0.5) * scale;
+      const oy = padTop + usableH * 0.5 - ((minVY + maxVY) * 0.5) * scale;
       geomRef.current = { ox, oy, scale };
 
-      const drawArrow = (x1, y1, x2, y2, color, width = 3, dashed = false, label = '') => {
+      const drawArrow = (targetCtx, x1, y1, x2, y2, color, width = 3, dashed = false, label = '') => {
         const dx = x2 - x1;
         const dy = y2 - y1;
         const len = Math.hypot(dx, dy);
         if (len < 3) return;
         const ang = Math.atan2(dy, dx);
         const head = Math.min(11, Math.max(7, len * 0.22));
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.fillStyle = color;
-        ctx.lineWidth = width;
-        ctx.lineCap = 'round';
-        if (dashed) ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2 - Math.cos(ang) * head * 0.65, y2 - Math.sin(ang) * head * 0.65);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        targetCtx.save();
+        targetCtx.strokeStyle = color;
+        targetCtx.fillStyle = color;
+        targetCtx.lineWidth = width;
+        targetCtx.lineCap = 'round';
+        if (dashed) targetCtx.setLineDash([5, 4]);
+        targetCtx.beginPath();
+        targetCtx.moveTo(x1, y1);
+        targetCtx.lineTo(x2 - Math.cos(ang) * head * 0.65, y2 - Math.sin(ang) * head * 0.65);
+        targetCtx.stroke();
+        targetCtx.setLineDash([]);
 
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6.5), y2 - head * Math.sin(ang - Math.PI / 6.5));
-        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6.5), y2 - head * Math.sin(ang + Math.PI / 6.5));
-        ctx.closePath();
-        ctx.fill();
+        targetCtx.beginPath();
+        targetCtx.moveTo(x2, y2);
+        targetCtx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6.5), y2 - head * Math.sin(ang - Math.PI / 6.5));
+        targetCtx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6.5), y2 - head * Math.sin(ang + Math.PI / 6.5));
+        targetCtx.closePath();
+        targetCtx.fill();
 
         if (label) {
-          ctx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, (x1 + x2) * 0.5 - Math.sin(ang) * 14, (y1 + y2) * 0.5 + Math.cos(ang) * 14);
+          targetCtx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText(label, (x1 + x2) * 0.5 - Math.sin(ang) * 14, (y1 + y2) * 0.5 + Math.cos(ang) * 14);
         }
-        ctx.restore();
+        targetCtx.restore();
       };
 
       ctx.save();
@@ -190,14 +213,13 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
         ctx.stroke();
       }
 
-      const alpha = alphaDeg * DEG;
       const pTip = { x: ox + P * scale, y: oy };
       const qTip = { x: ox + Q * Math.cos(alpha) * scale, y: oy - Q * Math.sin(alpha) * scale };
       const negQTip = { x: ox - Q * Math.cos(alpha) * scale, y: oy + Q * Math.sin(alpha) * scale };
       const activeQTip = mode === 'sub' ? negQTip : qTip;
       const rTip = {
-        x: ox + (P + (mode === 'sub' ? -Q : Q) * Math.cos(alpha)) * scale,
-        y: oy - ((mode === 'sub' ? -Q : Q) * Math.sin(alpha)) * scale,
+        x: ox + (P + effCos) * scale,
+        y: oy - effSin * scale,
       };
 
       // Parallelogram shaded region
@@ -257,6 +279,10 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
       };
       drawKnob(pTip, '#0284c7');
       drawKnob(qTip, '#059669');
+      ctx.fillStyle = isDark ? '#e2e8f0' : '#334155';
+      ctx.beginPath();
+      ctx.arc(ox, oy, 4, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
@@ -318,15 +344,24 @@ function SimulationTab() {
     }
   }, [challengeSolved, challengeClaimed, awardQuizXp]);
 
+  const addRes = useMemo(() => calcParallelogram(P, Q, alphaDeg, 'add'), [P, Q, alphaDeg]);
+
   // Smart Geometry Detection Badge
   const geometryBadge = useMemo(() => {
+    if (mode === 'sub') {
+      if (alphaDeg === 0) return 'ভেক্টর বিয়োগ (α = 0°): বিপরীতমুখী ভেক্টর, |P − Q| সর্বনিম্ন';
+      if (alphaDeg === 60 && P === Q) return 'বিশেষ কেস: দুটি সমান ভেক্টর ৬০° কোণে থাকলে |P − Q| = P = Q হয়!';
+      if (alphaDeg === 90) return 'সমকোণী বিয়োগ: |P − Q| = √(P² + Q²)';
+      if (alphaDeg === 180) return 'সর্বোচ্চ বিয়োগফল (α = 180°): |P − Q| = P + Q';
+      return `ভেক্টর বিয়োগ (P ও −Q এর মধ্যবর্তী কোণ ${180 - alphaDeg}°)`;
+    }
     if (alphaDeg === 0) return 'সর্বোচ্চ লব্ধি (R = P + Q)';
     if (alphaDeg === 90) return 'আয়তক্ষেত্র (R = √(P² + Q²))';
     if (alphaDeg === 180) return 'সর্বনিম্ন লব্ধি (R = |P − Q|)';
-    if (P === Q) return 'রম্বস! লব্ধি R⃗ কোণ α-কে সমান দুই ভাগে (θ = α/2) ভাগ করছে!';
-    if (alphaDeg === 120 && P === Q) return 'বিশেষ কেস: দুটি সমান ভেক터 ১২০° কোণে ক্রিয়া করলে R = P = Q হয়!';
+    if (alphaDeg === 120 && P === Q) return 'বিশেষ কেস: দুটি সমান ভেক্টর ১২০° কোণে ক্রিয়া করলে R = P = Q হয়!';
+    if (P === Q) return 'রম্বস! লব্ধি R কোণ α-কে সমান দুই ভাগে (θ = α/2) ভাগ করছে!';
     return `সাধারণ সামান্তরিক (α = ${alphaDeg}°)`;
-  }, [alphaDeg, P, Q]);
+  }, [alphaDeg, P, Q, mode]);
 
   const presets = [
     { label: 'α=0° (সর্বোচ্চ)', p: 25, q: 20, a: 0, m: 'add' },
@@ -370,7 +405,7 @@ function SimulationTab() {
           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95"
         >
           <Wand2 className="h-4 w-4" />
-          <span>রিভার্স সলভারে খুলুন</span>
+          <span>অজানা মান বের করুন</span>
         </button>
       </div>
 
@@ -399,12 +434,14 @@ function SimulationTab() {
         {/* Live Side-by-Side Comparison Pill & Smart Geometry Detection Badge */}
         <div className="space-y-2">
           <div className="glass-subtle flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold">
-            <span className="text-sky-700 dark:text-sky-300">
-              |P⃗ + Q⃗| = <strong className="font-mono">{formatNum(calcParallelogram(P, Q, alphaDeg, 'add').R, 2)} N</strong>
+            <span className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300">
+              <FormulaRenderer inline latex="|\vec{P} + \vec{Q}| =" />{' '}
+              <strong className="font-mono">{formatNum(addRes.R, 2)} N</strong>
             </span>
             <span className="h-4 w-px bg-slate-300 dark:bg-white/20 hidden sm:block" />
-            <span className="text-rose-700 dark:text-rose-300">
-              |P⃗ − Q⃗| = <strong className="font-mono">{formatNum(calcParallelogram(P, Q, alphaDeg, 'sub').R, 2)} N</strong>
+            <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-300">
+              <FormulaRenderer inline latex="|\vec{P} - \vec{Q}| =" />{' '}
+              <strong className="font-mono">{formatNum(subRes.R, 2)} N</strong>
             </span>
             <span className="h-4 w-px bg-slate-300 dark:bg-white/20 hidden sm:block" />
             <span className="text-amber-700 dark:text-amber-300">
@@ -505,13 +542,13 @@ function DerivationTab() {
     {
       num: '১',
       title: 'সামান্তরিক সূত্রের মূল প্রতিপাদন',
-      desc: 'P ও Q ভেক्टরদ্বয়ের মধ্যবর্তী কোণ α হলে লব্ধির মান নির্ণয়ের সমীকরণ:',
+      desc: 'P ও Q ভেক্টরদ্বয়ের মধ্যবর্তী কোণ α হলে লব্ধির মান নির্ণয়ের সমীকরণ:',
       latex: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\alpha}',
     },
     {
       num: '২',
       title: 'লব্ধির দিক (θ) নির্ণয়',
-      desc: 'P ভেক्टরের সাথে লব্ধি R যে কোণ উৎপন্ন করে:',
+      desc: 'P ভেক্টরের সাথে লব্ধি R যে কোণ উৎপন্ন করে:',
       latex: '\\tan\\theta = \\frac{Q\\sin\\alpha}{P + Q\\cos\\alpha}',
     },
     {

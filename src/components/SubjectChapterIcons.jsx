@@ -2,6 +2,11 @@
  * Custom colorful animated SVG icons for Dashboard grid cards & all 30 science chapters.
  * Zero duplicate gradient IDs — uses pure layered vector strokes/fills + GPU-friendly CSS keyframes.
  */
+import { SUBJECTS } from '../data/subjects';
+
+const SUBJECT_THUMBNAIL_BY_ID = Object.fromEntries(
+  SUBJECTS.map((subject) => [subject.id, { src: subject.thumbnail, title: subject.title }])
+);
 
 export const CHAPTER_PASTEL_THEMES = [
   {
@@ -43,63 +48,20 @@ export function getChapterPastelTheme(index = 0) {
 export function SubjectToolIcon({ id, className = 'h-10 w-10' }) {
   switch (id) {
     case 'physics-1':
-      return (
-        <svg viewBox="0 0 48 48" className={className} fill="none" aria-hidden="true">
-          <circle cx="24" cy="24" r="20" fill="#e0f2fe" fillOpacity="0.45" />
-          <g className="anim-orbit-slow">
-            <ellipse cx="24" cy="24" rx="17" ry="6.8" stroke="#0284c7" strokeWidth="2.2" transform="rotate(28 24 24)" />
-            <ellipse cx="24" cy="24" rx="17" ry="6.8" stroke="#6366f1" strokeWidth="2.2" transform="rotate(-28 24 24)" />
-            <circle cx="38" cy="17" r="2.6" fill="#0ea5e9" />
-            <circle cx="10" cy="31" r="2.6" fill="#6366f1" />
-          </g>
-          <ellipse cx="24" cy="24" rx="17" ry="6.8" stroke="#06b6d4" strokeWidth="2" transform="rotate(90 24 24)" opacity="0.7" />
-          <circle cx="24" cy="24" r="4.5" fill="#0284c7" className="anim-pulse-glow" />
-          <circle cx="22.8" cy="22.8" r="1.4" fill="#bae6fd" />
-        </svg>
-      );
-
     case 'physics-2':
-      return (
-        <svg viewBox="0 0 48 48" className={className} fill="none" aria-hidden="true">
-          <circle cx="24" cy="22" r="15" fill="#fef3c7" fillOpacity="0.55" className="anim-pulse-glow" />
-          <path
-            d="M15 21a9 9 0 1 1 18 0c0 3.7-2.2 6.2-3.8 8.3-.7.9-1.2 1.9-1.3 3.2h-7.8c-.1-1.3-.6-2.3-1.3-3.2C17.2 27.2 15 24.7 15 21Z"
-            fill="#fde68a"
-            stroke="#d97706"
-            strokeWidth="2.2"
-          />
-          <path d="M22.5 23l2.2-5-4.4 0 2.7-4.5" stroke="#b45309" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="anim-pulse-glow" />
-          <rect x="19.5" y="34" width="9" height="3" rx="1.2" fill="#4f46e5" />
-          <rect x="20.5" y="38.2" width="7" height="2.6" rx="1.3" fill="#6366f1" />
-          <path d="M24 5v3M10 11l2.2 2.2M38 11l-2.2 2.2M6 21h3M39 21h3" stroke="#f59e0b" strokeWidth="2.1" strokeLinecap="round" className="anim-pulse-glow" />
-        </svg>
-      );
-
     case 'chemistry-1':
+    case 'chemistry-2': {
+      const subjectThumb = SUBJECT_THUMBNAIL_BY_ID[id];
       return (
-        <svg viewBox="0 0 48 48" className={className} fill="none" aria-hidden="true">
-          <path d="M18.5 8h11M20 8v9.5L11.5 34.2A4 4 0 0 0 15 40h18a4 4 0 0 0 3.5-5.8L28 17.5V8" stroke="#0f766e" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" fill="#ccfbf1" fillOpacity="0.4" />
-          <path d="M14.2 29.5h19.6l2.3 4.6a2.8 2.8 0 0 1-2.5 4.1H14.4a2.8 2.8 0 0 1-2.5-4.1l2.3-4.6Z" fill="#14b8a6" fillOpacity="0.78" />
-          <circle cx="20" cy="34" r="2" fill="#ffffff" className="anim-bubble-up" />
-          <circle cx="26" cy="32" r="2.5" fill="#99f6e4" className="anim-bubble-up" />
-          <circle cx="23.5" cy="24" r="1.9" fill="#0d9488" className="anim-bubble-up" />
-          <circle cx="25.5" cy="14" r="1.5" fill="#2dd4bf" className="anim-bubble-up" />
-        </svg>
+        <img
+          src={subjectThumb?.src}
+          alt={subjectThumb?.title ?? id}
+          className={`${className} bg-white object-cover object-top`}
+          loading="lazy"
+          decoding="async"
+        />
       );
-
-    case 'chemistry-2':
-      return (
-        <svg viewBox="0 0 48 48" className={className} fill="none" aria-hidden="true">
-          <g className="anim-float-gentle">
-            <circle cx="21" cy="26" r="11" fill="#ffedd5" fillOpacity="0.6" stroke="#c2410c" strokeWidth="2.2" />
-            <path d="M18 15V9h6v6" stroke="#c2410c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M24 12.5h9.5a3 3 0 0 1 3 3V27" stroke="#e11d48" strokeWidth="2.2" strokeLinecap="round" />
-            <path d="M12.3 27.5c3.5-2.3 6.7 2 10.2 0 2.5-1.5 5-.5 7.4.5A9.5 9.5 0 0 1 21 36a9.5 9.5 0 0 1-8.7-8.5Z" fill="#fb923c" fillOpacity="0.82" />
-          </g>
-          <path d="M21 39.5c-2.5 0-4 1.8-4 3.5h8c0-1.7-1.5-3.5-4-3.5Z" fill="#f97316" className="anim-pulse-glow" />
-          <circle cx="36.5" cy="31" r="2.2" fill="#e11d48" className="anim-bubble-up" />
-        </svg>
-      );
+    }
 
     case 'formula-sheet':
       return (

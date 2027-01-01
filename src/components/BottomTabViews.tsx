@@ -39,7 +39,6 @@ import {
 import type { ChemistryRefTab } from './ChemistryReferenceModal';
 import { ProgressRing } from './ProgressRing';
 import { QUIZ_QUESTION_COUNT } from './QuickQuizModal';
-import { SubjectToolIcon } from './SubjectChapterIcons';
 import { KINEMATICS_MASTER_EXAM } from '../data/kinematicsMasteryData';
 
 const STUDY_MINUTES_KEY = 'afia-lab-study-minutes-';
@@ -1879,30 +1878,33 @@ export function LabsHubView({
               <button
                 key={subject.id}
                 type="button"
+                aria-label={`${subject.title} — ${toBengaliNumber(counts?.chapterCount ?? 0)} অধ্যায়, ${toBengaliNumber(pct)}% সম্পন্ন`}
                 onClick={() => onSelectSubject(subject.id)}
-                className={`group flex flex-col justify-between rounded-2xl border p-3 text-left transition-all active:scale-[0.98] ${subject.cardBg} ${subject.cardBorder} ${subject.hoverBorder}`}
+                className="group relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-0 text-left shadow-[0_8px_24px_rgba(15,23,42,0.09)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] dark:border-white/20 dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${subject.iconBg}`}
-                  >
-                    <SubjectToolIcon id={subject.id} className="h-7 w-7" />
-                  </span>
-                  <ProgressRing
-                    percent={pct}
-                    size={38}
-                    strokeWidth={3.5}
-                    textClassName="text-[10px] font-bold text-slate-900 dark:text-white"
-                  />
-                </div>
-                <div className="mt-2.5">
-                  <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                    {subject.shortTitle}
-                  </h2>
-                  <p className="mt-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                    {toBengaliNumber(counts?.chapterCount ?? 0)} অধ্যায় ·{' '}
-                    {toBengaliNumber(total)} পাঠ
-                  </p>
+                <img
+                  src={subject.thumbnail}
+                  alt={subject.title}
+                  className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="absolute inset-x-0 bottom-0 border-t border-slate-900/10 bg-white/88 px-2.5 py-1.5 backdrop-blur-md dark:border-white/15 dark:bg-slate-950/82">
+                  <div className="flex items-center justify-between gap-1 text-[10.5px] font-bold tabular-nums text-slate-800 dark:text-slate-100">
+                    <span className="truncate">
+                      {toBengaliNumber(counts?.chapterCount ?? 0)} অধ্যায় ·{' '}
+                      {toBengaliNumber(done)}/{toBengaliNumber(total)}
+                    </span>
+                    <span className={`shrink-0 font-mono ${subject.accentText}`}>
+                      {toBengaliNumber(pct)}%
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-900/12 dark:bg-white/20">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${subject.accentBar}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
                 </div>
               </button>
             );

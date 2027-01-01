@@ -248,12 +248,8 @@ function SidebarContent({
                         : 'text-slate-900 hover:bg-white/70 dark:text-slate-100 dark:hover:bg-white/10'
                     }`}
                   >
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                        meta?.iconBg ?? 'bg-slate-100 dark:bg-slate-800'
-                      }`}
-                    >
-                      <SubjectToolIcon id={paper.id} className="h-6 w-6" />
+                    <span className="flex h-11 w-8 shrink-0 overflow-hidden rounded-md border border-slate-200/80 bg-white shadow-xs dark:border-white/20">
+                      <SubjectToolIcon id={paper.id} className="h-full w-full" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block whitespace-normal text-[14.5px] font-bold leading-snug text-slate-900 dark:text-white">

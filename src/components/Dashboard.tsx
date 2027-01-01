@@ -22,7 +22,6 @@ import {
 import { SUBJECTS, toBengaliNumber, type SubjectId, type SubjectItem } from '../data/subjects';
 import type { ChemistryRefTab } from './ChemistryReferenceModal';
 import { FormulaText } from './FormulaText';
-import { ProgressRing } from './ProgressRing';
 import { QUIZ_QUESTION_COUNT } from './QuickQuizModal';
 import {
   ChapterIcon,
@@ -153,8 +152,13 @@ function SubjectBrowserView({
       <div className={`rounded-2xl border p-3.5 sm:rounded-3xl sm:p-5 ${subject.cardBg} ${subject.cardBorder}`}>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/80 bg-white/85 p-1.5 shadow-xs backdrop-blur-md dark:border-white/15 dark:bg-slate-900/60 sm:h-14 sm:w-14">
-              <SubjectToolIcon id={subject.id} className="h-9 w-9 sm:h-11 sm:w-11" />
+            <span className="flex h-16 w-12 shrink-0 overflow-hidden rounded-xl border border-white/90 bg-white shadow-sm dark:border-white/20 sm:h-[72px] sm:w-[54px]">
+              <img
+                src={subject.thumbnail}
+                alt={subject.title}
+                className="h-full w-full object-cover object-top"
+                decoding="async"
+              />
             </span>
             <div className="min-w-0">
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -428,9 +432,9 @@ export function Dashboard({
         </section>
       )}
 
-      {/* Minimalist 8-Card Glassmorphism Grid */}
-      <section aria-label="বিষয় ও ল্যাব কর্নার">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {/* Full-Bleed Textbook Cover Grid & Tool Cards */}
+      <section aria-label="বিষয় ও ল্যাব কর্নার" className="space-y-3 sm:space-y-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5">
           {SUBJECTS.map((subject) => {
             const theme = DASHBOARD_GRID_THEMES[subject.id];
             const paper = getPaperById(subject.id);
@@ -449,48 +453,29 @@ export function Dashboard({
               <button
                 key={subject.id}
                 type="button"
+                aria-label={`${subject.title} — ${toBengaliNumber(paperCounts?.chapterCount ?? 0)} অধ্যায়, ${toBengaliNumber(paperPct)}% সম্পন্ন`}
                 onClick={() => onSelectSubject(subject.id)}
-                className={`group flex flex-col justify-between rounded-2xl border p-3 text-left shadow-[0_6px_22px_rgba(15,23,42,0.06)] backdrop-blur-xl transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] dark:shadow-[0_8px_24px_rgba(0,0,0,0.4)] sm:p-4 ${theme.card}`}
+                className="group relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-0 text-left shadow-[0_8px_26px_rgba(15,23,42,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(15,23,42,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-[0.98] dark:border-white/20 dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
               >
-                <div>
-                  <div className="flex items-start justify-between gap-1.5">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-xs transition-transform duration-150 group-hover:scale-105 sm:h-13 sm:w-13 sm:rounded-2xl ${theme.iconWrap}`}
-                      >
-                        <SubjectToolIcon id={subject.id} className="h-8 w-8 sm:h-10 sm:w-10" />
-                      </span>
-                      <ProgressRing
-                        percent={paperPct}
-                        size={38}
-                        strokeWidth={3.5}
-                        indicatorClassName={theme.ring}
-                        textClassName="text-[10px] font-bold text-slate-900 dark:text-white"
-                        ariaLabel={`${subject.title} অগ্রগতি ${toBengaliNumber(paperPct)}%`}
-                      />
-                    </div>
-                    <span
-                      className={`rounded-lg px-2 py-0.5 text-[10.5px] font-bold tabular-nums ${theme.badge}`}
-                    >
-                      {toBengaliNumber(paperCounts?.chapterCount ?? 0)} অধ্যায়
-                    </span>
-                  </div>
+                <img
+                  src={subject.thumbnail}
+                  alt={subject.title}
+                  className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                  decoding="async"
+                />
 
-                  <h2 className="font-display mt-2.5 text-[14.5px] font-bold leading-snug text-slate-900 dark:text-white sm:text-base">
-                    {subject.title}
-                  </h2>
-                </div>
-
-                <div className="mt-2.5 space-y-1.5 border-t border-slate-900/10 pt-2 dark:border-white/12">
-                  <div className="flex items-center justify-between text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">
-                    <span>
-                      {toBengaliNumber(doneInPaper)}/{toBengaliNumber(totalInPaper)} পাঠ
+                {/* Slim bottom progress strip over publisher margin so full cover stays clear */}
+                <div className="absolute inset-x-0 bottom-0 border-t border-slate-900/10 bg-white/88 px-2.5 py-1.5 backdrop-blur-md dark:border-white/15 dark:bg-slate-950/82">
+                  <div className="flex items-center justify-between gap-1 text-[10.5px] font-bold tabular-nums text-slate-800 dark:text-slate-100">
+                    <span className="truncate">
+                      {toBengaliNumber(paperCounts?.chapterCount ?? 0)} অধ্যায় ·{' '}
+                      {toBengaliNumber(doneInPaper)}/{toBengaliNumber(totalInPaper)}
                     </span>
-                    <span className={`font-mono font-bold ${theme.accent}`}>
+                    <span className={`shrink-0 font-mono ${theme.accent}`}>
                       {toBengaliNumber(paperPct)}%
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/15">
+                  <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-900/12 dark:bg-white/20">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${theme.bar}`}
                       style={{ width: `${paperPct}%` }}
@@ -500,7 +485,9 @@ export function Dashboard({
               </button>
             );
           })}
+        </div>
 
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {/* 5. সূত্র ভান্ডার */}
           <button
             type="button"

@@ -79,10 +79,10 @@ export function ChapterView({
                 <ChapterIcon chapterId={chapter.id} className="h-9 w-9 sm:h-11 sm:w-11" />
               </span>
               <span
-                className={`absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-lg border border-white/90 shadow-xs dark:border-slate-800 ${subject.iconBg}`}
+                className="absolute -bottom-1.5 -right-1.5 flex h-7 w-5 overflow-hidden rounded-md border border-white bg-white shadow-xs dark:border-slate-800"
                 aria-hidden="true"
               >
-                <SubjectToolIcon id={subject.id} className="h-4 w-4" />
+                <SubjectToolIcon id={subject.id} className="h-full w-full" />
               </span>
             </div>
 

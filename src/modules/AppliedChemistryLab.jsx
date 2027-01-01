@@ -307,7 +307,7 @@ function BioreactorCanvas({ tempC, sugarPct, oxygenOn, isPlaying, resetKey, isDa
         ctx.stroke();
 
         ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-        ctx.font = '700 10px "Hind Siliguri", sans-serif';
+        ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('পচনরোধী মিটার', cardX + cardW * 0.5, tankY + 24);
 
@@ -336,7 +336,7 @@ function BioreactorCanvas({ tempC, sugarPct, oxygenOn, isPlaying, resetKey, isDa
 
       // Stage text header inside canvas
       ctx.textAlign = 'center';
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       if (T > 45) {
         ctx.fillStyle = '#f87171';
         ctx.fillText('⚠ উচ্চ তাপে এনজাইম নষ্ট হচ্ছে!', w * 0.46, h - 10);

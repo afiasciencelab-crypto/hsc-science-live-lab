@@ -75,7 +75,7 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.8, label = '', dashed =
     const my = (y1 + y2) * 0.5;
     const nx = -Math.sin(ang) * 14;
     const ny = Math.cos(ang) * 14;
-    ctx.font = '700 11px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+    ctx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, mx + nx, my + ny);
@@ -189,7 +189,7 @@ function PolygonSimulationCanvas({
         }
 
         ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(`ত্রিভুজ সূত্র — ধাপ ${toBengaliNumber(triStep)}/৩`, 12, 18);
       } else {
@@ -238,7 +238,7 @@ function PolygonSimulationCanvas({
         }
 
         ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(
           rMag < 0.5 ? 'বন্ধ বহুভুজ! লব্ধি R⃗ = ০ (সাম্যাবস্থা)' : `বহুভুজ সূত্র (লব্ধি মান: ${formatNum(rMag, 2)})`,

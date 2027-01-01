@@ -350,7 +350,7 @@ function SimulationTab() {
 
       // Label above rheostat
       ctx.fillStyle = st.isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`পরিবর্তনশীল রোধ (R = ${toBengaliNumber(st.resistance)} Ω)`, midX, resY + resH + 15);
 
@@ -403,7 +403,7 @@ function SimulationTab() {
       ctx.fillText('−', leftX - 24, midY + 13);
 
       ctx.fillStyle = st.isDark ? '#f8fafc' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.fillText(`${toBengaliNumber(st.voltage)} V`, leftX + 28, midY + 4);
       ctx.restore();
 
@@ -427,7 +427,7 @@ function SimulationTab() {
       ctx.fillText(`${formatNum(I, 2)}A`, midX, botY + 9);
 
       ctx.fillStyle = st.isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText('অ্যামিটার (শ্রেণিতে)', midX, botY + 34);
       ctx.restore();
 
@@ -472,14 +472,14 @@ function SimulationTab() {
       ctx.stroke();
 
       ctx.fillStyle = st.isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('বাল্ব', rightX, midY + bulbR + 15);
       ctx.restore();
 
       // Legend badge bottom-left
       ctx.save();
-      ctx.font = '500 10px "Hind Siliguri", sans-serif';
+      ctx.font = '500 10px "Noto Sans Bengali", sans-serif';
       ctx.fillStyle = st.isDark ? '#94a3b8' : '#475569';
       ctx.textAlign = 'left';
       ctx.fillText('নীল কণা: ইলেকট্রন প্রবাহ (e⁻)   •   লাল কণা: রোধকের কম্পনশীল পরমাণু', 14, height - 10);

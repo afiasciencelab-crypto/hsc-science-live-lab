@@ -255,7 +255,7 @@ function LorentzOrbitCanvas({ chargeSign, velocity, bField, isPlaying, resetKey,
 
       // Field label
       ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(`চৌম্বক ক্ষেত্র B = ${formatNum(bField, 1)} T (⊗ ভেতরের দিকে)`, fieldRight - 10, fieldTop + 16);
 
@@ -379,7 +379,7 @@ function LorentzOrbitCanvas({ chargeSign, velocity, bField, isPlaying, resetKey,
       // Legend bottom left
       ctx.textBaseline = 'alphabetic';
       ctx.textAlign = 'left';
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.fillText(
         chargeSign > 0 ? 'দিক: ঘড়ির কাঁটার বিপরীতে (+q)' : 'দিক: ঘড়ির কাঁটার দিকে (−q)',
@@ -650,7 +650,7 @@ function SolenoidCanvas({ currentI, turnsN, ironCore, isPlaying, isDark }) {
 
       if (ironCore) {
         ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-        ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+        ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('কাঁচা লোহার কোর সংযুক্ত (চৌম্বক ক্ষেত্র বিবর্ধিত)', cx, 18);
       }

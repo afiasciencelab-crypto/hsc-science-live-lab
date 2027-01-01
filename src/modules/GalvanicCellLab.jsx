@@ -235,7 +235,7 @@ function GalvanicCanvas({ anode, cathode, cAnode, cCathode, eCell, isDark }) {
         ctx.fill();
       }
       ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
-      ctx.font = '700 9px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 9px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('লবণ সেতু (KCl): ← Cl⁻ | K⁺ →', width * 0.5, sbTop - 16);
 
@@ -292,7 +292,7 @@ function GalvanicCanvas({ anode, cathode, cAnode, cCathode, eCell, isDark }) {
 
       // Anode & Cathode labels below beakers
       ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`অ্যানোড (−): ${st.anode.sym} | ${st.anode.ion}`, leftCx, bTop + bh + 18);
       ctx.fillText(`ক্যাথোড (+): ${st.cathode.ion} | ${st.cathode.sym}`, rightCx, bTop + bh + 18);
@@ -758,7 +758,7 @@ function PracticalTab() {
           ))}
           <line x1={padL} y1={padT} x2={padL} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
           <line x1={padL} y1={svgH - padB} x2={svgW - padR} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
-          <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Hind Siliguri, sans-serif">
+          <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Noto Sans Bengali, sans-serif">
             log Q = log₁₀([Zn²⁺] / [Cu²⁺])  — ঢাল = −0.0296 V
           </text>
           {sorted.length >= 2 && (

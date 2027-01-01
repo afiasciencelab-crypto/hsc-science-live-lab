@@ -193,7 +193,7 @@ export function Header({
     <header className="sticky top-0 z-30 border-b border-white/65 bg-white/75 shadow-[0_4px_24px_rgba(15,23,42,0.05)] backdrop-blur-xl dark:border-white/12 dark:bg-slate-900/70 dark:shadow-[0_6px_28px_rgba(0,0,0,0.4)]">
       <div
         className={`mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-2.5 sm:h-16 sm:gap-5 sm:px-5 lg:px-6 ${
-          hasActiveTopic ? 'h-12' : 'h-14'
+          hasActiveTopic ? 'h-12' : 'h-16'
         }`}
       >
         {/* Left: Hamburger + App Title */}
@@ -203,7 +203,7 @@ export function Header({
             onClick={onOpenMobileMenu}
             aria-label="মেনু খুলুন"
             className={`inline-flex shrink-0 items-center justify-center rounded-xl text-slate-800 transition-colors hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95 dark:text-slate-100 dark:hover:bg-white/10 lg:hidden ${
-              hasActiveTopic ? 'min-h-[38px] min-w-[38px]' : 'min-h-[44px] min-w-[44px]'
+              hasActiveTopic ? 'min-h-[38px] min-w-[38px]' : 'min-h-[42px] min-w-[42px]'
             }`}
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
@@ -225,9 +225,13 @@ export function Header({
               onGoHome();
               setIsDropdownOpen(false);
             }}
-            className="flex min-w-0 shrink items-center gap-2 rounded-xl py-1.5 pr-1 text-left transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:gap-2.5 sm:pr-2"
+            className="flex min-w-0 shrink items-center gap-2.5 rounded-xl py-1 pr-1 text-left transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 sm:gap-3 sm:pr-2"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200/80 bg-white shadow-sm">
+            <span
+              className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white p-0.5 shadow-sm transition-all ${
+                hasActiveTopic ? 'h-9 w-9' : 'h-11 w-11 sm:h-12 sm:w-12'
+              }`}
+            >
               <img
                 src="/afia_original_design_animation-1.gif"
                 alt="Afia Science Lab"
@@ -240,16 +244,21 @@ export function Header({
                   img.src =
                     'https://raw.githubusercontent.com/afiasciencelab-crypto/hsc-science-live-lab/main/public/afia_original_design_animation-1.gif';
                 }}
-                className="h-full w-full scale-[1.3] object-cover object-[50%_18%]"
+                className="h-full w-full object-contain"
               />
             </span>
             <span className="flex min-w-0 flex-col">
-              <span className="font-display truncate whitespace-nowrap text-[15px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-lg">
+              <span className="font-display truncate whitespace-nowrap text-[15.5px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-lg">
                 আফিয়া সায়েন্স ল্যাব
               </span>
-              <span className="hidden truncate whitespace-nowrap text-[11px] font-semibold leading-tight tracking-wide text-slate-700 dark:text-slate-200 sm:block">
-                পদার্থবিজ্ঞান ও রসায়নের ইন্টার‍্যাক্টিভ লাইভ ল্যাব
-              </span>
+              {!hasActiveTopic && (
+                <span className="truncate whitespace-nowrap text-[10.5px] font-medium leading-tight text-slate-600 dark:text-slate-300 sm:text-[11px] sm:font-semibold">
+                  <span className="sm:hidden">পদার্থ ও রসায়ন লাইভ ল্যাব</span>
+                  <span className="hidden sm:inline">
+                    পদার্থবিজ্ঞান ও রসায়নের ইন্টার‍্যাক্টিভ লাইভ ল্যাব
+                  </span>
+                </span>
+              )}
             </span>
           </button>
         </div>

@@ -334,7 +334,7 @@ function SuvatTrackCanvas({ values, isPlaying, resetTick, isDark }) {
 
         if (!vals) {
           ctx.fillStyle = dark ? '#94a3b8' : '#334155';
-          ctx.font = '700 12px "Hind Siliguri", sans-serif';
+          ctx.font = '700 12px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('সঠিক ৩টি মান প্রবেশ করালে গতির অ্যানিমেশন এখানে দেখা যাবে', w * 0.5, roadTop - 22);
@@ -379,7 +379,7 @@ function SuvatTrackCanvas({ values, isPlaying, resetTick, isDark }) {
         ctx.stroke();
 
         ctx.fillStyle = dark ? '#cbd5e1' : '#0f172a';
-        ctx.font = '700 10px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+        ctx.font = '700 10px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('০ m', sx, roadTop + roadH + 14);
         ctx.fillText(`${fmtBn(vals.s, 1)} m`, ex, roadTop + roadH + 14);
@@ -420,7 +420,7 @@ function SuvatTrackCanvas({ values, isPlaying, resetTick, isDark }) {
 
         // Top HUD readout
         ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
-        ctx.font = '700 11px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillText(
@@ -948,19 +948,19 @@ function MiniCurveSvg({ title, yLabel, color, values, fn, maxT, isDark }) {
 
         <path d={path} fill="none" stroke={color} strokeWidth={2.5} />
 
-        <text x={padL - 6} y={padT + 8} textAnchor="end" fontSize="9.5" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+        <text x={padL - 6} y={padT + 8} textAnchor="end" fontSize="9.5" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
           {fmtBn(maxY, 1)}
         </text>
-        <text x={padL - 6} y={h - padB} textAnchor="end" fontSize="9.5" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+        <text x={padL - 6} y={h - padB} textAnchor="end" fontSize="9.5" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
           {fmtBn(minY, 1)}
         </text>
-        <text x={padL} y={h - 12} textAnchor="start" fontSize="9.5" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+        <text x={padL} y={h - 12} textAnchor="start" fontSize="9.5" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
           ০ s
         </text>
-        <text x={w - padR} y={h - 12} textAnchor="end" fontSize="9.5" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+        <text x={w - padR} y={h - 12} textAnchor="end" fontSize="9.5" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
           {fmtBn(maxT, 1)} s
         </text>
-        <text x={11} y={padT + plotH * 0.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={labelCol} transform={`rotate(-90 11 ${padT + plotH * 0.5})`} fontFamily="Hind Siliguri, sans-serif">
+        <text x={11} y={padT + plotH * 0.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fill={labelCol} transform={`rotate(-90 11 ${padT + plotH * 0.5})`} fontFamily="Noto Sans Bengali, sans-serif">
           {yLabel}
         </text>
       </svg>

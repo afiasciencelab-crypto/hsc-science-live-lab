@@ -263,7 +263,7 @@ function AtomShellCanvas({ element, propId, isDark }) {
 
       // Top badge
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '700 11px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`Z = ${toBengaliNumber(el.z)} · ${el.name} (${el.sym})`, 12, 20);
 
@@ -653,19 +653,19 @@ function VseprCanvas({ molecule, autoRotate }) {
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 11.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 11.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`${mol.formula} · ${mol.hyb} · ${mol.angle}`, 20, 30);
 
       if (mol.lp > 0) {
         ctx.fillStyle = '#fde047';
-        ctx.font = '600 10.5px "Hind Siliguri", sans-serif';
+        ctx.font = '600 10.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(`মুক্তজোড়: ${toBengaliNumber(mol.lp)}টি (হলুদ লোব)`, width - 12, 30);
       }
 
       ctx.fillStyle = 'rgba(148,163,184,0.85)';
-      ctx.font = '500 10px "Hind Siliguri", sans-serif';
+      ctx.font = '500 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('টিপস: আঙুল বা মাউস দিয়ে ঘুরিয়ে ৩D আকৃতি দেখুন', width * 0.5, height - 10);
 
@@ -1357,7 +1357,7 @@ function PracticalTab() {
             <line x1={padL} y1={svgH - padB} x2={svgW - padR} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
 
             {/* Axis labels */}
-            <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Hind Siliguri, sans-serif">
+            <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Noto Sans Bengali, sans-serif">
               পারমাণবিক সংখ্যা (Z)
             </text>
 

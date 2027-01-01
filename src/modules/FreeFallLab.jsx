@@ -186,7 +186,7 @@ function drawForceArrow(ctx, x, y, lenPx, down, color, label, isDark) {
   ctx.fill();
 
   if (label) {
-    ctx.font = '700 9.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+    ctx.font = '700 9.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
     ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -311,7 +311,7 @@ function drawChamber({
   const ticks = 4;
   ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.32)' : 'rgba(100,116,139,0.35)';
   ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-  ctx.font = '600 9.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+  ctx.font = '600 9.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   for (let i = 0; i <= ticks; i += 1) {
@@ -350,7 +350,7 @@ function drawChamber({
 
   // Title & pressure readout inside top cap
   ctx.fillStyle = '#f8fafc';
-  ctx.font = `700 ${compact ? '10' : '11'}px "Hind Siliguri", sans-serif`;
+  ctx.font = `700 ${compact ? '10' : '11'}px "Noto Sans Bengali", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(title, x + w * 0.5, y + capH * 0.5 + 0.5);
@@ -445,7 +445,7 @@ function drawChamber({
   const ballTimeStr = state.ball.landTime !== null ? `${fmtBn(state.ball.landTime, 2)}s` : '—';
   const feathTimeStr = state.feather.landTime !== null ? `${fmtBn(state.feather.landTime, 2)}s` : '—';
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = `700 ${compact ? '9.2' : '10'}px "IBM Plex Mono", "Hind Siliguri", sans-serif`;
+  ctx.font = `700 ${compact ? '9.2' : '10'}px "IBM Plex Mono", "Noto Sans Bengali", sans-serif`;
   ctx.textAlign = 'center';
   ctx.fillText(`বল: ${ballTimeStr}  |  পালক: ${feathTimeStr}`, x + w * 0.5, y + h - capH * 0.5 + 0.5);
 
@@ -1211,7 +1211,7 @@ function FreeFallGraphSvg({ chartMode, height, g, rho, rows, isDark }) {
             return (
               <g key={f}>
                 <line x1={padL} x2={w - padR} y1={y} y2={y} stroke={f === 0 ? axisCol : gridCol} strokeWidth={f === 0 ? 1.5 : 1} />
-                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                   {fmtBn(v, 0)}
                 </text>
               </g>
@@ -1224,7 +1224,7 @@ function FreeFallGraphSvg({ chartMode, height, g, rho, rows, isDark }) {
             return (
               <g key={f}>
                 <line x1={x} x2={x} y1={padT} y2={h - padB} stroke={f === 0 ? axisCol : gridCol} strokeWidth={f === 0 ? 1.5 : 1} />
-                <text x={x} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+                <text x={x} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                   {fmtBn(t, 1)}
                 </text>
               </g>
@@ -1237,16 +1237,16 @@ function FreeFallGraphSvg({ chartMode, height, g, rho, rows, isDark }) {
           {/* Legend */}
           <rect x={padL + 10} y={padT + 8} width={150} height={38} rx={6} fill={isDark ? 'rgba(15,23,42,0.88)' : 'rgba(248,250,252,0.92)'} stroke={gridCol} />
           <line x1={padL + 18} x2={padL + 38} y1={padT + 20} y2={padT + 20} stroke={isDark ? '#38bdf8' : '#0284c7'} strokeWidth={2.5} />
-          <text x={padL + 44} y={padT + 23} fontSize="10" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">লোহার বল</text>
+          <text x={padL + 44} y={padT + 23} fontSize="10" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">লোহার বল</text>
           <line x1={padL + 18} x2={padL + 38} y1={padT + 35} y2={padT + 35} stroke="#f59e0b" strokeWidth={2.5} />
-          <text x={padL + 44} y={padT + 38} fontSize="10" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">
+          <text x={padL + 44} y={padT + 38} fontSize="10" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">
             {rho <= 0.001 ? 'পালক (একই রেখা!)' : 'পালক (প্রান্তিক বেগ)'}
           </text>
 
-          <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">
+          <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">
             সময় t (সেকেন্ড)
           </text>
-          <text x={15} y={padT + plotH * 0.5} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} transform={`rotate(-90 15 ${padT + plotH * 0.5})`} fontFamily="Hind Siliguri, sans-serif">
+          <text x={15} y={padT + plotH * 0.5} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} transform={`rotate(-90 15 ${padT + plotH * 0.5})`} fontFamily="Noto Sans Bengali, sans-serif">
             বেগ v (m/s)
           </text>
         </svg>
@@ -1271,7 +1271,7 @@ function FreeFallGraphSvg({ chartMode, height, g, rho, rows, isDark }) {
           return (
             <g key={f}>
               <line x1={padL} x2={w - padR} y1={y} y2={y} stroke={f === 0 ? axisCol : gridCol} strokeWidth={f === 0 ? 1.5 : 1} />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                 {fmtBn(val, 0)}
               </text>
             </g>
@@ -1284,7 +1284,7 @@ function FreeFallGraphSvg({ chartMode, height, g, rho, rows, isDark }) {
           return (
             <g key={f}>
               <line x1={x} x2={x} y1={padT} y2={h - padB} stroke={f === 0 ? axisCol : gridCol} strokeWidth={f === 0 ? 1.5 : 1} />
-              <text x={x} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+              <text x={x} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                 {fmtBn(val, 1)}
               </text>
             </g>
@@ -1315,10 +1315,10 @@ function FreeFallGraphSvg({ chartMode, height, g, rho, rows, isDark }) {
           />
         ))}
 
-        <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">
+        <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">
           সময়ের বর্গ t² (s²)
         </text>
-        <text x={15} y={padT + plotH * 0.5} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} transform={`rotate(-90 15 ${padT + plotH * 0.5})`} fontFamily="Hind Siliguri, sans-serif">
+        <text x={15} y={padT + plotH * 0.5} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} transform={`rotate(-90 15 ${padT + plotH * 0.5})`} fontFamily="Noto Sans Bengali, sans-serif">
           উচ্চতা h (m)
         </text>
       </svg>

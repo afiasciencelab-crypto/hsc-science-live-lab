@@ -641,7 +641,7 @@ function SimulationTab() {
       // Planet indicator chip inside top-left of pendulum canvas
       ctx.save();
       const chipText = `${planet.name} • g = ${formatNum(p.g, 2)}`;
-      ctx.font = `600 ${isCompact ? 10 : 11}px "Hind Siliguri", sans-serif`;
+      ctx.font = `600 ${isCompact ? 10 : 11}px "Noto Sans Bengali", sans-serif`;
       const chipW = ctx.measureText(chipText).width + 18;
       ctx.fillStyle = pal.panelBg;
       ctx.strokeStyle = pal.panelBorder;
@@ -666,7 +666,7 @@ function SimulationTab() {
 
       // Title
       ctx.fillStyle = pal.text;
-      ctx.font = `700 ${isCompact ? 11 : 12}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 11 : 12}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillText('যান্ত্রিক শক্তি (J)', energyPanelX + energyPanelW / 2, energyPanelY + 12);
@@ -712,12 +712,12 @@ function SimulationTab() {
 
         // Bar label below track
         ctx.fillStyle = bar.color;
-        ctx.font = `700 ${isCompact ? 11 : 12}px "Hind Siliguri", sans-serif`;
+        ctx.font = `700 ${isCompact ? 11 : 12}px "Noto Sans Bengali", sans-serif`;
         ctx.textBaseline = 'top';
         ctx.fillText(bar.label, cx, barAreaBottom + 8);
 
         ctx.fillStyle = pal.muted;
-        ctx.font = `500 ${isCompact ? 9 : 10}px "Hind Siliguri", sans-serif`;
+        ctx.font = `500 ${isCompact ? 9 : 10}px "Noto Sans Bengali", sans-serif`;
         ctx.fillText(bar.sub, cx, barAreaBottom + 24);
       });
       ctx.restore();

@@ -193,7 +193,7 @@ function ResolutionCanvas({ R, thetaDeg, onDrag, isDark }) {
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`R = ${R}, θ = ${thetaDeg}° (Rx: ${formatNum(rx, 1)}, Ry: ${formatNum(ry, 1)})`, 12, 18);
 
@@ -404,7 +404,7 @@ function LawnRollerCanvas({ actionMode, forceF, angleDeg, isDark }) {
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('আপাত ওজন মিটার (W = 200 N)', meterX + meterW * 0.5, meterY + 17);
 
@@ -487,7 +487,7 @@ function BoatTowingCanvas({ forceF, angleDeg, ropeLength, isDark }) {
       ctx.fillRect(0, 44, w, h - 44); // Water
 
       ctx.fillStyle = isDark ? '#86efac' : '#166534';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText('নদীর পাড় (লোক গুণ টানছে)', 12, 28);
 
       // Boat position on water
@@ -625,7 +625,7 @@ function BirdFlightCanvas({ wingAngleDeg, isDark }) {
       ctx.stroke();
 
       ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('পাখির ডানা ঝাপটানো ও লব্ধি প্রতিক্রিয়া বল (Lift & Thrust)', bx, h - 24);
 

@@ -1109,7 +1109,7 @@ function PracticalTab({ shots, setShots, targetPos }) {
               />
             ))}
 
-            <text x={w * 0.5} y={h - 10} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isDark ? '#cbd5e1' : '#334155'} fontFamily="Hind Siliguri, sans-serif">
+            <text x={w * 0.5} y={h - 10} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={isDark ? '#cbd5e1' : '#334155'} fontFamily="Noto Sans Bengali, sans-serif">
               আনুভূমিক পাল্লা X (মিটার)
             </text>
           </svg>

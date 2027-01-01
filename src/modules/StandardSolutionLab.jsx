@@ -230,7 +230,7 @@ function StandardFlaskCanvas({ solute, volumeMl, molarity, stage, isDark }) {
       }
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = '700 9.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 9.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('ডিজিটাল ব্যালেন্স', balCx, benchY + 18);
 
@@ -337,7 +337,7 @@ function StandardFlaskCanvas({ solute, volumeMl, molarity, stage, isDark }) {
           ctx.fill();
         }
         ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
-        ctx.font = '700 10px "Hind Siliguri", sans-serif';
+        ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
         ctx.fillText('ফানেল দিয়ে দ্রব ঢালা হচ্ছে…', flaskCx, neckTopY - 12);
       }
 
@@ -350,18 +350,18 @@ function StandardFlaskCanvas({ solute, volumeMl, molarity, stage, isDark }) {
         ctx.lineTo(flaskCx, neckTopY + 34);
         ctx.stroke();
         ctx.fillStyle = isDark ? '#7dd3fc' : '#0284c7';
-        ctx.font = '700 10px "Hind Siliguri", sans-serif';
+        ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
         ctx.fillText('পাতিত পানি যোগ হচ্ছে…', flaskCx, 18);
       }
 
       if (targetStage === 3 && s.fillProg >= 0.98) {
         ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
-        ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+        ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
         ctx.fillText('✓ প্রমাণ দ্রবণ প্রস্তুত (মেনিসকাস দাগে)', flaskCx, 18);
       }
 
       ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
-      ctx.font = '700 9.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 9.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('আয়তনমিতিক ফ্লাস্ক', flaskCx, benchY + 18);
 

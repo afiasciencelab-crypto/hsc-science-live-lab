@@ -82,7 +82,7 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 3, label = '', lx = 0, ly
 
   if (label) {
     ctx.fillStyle = textColor || color;
-    ctx.font = '700 11px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+    ctx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, (x1 + x2) * 0.5 + lx, (y1 + y2) * 0.5 + ly);
@@ -287,12 +287,12 @@ function DotProductCanvas({ magA, magB, thetaDeg, projMode, onDragA, onDragB, is
 
         if (Math.abs(projVal) > 1.0) {
           ctx.fillStyle = projTextColor;
-          ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(`B cos θ = ${fmtBn(projVal, 1)}`, (ox + foot.x) * 0.5, oy + 20);
         } else if (isZero) {
           ctx.fillStyle = projTextColor;
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('অভিক্ষেপ = ০ (লম্ব)', ox, oy + 20);
         }
@@ -347,7 +347,7 @@ function DotProductCanvas({ magA, magB, thetaDeg, projMode, onDragA, onDragB, is
         }
 
         ctx.fillStyle = isDark ? '#c4b5fd' : '#6d28d9';
-        ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+        ctx.font = '700 10.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         const labelX = (ox + foot.x) * 0.5 - uy * 16;
         const labelY = (oy + foot.y) * 0.5 + ux * 16;
@@ -364,7 +364,7 @@ function DotProductCanvas({ magA, magB, thetaDeg, projMode, onDragA, onDragB, is
         ctx.arc(ox, oy, arcR, -theta, 0, false);
         ctx.stroke();
         ctx.fillStyle = isDark ? '#fcd34d' : '#b45309';
-        ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+        ctx.font = '700 10.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(
@@ -421,7 +421,7 @@ function DotProductCanvas({ magA, magB, thetaDeg, projMode, onDragA, onDragB, is
 
       // Hint strip
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText('A বা B এর তীরের মাথা সরাসরি টেনে কোণ ও দৈর্ঘ্য বদলান', 12, 10);
@@ -436,7 +436,7 @@ function DotProductCanvas({ magA, magB, thetaDeg, projMode, onDragA, onDragB, is
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = isDark ? '#fcd34d' : '#92400e';
-        ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+        ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('পরস্পর লম্ব (⊥)', w - 65, 19);
@@ -601,7 +601,7 @@ function WorkTrackCanvas({ force, disp, thetaDeg, isPlaying, resetTick, isDark }
 
         // Mass label on block
         ctx.fillStyle = '#ffffff';
-        ctx.font = '700 12px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+        ctx.font = '700 12px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('বস্তু', blockX + blockW * 0.5, blockY + blockH * 0.5);
@@ -688,7 +688,7 @@ function WorkTrackCanvas({ force, disp, thetaDeg, isPlaying, resetTick, isDark }
           );
         } else if (isZeroWork) {
           ctx.fillStyle = workTextCol;
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText('F cos ৯০° = ০ (অকার্যকর)', centerX + 12, centerY - 10);
         }
@@ -717,7 +717,7 @@ function WorkTrackCanvas({ force, disp, thetaDeg, isPlaying, resetTick, isDark }
           ctx.arc(centerX, centerY, 22, -rad, 0, false);
           ctx.stroke();
           ctx.fillStyle = dark ? '#fcd34d' : '#b45309';
-          ctx.font = '700 10px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+          ctx.font = '700 10px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(
@@ -753,14 +753,14 @@ function WorkTrackCanvas({ force, disp, thetaDeg, isPlaying, resetTick, isDark }
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = workTextCol;
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(badgeText, w - 63, 22);
 
         // Vertical force hint top-left
         ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
-        ctx.font = '600 10.5px "Hind Siliguri", sans-serif';
+        ctx.font = '600 10.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillText(`উল্লম্ব উপাংশ: F sin θ = ${fmtBn(fSin, 1)} N`, 12, 12);
@@ -1658,7 +1658,7 @@ function CosineCurveSvg({ magA, magB, currentTheta, rows, isDark }) {
                 textAnchor="end"
                 fontSize="10.5"
                 fill={labelCol}
-                fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif"
+                fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif"
               >
                 {frac === 0 ? '০' : fmtBn(val, 0)}
               </text>
@@ -1687,7 +1687,7 @@ function CosineCurveSvg({ magA, magB, currentTheta, rows, isDark }) {
                 fontSize="10.5"
                 fill={deg === 90 ? (isDark ? '#fcd34d' : '#b45309') : labelCol}
                 fontWeight={deg === 90 ? '700' : '500'}
-                fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif"
+                fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif"
               >
                 {toBengaliNumber(deg)}°
               </text>
@@ -1731,7 +1731,7 @@ function CosineCurveSvg({ magA, magB, currentTheta, rows, isDark }) {
           fontSize="10"
           fontWeight="700"
           fill={isDark ? '#6ee7b7' : '#047857'}
-          fontFamily="Hind Siliguri, sans-serif"
+          fontFamily="Noto Sans Bengali, sans-serif"
         >
           ধনাত্মক (+)
         </text>
@@ -1741,7 +1741,7 @@ function CosineCurveSvg({ magA, magB, currentTheta, rows, isDark }) {
           fontSize="10"
           fontWeight="700"
           fill={isDark ? '#fda4af' : '#be123c'}
-          fontFamily="Hind Siliguri, sans-serif"
+          fontFamily="Noto Sans Bengali, sans-serif"
         >
           ঋণাত্মক (−)
         </text>
@@ -1754,7 +1754,7 @@ function CosineCurveSvg({ magA, magB, currentTheta, rows, isDark }) {
           fontSize="11"
           fontWeight="700"
           fill={labelCol}
-          fontFamily="Hind Siliguri, sans-serif"
+          fontFamily="Noto Sans Bengali, sans-serif"
         >
           মধ্যবর্তী কোণ θ (ডিগ্রি)
         </text>
@@ -1766,7 +1766,7 @@ function CosineCurveSvg({ magA, magB, currentTheta, rows, isDark }) {
           fontWeight="700"
           fill={labelCol}
           transform={`rotate(-90 14 ${padT + plotH * 0.5})`}
-          fontFamily="Hind Siliguri, sans-serif"
+          fontFamily="Noto Sans Bengali, sans-serif"
         >
           ডট গুণফল (A·B)
         </text>

@@ -274,7 +274,7 @@ function StandingWaveCanvas({ harmonic, frequencyHz, isPlaying, showEnvelope }) 
       ctx.arc(24, 23, 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = st.isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '600 11px "Hind Siliguri", sans-serif';
+      ctx.font = '600 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(`নিস্পন্দ (N): ${toBengaliNumber(n + 1)}`, 33, 23.5);
@@ -492,7 +492,7 @@ function DopplerCanvas({ sourceSpeed, baseFreq, isPlaying, resetSignal }) {
       ctx.stroke();
 
       ctx.fillStyle = st.isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('শ্রোতা', obsX, obsY + 62);
       ctx.restore();
@@ -541,7 +541,7 @@ function DopplerCanvas({ sourceSpeed, baseFreq, isPlaying, resetSignal }) {
       ctx.restore();
 
       // Label compressed front / stretched behind
-      ctx.font = '600 11px "Hind Siliguri", sans-serif';
+      ctx.font = '600 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       if (st.sourceSpeed > 15) {
         ctx.fillStyle = st.isDark ? '#fda4af' : '#be123c';
@@ -567,7 +567,7 @@ function DopplerCanvas({ sourceSpeed, baseFreq, isPlaying, resetSignal }) {
           : `অতিক্রম করছে: f₀ = ${toBengaliNumber(st.baseFreq)} Hz`;
 
       ctx.save();
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       const chipW = ctx.measureText(statusText).width + 20;
       ctx.fillStyle = st.isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.94)';
       ctx.strokeStyle = obsColor;

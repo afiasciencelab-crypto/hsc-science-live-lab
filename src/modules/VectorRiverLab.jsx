@@ -110,7 +110,7 @@ function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3, headLength = 12, l
   ctx.fill();
 
   if (label) {
-    ctx.font = '600 13px "IBM Plex Mono", "Hind Siliguri", monospace';
+    ctx.font = '600 13px "IBM Plex Mono", "Noto Sans Bengali", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, (x1 + x2) / 2 + labelOffset.x, (y1 + y2) / 2 + labelOffset.y);
@@ -324,7 +324,7 @@ function ParallelogramCanvas({ P, Q, alphaDeg, isDark }) {
     ctx.fillText('O', O.x - 8, O.y + 15);
 
     // Compact legend in top-left corner
-    ctx.font = '500 11.5px "Hind Siliguri", sans-serif';
+    ctx.font = '500 11.5px "Noto Sans Bengali", sans-serif';
     ctx.textAlign = 'left';
     const items = [
       { label: 'P ভেক্টর', color: palette.vecP },
@@ -478,7 +478,7 @@ function RiverBoatCanvas({ u, v, alphaDeg, isPlaying, resetSignal, onFinished, i
 
       // Bank labels
       ctx.fillStyle = palette.label;
-      ctx.font = '600 12px "Hind Siliguri", sans-serif';
+      ctx.font = '600 12px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText('ওপার (গন্তব্য তীর)', 14, bankH / 2);
@@ -528,7 +528,7 @@ function RiverBoatCanvas({ u, v, alphaDeg, isPlaying, resetSignal, onFinished, i
       ctx.restore();
 
       ctx.fillStyle = palette.muted;
-      ctx.font = '500 11px "Hind Siliguri", sans-serif';
+      ctx.font = '500 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('সোজা ওপার', startX, riverTop - 10);
 
@@ -623,7 +623,7 @@ function RiverBoatCanvas({ u, v, alphaDeg, isPlaying, resetSignal, onFinished, i
       ctx.fill();
 
       // Top-right legend
-      ctx.font = '600 11px "Hind Siliguri", sans-serif';
+      ctx.font = '600 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillStyle = palette.muted;
       ctx.fillText(

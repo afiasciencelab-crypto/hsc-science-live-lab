@@ -359,12 +359,12 @@ function VernierCanvas({ diameterCm, zeroErrorCm, isDark }) {
 
       // Circular label on left of top area
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = `700 ${isCompact ? 11 : 12.5}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 11 : 12.5}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'left';
       ctx.fillText('ভার্নিয়ার ক্যালিপার্স (VC = 0.01 cm)', 14, 24);
 
       ctx.fillStyle = dark ? '#94a3b8' : '#475569';
-      ctx.font = `500 ${isCompact ? 10 : 11}px "Hind Siliguri", sans-serif`;
+      ctx.font = `500 ${isCompact ? 10 : 11}px "Noto Sans Bengali", sans-serif`;
       ctx.fillText(
         `প্রধান স্কেল M = ${formatNum(reading.mainCm, 1)} cm  •  সমপাতন V = ${toBengaliNumber(reading.vernierV)}`,
         14,
@@ -375,7 +375,7 @@ function VernierCanvas({ diameterCm, zeroErrorCm, isDark }) {
       ctx.fillStyle = '#0284c7';
       ctx.fillRect(14, 54, 10, 4);
       ctx.fillStyle = dark ? '#bae6fd' : '#0369a1';
-      ctx.font = '600 9.5px "Hind Siliguri", sans-serif';
+      ctx.font = '600 9.5px "Noto Sans Bengali", sans-serif';
       ctx.fillText('ভার্নিয়ার ০ দাগ (M)', 28, 60);
 
       ctx.fillStyle = '#10b981';
@@ -497,7 +497,7 @@ function VernierCanvas({ diameterCm, zeroErrorCm, isDark }) {
 
       // Lens tag
       ctx.fillStyle = dark ? '#38bdf8' : '#0369a1';
-      ctx.font = '700 9px "Hind Siliguri", sans-serif';
+      ctx.font = '700 9px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('জুম লেন্স (৩.২×)', lensCx, lensCy + lensR + 12);
 
@@ -796,11 +796,11 @@ function ScrewGaugeCanvas({ thicknessMm, zeroErrorMm, isDark }) {
 
       // Header text
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = `700 ${isCompact ? 11 : 12.5}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 11 : 12.5}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'left';
       ctx.fillText('স্ক্রু-গজ (LC = 0.01 mm, পিচ = 1 mm)', 14, 24);
       ctx.fillStyle = dark ? '#94a3b8' : '#475569';
-      ctx.font = `500 ${isCompact ? 10 : 11}px "Hind Siliguri", sans-serif`;
+      ctx.font = `500 ${isCompact ? 10 : 11}px "Noto Sans Bengali", sans-serif`;
       ctx.fillText(
         `রৈখিক L = ${toBengaliNumber(reading.linearMm)} mm  •  বৃত্তাকার C = ${toBengaliNumber(reading.circularC)}`,
         14,
@@ -809,7 +809,7 @@ function ScrewGaugeCanvas({ thicknessMm, zeroErrorMm, isDark }) {
 
       // Footer note
       ctx.fillStyle = dark ? '#6ee7b7' : '#047857';
-      ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(`ব্যাস / বেধ = ${formatNum(st.animMm, 2)} mm`, width - 14, height - 14);
 

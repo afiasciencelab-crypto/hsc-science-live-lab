@@ -383,7 +383,7 @@ function WaveSimulationCanvas({
       ctx.stroke();
 
       // Axis Labels
-      ctx.font = '600 11px "Hind Siliguri", sans-serif';
+      ctx.font = '600 11px "Noto Sans Bengali", sans-serif';
       ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
       ctx.fillText('বিস্তার y', originX + 6, 22);
       ctx.textAlign = 'right';
@@ -667,7 +667,7 @@ function WaveSimulationCanvas({
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.font = '600 10px "Hind Siliguri", sans-serif';
+        ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
         ctx.fillStyle = dark ? '#fde68a' : '#92400e';
         ctx.textAlign = 'center';
         ctx.fillText('ফেজর', cx, midY + radius + 14);
@@ -721,7 +721,7 @@ function WaveSimulationCanvas({
         const gh = sh - padT - padB;
         const barW = Math.max(2, gw / bars.length - 1.5);
 
-        subCtx.font = '700 10px "Hind Siliguri", sans-serif';
+        subCtx.font = '700 10px "Noto Sans Bengali", sans-serif';
         subCtx.fillStyle = dark ? '#7dd3fc' : '#0369a1';
         subCtx.fillText('কম্পাঙ্ক বর্ণালি (FFT Spectrum, 0–12 Hz)', x0 + padL, 13);
 
@@ -754,7 +754,7 @@ function WaveSimulationCanvas({
         const rx = Math.max(30, panelW * 0.36);
         const ry = Math.max(22, sh * 0.33);
 
-        subCtx.font = '700 10px "Hind Siliguri", sans-serif';
+        subCtx.font = '700 10px "Noto Sans Bengali", sans-serif';
         subCtx.fillStyle = dark ? '#c4b5fd' : '#6d28d9';
         subCtx.fillText('দশা ক্ষেত্র (y বনাম dy/dt)', x0 + 12, 13);
 

@@ -198,7 +198,7 @@ function ContactProcessCanvas({ tempC, pressureAtm, catalystOn, isPlaying, isDar
       ctx.fill();
 
       ctx.fillStyle = isDark ? '#fde68a' : '#9a3412';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText('১. বার্নার', x1, topY + 16);
       ctx.font = '700 9px "IBM Plex Mono", sans-serif';
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
@@ -227,7 +227,7 @@ function ContactProcessCanvas({ tempC, pressureAtm, catalystOn, isPlaying, isDar
       }
 
       ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText('২. প্রভাবক চুল্লি', x2, topY + 16);
       ctx.font = '700 9px "IBM Plex Mono", sans-serif';
       ctx.fillStyle = catalystOn ? (isDark ? '#a7f3d0' : '#065f46') : '#ef4444';
@@ -261,7 +261,7 @@ function ContactProcessCanvas({ tempC, pressureAtm, catalystOn, isPlaying, isDar
       }
 
       ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText('৩. শোষণ স্তম্ভ', x3, topY + 16);
       ctx.font = '700 8.5px "IBM Plex Mono", sans-serif';
       ctx.fillStyle = isDark ? '#e0f2fe' : '#0c4a6e';
@@ -269,7 +269,7 @@ function ContactProcessCanvas({ tempC, pressureAtm, catalystOn, isPlaying, isDar
 
       // Optimal status footer
       ctx.textAlign = 'center';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       const isSweet = catalystOn && tempC >= 420 && tempC <= 480;
       ctx.fillStyle = isSweet
         ? isDark ? '#6ee7b7' : '#047857'
@@ -415,7 +415,7 @@ function UreaPlantCanvas({ ureaTemp, ureaPress, isPlaying, isDark }) {
 
       ctx.textAlign = 'center';
       ctx.fillStyle = isDark ? '#6ee7b7' : '#047857';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText('উচ্চ চাপ রিয়েক্টর', rCx, rCy - rH / 2 + 18);
       ctx.font = '700 8.5px "IBM Plex Mono", sans-serif';
       ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
@@ -456,7 +456,7 @@ function UreaPlantCanvas({ ureaTemp, ureaPress, isPlaying, isDark }) {
       }
 
       ctx.fillStyle = isDark ? '#a5b4fc' : '#4338ca';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText('প্রিলিং টাওয়ার', tCx, tTop + 16);
       ctx.font = '700 9px "IBM Plex Mono", sans-serif';
       ctx.fillStyle = isDark ? '#e2e8f0' : '#334155';
@@ -464,7 +464,7 @@ function UreaPlantCanvas({ ureaTemp, ureaPress, isPlaying, isDark }) {
 
       // Footer
       ctx.fillStyle = yieldPct >= 75 ? (isDark ? '#6ee7b7' : '#047857') : isDark ? '#fde68a' : '#b45309';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.fillText(
         `ইউরিয়া উৎপাদন হার: ${formatNum(yieldPct, 1)}%  (আদর্শ: ~190°C, 140 atm)`,
         w * 0.5,

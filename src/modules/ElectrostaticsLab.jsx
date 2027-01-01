@@ -287,7 +287,7 @@ function CoulombCanvas({ q1, q2, distance, onDistanceChange }) {
         // Bengali force label chip at top center
         const label = isAttract ? 'আকর্ষণ বল (বিপরীত চার্জ)' : 'বিকর্ষণ বল (সমধর্মী চার্জ)';
         ctx.save();
-        ctx.font = '700 12px "Hind Siliguri", sans-serif';
+        ctx.font = '700 12px "Noto Sans Bengali", sans-serif';
         const tw = ctx.measureText(label).width + 20;
         ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.94)';
         ctx.strokeStyle = fColor;
@@ -341,7 +341,7 @@ function CoulombCanvas({ q1, q2, distance, onDistanceChange }) {
         ctx.fillText(`${sign}${ch.q}`, ch.x, ch.y + 0.5);
 
         ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-        ctx.font = '600 11px "Hind Siliguri", sans-serif';
+        ctx.font = '600 11px "Noto Sans Bengali", sans-serif';
         ctx.textBaseline = 'alphabetic';
         ctx.fillText(`${name} (${sign}${ch.q} µC)`, ch.x, ch.y - radius - 8);
       };
@@ -351,7 +351,7 @@ function CoulombCanvas({ q1, q2, distance, onDistanceChange }) {
 
       // Drag hint bottom
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '500 10px "Hind Siliguri", sans-serif';
+      ctx.font = '500 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('টিপস: চার্জ দুটি অনুভূমিকভাবে টেনে (Drag) দূরত্ব r পরিবর্তন করতে পারেন', cx, height - 10);
     };
@@ -543,7 +543,7 @@ function CapacitorCanvas({ voltage, areaM2, distMm, dielectric }) {
       // Dielectric label badge
       ctx.save();
       const dLabel = `${dielectric.name} (k = ${toBengaliNumber(dielectric.k)})`;
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       const tw = ctx.measureText(dLabel).width + 18;
       ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.92)';
       ctx.strokeStyle = dielectric.border;

@@ -266,7 +266,7 @@ function EquilibriumCanvas({ simRef, isDark }) {
 
       // Vessel heading
       ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('বিক্রিয়া পাত্র (Reaction Vessel)', vesselX, vesselY - 6);
 
@@ -309,7 +309,7 @@ function EquilibriumCanvas({ simRef, isDark }) {
         ctx.fillStyle = '#d97706';
         ctx.fillRect(vesselX + 4, vesselY + vesselH - 12, vesselW - 8, 9);
         ctx.fillStyle = '#fef3c7';
-        ctx.font = '700 8.5px "Hind Siliguri", sans-serif';
+        ctx.font = '700 8.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`প্রভাবক সক্রিয়: ${rxn.catalystName}`, vesselX + vesselW / 2, vesselY + vesselH - 4.5);
       }
@@ -338,7 +338,7 @@ function EquilibriumCanvas({ simRef, isDark }) {
       ctx.beginPath();
       ctx.roundRect(vesselX + 6, chamberTop + 6, 134, 20, 5);
       ctx.fill();
-      ctx.font = '600 9.5px "Hind Siliguri", sans-serif';
+      ctx.font = '600 9.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillStyle = rxn.reactantColor;
       ctx.fillText(`● বিক্রিয়ক`, vesselX + 12, chamberTop + 19.5);
@@ -347,7 +347,7 @@ function EquilibriumCanvas({ simRef, isDark }) {
 
       // Right/Bottom Panel: Real-Time Concentration vs Time Chart
       ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('ঘনমাত্রা বনাম সময় (Concentration vs Time)', chartX, chartY - 6);
 
@@ -414,7 +414,7 @@ function EquilibriumCanvas({ simRef, isDark }) {
 
       // Chart legend & axis labels
       ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '600 9.5px "Hind Siliguri", sans-serif';
+      ctx.font = '600 9.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('সময় (t) →', chartX + cPadL + plotW * 0.5, chartY + chartH - 6);
 
@@ -426,7 +426,7 @@ function EquilibriumCanvas({ simRef, isDark }) {
 
       ctx.textAlign = 'left';
       ctx.fillStyle = rxn.reactantColor;
-      ctx.font = '700 9.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 9.5px "Noto Sans Bengali", sans-serif';
       ctx.fillText(`— ${rxn.reactantLabel}`, chartX + cPadL + 4, chartY + 12);
       ctx.textAlign = 'right';
       ctx.fillStyle = rxn.productColor;
@@ -1122,7 +1122,7 @@ function PracticalTab() {
           })}
           <line x1={padL} y1={padT} x2={padL} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
           <line x1={padL} y1={svgH - padB} x2={svgW - padR} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
-          <text x={(padL + svgW - padR) / 2} y={svgH - 10} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Hind Siliguri, sans-serif">
+          <text x={(padL + svgW - padR) / 2} y={svgH - 10} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Noto Sans Bengali, sans-serif">
             {curveMode === 'pressure' ? 'চাপ P (atm)' : 'তাপমাত্রা T (K)'}
           </text>
           {sorted.length >= 2 && (

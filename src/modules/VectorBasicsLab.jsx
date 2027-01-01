@@ -74,7 +74,7 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.8, label = '', dashed =
     const my = (y1 + y2) * 0.5;
     const nx = -Math.sin(ang) * 14;
     const ny = Math.cos(ang) * 14;
-    ctx.font = '700 11px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+    ctx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, mx + nx, my + ny);
@@ -322,7 +322,7 @@ function VectorSimulationCanvas({
           drawHandle(B, 'B', '#059669');
 
           ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
-          ctx.font = '700 11px "Hind Siliguri", sans-serif';
+          ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText('A ও B বিন্দু টেনে সরান', 12, 18);
         } else if (subMode === 'types') {
@@ -338,7 +338,7 @@ function VectorSimulationCanvas({
             ctx.arc(a1.x, a1.y, 7, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
-            ctx.font = '700 11px "Hind Siliguri", sans-serif';
+            ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
             ctx.fillText('শূন্য বিন্দু (মান ০)', a1.x + 12, a1.y + 4);
           } else {
             drawArrow(ctx, a1.x, a1.y, a2.x, a2.y, '#0ea5e9', 3.0, 'A');
@@ -355,7 +355,7 @@ function VectorSimulationCanvas({
           }
 
           ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
-          ctx.font = '700 11px "Hind Siliguri", sans-serif';
+          ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText(preset.title, 12, 18);
         } else {
@@ -390,7 +390,7 @@ function VectorSimulationCanvas({
           }
 
           ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
-          ctx.font = '700 11px "Hind Siliguri", sans-serif';
+          ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText(
             `${lawKind === 'triangle' ? 'ত্রিভুজ সূত্র' : 'বহুভুজ সূত্র'} — ধাপ ${toBengaliNumber(lawStep)}/৩`,
@@ -486,7 +486,7 @@ function VectorSimulationCanvas({
         ctx.fillText(`P(${px}, ${py}, ${pz})`, P.x + 12, P.y - 4);
 
         ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText('মাউস বা আঙুল টেনে ৩D অক্ষ ঘুরিয়ে দেখুন (360° Rotate)', 12, 18);
       }

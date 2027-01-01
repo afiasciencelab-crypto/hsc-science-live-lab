@@ -1439,7 +1439,7 @@ function PracticalTab({ mode, amp, omega, vertAmp }) {
               return (
                 <g key={f}>
                   <line x1={padL} x2={w - padR} y1={y} y2={y} stroke={gridCol} strokeWidth={1} />
-                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                     {fmtBn(val, 1)}
                   </text>
                 </g>
@@ -1448,7 +1448,7 @@ function PracticalTab({ mode, amp, omega, vertAmp }) {
             {[0, 0.25, 0.5, 0.75, 1].map((f) => {
               const tv = cycleLen * f;
               return (
-                <text key={f} x={xOf(tv)} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+                <text key={f} x={xOf(tv)} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                   {fmtBn(tv, 1)}s
                 </text>
               );
@@ -1459,7 +1459,7 @@ function PracticalTab({ mode, amp, omega, vertAmp }) {
             <text x={padL + 10} y={padT + 14} fontSize="10.5" fontWeight="700" fill="#10b981">— |v⃗| (m/s)</text>
             <text x={padL + 95} y={padT + 14} fontSize="10.5" fontWeight="700" fill="#f43f5e">-- |a⃗| (m/s²)</text>
 
-            <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">
+            <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">
               সময় t (সেকেন্ড)
             </text>
             <text
@@ -1470,7 +1470,7 @@ function PracticalTab({ mode, amp, omega, vertAmp }) {
               fontWeight="700"
               fill={labelCol}
               transform={`rotate(-90 15 ${padT + plotH * 0.5})`}
-              fontFamily="Hind Siliguri, sans-serif"
+              fontFamily="Noto Sans Bengali, sans-serif"
             >
               মান
             </text>

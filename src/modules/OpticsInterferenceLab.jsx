@@ -400,7 +400,7 @@ function SimulationTab() {
 
       // Top labels
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('উৎস', srcX - 10, 20);
       ctx.fillText('দ্বি-চিড় (a)', slitX, 20);

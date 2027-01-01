@@ -201,7 +201,7 @@ function LogicCircuitCanvas({ gate, inputA, inputB, outputY }) {
         ctx.fillText(String(val), inLeftX - 10, y);
 
         ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.fillText(label, inLeftX - 10, y - 24);
 
         ctx.fillStyle = active ? '#10b981' : isDark ? '#94a3b8' : '#64748b';
@@ -304,11 +304,11 @@ function LogicCircuitCanvas({ gate, inputA, inputB, outputY }) {
       ctx.fillText(String(outputY), ledX, midY + 0.5);
 
       ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.fillText('আউটপুট Y', ledX, midY - 30);
 
       ctx.fillStyle = outputY === 1 ? '#10b981' : isDark ? '#94a3b8' : '#64748b';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText(outputY === 1 ? 'LED চালু (5V)' : 'LED বন্ধ (0V)', ledX, midY + 32);
       ctx.restore();
     };

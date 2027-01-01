@@ -256,7 +256,7 @@ function RadioactiveDecayCanvas({ halfLife, isPlaying, resetKey, isDark, onSampl
       }
 
       // Top & bottom legends
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillStyle = isDark ? '#fcd34d' : '#b45309';
       ctx.fillText(`● অক্ষত পরমাণু: ${remaining}`, 14, 16);
@@ -265,7 +265,7 @@ function RadioactiveDecayCanvas({ halfLife, isPlaying, resetKey, isDark, onSampl
       ctx.fillText(`● ক্ষয়প্রাপ্ত (ডটার): ${TOTAL_NUCLEI - remaining}`, w - 14, 16);
 
       ctx.textAlign = 'center';
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.fillText(
         `অতিবাহিত সময় t = ${formatNum(s.elapsed, 1)} s  |  α (লাল) ও β (নীল) কণা নিঃসরণ`,
@@ -613,7 +613,7 @@ function FissionChainCanvas({ controlRods, triggerCount, resetKey, isDark, onSta
 
       // Top label
       ctx.fillStyle = rodsRef.current ? '#7dd3fc' : '#fcd34d';
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
         rodsRef.current

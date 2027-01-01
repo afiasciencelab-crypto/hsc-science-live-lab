@@ -244,7 +244,7 @@ function IsomerCanvas({ pairId, showMirror, isDark }) {
       ctx.restore();
 
       ctx.fillStyle = mirror || pid === 'optical' ? '#0284c7' : dark ? '#94a3b8' : '#64748b';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
         mirror || pid === 'optical' ? 'দর্পণ তল (Mirror)' : 'বনাম (VS)',
@@ -364,7 +364,7 @@ function IsomerCanvas({ pairId, showMirror, isDark }) {
 
       const pair = ISOMER_PAIRS.find((p) => p.id === pid) || ISOMER_PAIRS[0];
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 11.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(pair.left.name, lx, height - 18);
       ctx.fillText(pair.right.name, rx, height - 18);

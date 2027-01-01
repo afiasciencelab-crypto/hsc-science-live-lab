@@ -248,7 +248,7 @@ function BohrCanvas({ simStateRef, isDark }) {
       // Compact floating label
       ctx.shadowBlur = 0;
       ctx.rotate(-angle);
-      ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", monospace';
+      ctx.font = '700 10.5px "IBM Plex Mono", "Noto Sans Bengali", monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#f8fafc';
       ctx.fillText(labelText, 0, -16);
@@ -486,7 +486,7 @@ function BohrCanvas({ simStateRef, isDark }) {
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 10.5px "Hind Siliguri", "IBM Plex Mono", sans-serif';
+      ctx.font = '600 10.5px "Noto Sans Bengali", "IBM Plex Mono", sans-serif';
       ctx.textAlign = 'left';
       const curN = Math.round(st.currentShell);
       ctx.fillText(`কক্ষপথ: ${SHELL_LABELS[curN - 1]} (n=${toBengaliNumber(curN)})`, 18, 25.5);
@@ -1250,7 +1250,7 @@ function FlameTestCanvas({ selectedSalt, loopStage }) {
       ctx.fill();
 
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '700 11px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`${st.salt.salt} দ্রবণ`, dishX, dishY + 24);
       ctx.restore();
@@ -1398,7 +1398,7 @@ function FlameTestCanvas({ selectedSalt, loopStage }) {
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = st.stage === 'flame' ? st.salt.hex : '#e2e8f0';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       const statusText =
         st.stage === 'dipping'

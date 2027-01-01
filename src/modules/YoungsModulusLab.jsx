@@ -420,7 +420,7 @@ function WireElasticCanvas({ metal, massKg, radiusMm, isDark }) {
       ctx.stroke();
 
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = `700 ${isCompact ? 10 : 11.5}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 10 : 11.5}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText('আণবিক বন্ধন (Zoom)', insetX + insetW / 2, insetY + 18);
 
@@ -492,7 +492,7 @@ function WireElasticCanvas({ metal, massKg, radiusMm, isDark }) {
           : dark
             ? '#6ee7b7'
             : '#047857';
-      ctx.font = `700 ${isCompact ? 9.5 : 10.5}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 9.5 : 10.5}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText(
         p.isBroken
@@ -506,7 +506,7 @@ function WireElasticCanvas({ metal, massKg, radiusMm, isDark }) {
 
       // Left title
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = `700 ${isCompact ? 10.5 : 12}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 10.5 : 12}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'left';
       ctx.fillText(`আদি দৈর্ঘ্য L = ${INITIAL_LENGTH_M.toFixed(1)} m`, 12, height - 10);
 

@@ -390,7 +390,7 @@ function Gradient2DCanvas({ field, probe, onMoveProbe, showContours, showArrows 
       }
 
       // Peak & valley hints
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(255,255,255,0.94)';
       if (field.id === 'peakValley') {
@@ -442,7 +442,7 @@ function Gradient2DCanvas({ field, probe, onMoveProbe, showContours, showArrows 
         drawArrow2D(ctx, px, py, px + ux * arrowLen, py + uy * arrowLen, '#fef08a', 3.6);
 
         ctx.fillStyle = '#fef08a';
-        ctx.font = '800 12px "Hind Siliguri", sans-serif';
+        ctx.font = '800 12px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('∇φ', px + ux * (arrowLen + 14), py + uy * (arrowLen + 14) + 4);
       }
@@ -462,7 +462,7 @@ function Gradient2DCanvas({ field, probe, onMoveProbe, showContours, showArrows 
       ctx.roundRect?.(10, 10, 210, 24, 6);
       ctx.fill();
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('ট্যাপ বা ড্র্যাগ করে প্রোব সরান (∇φ ⊥ রেখা)', 18, 26);
 
@@ -993,7 +993,7 @@ function DivergenceCanvas({ divField, gaussCenter, gaussRadius, onMoveCenter, sp
       ctx.roundRect?.(10, 10, 224, 24, 6);
       ctx.fill();
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('বৃত্তটি টেনে সরান (সবুজ=বহির্মুখী, লাল=অন্তর্মুখী)', 17, 26);
 
@@ -1203,7 +1203,7 @@ function CurlCanvas({ curlField, wheelPos, onMoveWheel, isDark }) {
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = fld.color;
-        ctx.font = '800 13px "Hind Siliguri", sans-serif';
+        ctx.font = '800 13px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(curSample.curlZ > 0 ? '⊙' : '⊗', wx + 42, wy - 35);
@@ -1215,7 +1215,7 @@ function CurlCanvas({ curlField, wheelPos, onMoveWheel, isDark }) {
       ctx.roundRect?.(10, 10, 224, 24, 6);
       ctx.fill();
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillText('প্যাডেল চাকাটি টেনে ঘূর্ণন পরীক্ষা করুন', 18, 26);

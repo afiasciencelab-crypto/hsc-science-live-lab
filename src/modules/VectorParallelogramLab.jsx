@@ -159,7 +159,7 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
         ctx.fill();
 
         if (label) {
-          ctx.font = '700 11px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+          ctx.font = '700 11px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(label, (x1 + x2) * 0.5 - Math.sin(ang) * 14, (y1 + y2) * 0.5 + Math.cos(ang) * 14);
@@ -259,7 +259,7 @@ function ParallelogramCanvas({ P, Q, alphaDeg, mode, onDragQ, onDragP, isDark })
       drawKnob(qTip, '#059669');
 
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('P বা Q এর তীরের মাথা টেনে সরান', 10, 16);
 

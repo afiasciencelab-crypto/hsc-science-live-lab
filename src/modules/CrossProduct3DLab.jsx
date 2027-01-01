@@ -192,7 +192,7 @@ function updateTextSprite(sprite, text, colorHex, bgHex) {
   const { canvas, ctx, texture } = data;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  ctx.font = '700 42px "Hind Siliguri", system-ui, -apple-system, sans-serif';
+  ctx.font = '700 42px "Noto Sans Bengali", system-ui, -apple-system, sans-serif';
   const metrics = ctx.measureText(text);
   const padX = 24;
   const boxW = Math.min(canvas.width - 8, Math.max(76, metrics.width + padX * 2));

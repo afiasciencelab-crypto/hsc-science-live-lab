@@ -210,7 +210,7 @@ function GasLawsCanvas({ mode, P, T, V, isPlaying, isDark }) {
 
       // Title
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('গ্যাস সিলিন্ডার ও ৪০টি অণু', pad, 20);
 
@@ -337,7 +337,7 @@ function GasLawsCanvas({ mode, P, T, V, isPlaying, isDark }) {
 
       // Live V label under cylinder
       ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
-      ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
         `V = ${st.displayV.toFixed(1)} L  |  T = ${Math.round(st.T)} K`,
@@ -880,7 +880,7 @@ function PracticalTab() {
           ))}
           <line x1={padL} y1={padT} x2={padL} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
           <line x1={padL} y1={svgH - padB} x2={svgW - padR} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
-          <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Hind Siliguri, sans-serif">
+          <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Noto Sans Bengali, sans-serif">
             আয়তন V (L) — P বনাম V আয়তাকার পরাবৃত্ত
           </text>
           <polyline fill="none" stroke="#94a3b8" strokeWidth="1.8" strokeDasharray="4 4" points={curvePath} />

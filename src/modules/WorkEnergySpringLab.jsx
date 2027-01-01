@@ -77,7 +77,7 @@ function drawEnergyBars(ctx, x, y, w, h, bars, maxEnergy, dark) {
   ctx.stroke();
 
   ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-  ctx.font = '700 9.5px "Hind Siliguri", sans-serif';
+  ctx.font = '700 9.5px "Noto Sans Bengali", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('শক্তি বার (J)', x + w * 0.5, y + 14);
 
@@ -107,7 +107,7 @@ function drawEnergyBars(ctx, x, y, w, h, bars, maxEnergy, dark) {
     }
 
     ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
-    ctx.font = '700 8.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+    ctx.font = '700 8.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
     ctx.fillText(b.label, bx + barW * 0.5, barAreaBottom + 12);
   });
   ctx.restore();
@@ -344,7 +344,7 @@ function RollerCoasterCanvas({ startH, friction, isPlaying, resetKey, isDark, on
 
       // Velocity / Height pill inside bottom of canvas
       ctx.fillStyle = dark ? '#cbd5e1' : '#1e293b';
-      ctx.font = '700 10px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
         `h = ${hCur.toFixed(1)} m   •   v = ${Math.abs(st.v).toFixed(1)} m/s`,
@@ -574,7 +574,7 @@ function SpringMassCanvas({ massKg, kVal, stretchX, isPlaying, resetKey, isDark,
 
       // Header text
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = `700 ${isCompact ? 11 : 12.5}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 11 : 12.5}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'left';
       ctx.fillText('স্প্রিং-ভর স্পন্দন (হুকের সূত্র)', 14, 24);
       ctx.fillStyle = dark ? '#94a3b8' : '#475569';

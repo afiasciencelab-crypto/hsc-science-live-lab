@@ -1247,14 +1247,14 @@ function PracticalTab({ v0, radius, gVal }) {
               return (
                 <g key={val}>
                   <line x1={padL} x2={w - padR} y1={y} y2={y} stroke={val === 0 ? '#ef4444' : gridCol} strokeDasharray={val === 0 ? '5 4' : undefined} strokeWidth={val === 0 ? 1.8 : 1} />
-                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={val === 0 ? '#ef4444' : labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={val === 0 ? '#ef4444' : labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                     {fmtBn(val, 0)}g
                   </text>
                 </g>
               );
             })}
             {[0, 90, 180, 270, 360].map((d) => (
-              <text key={d} x={xOf(d)} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+              <text key={d} x={xOf(d)} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                 {toBengaliNumber(d)}°
               </text>
             ))}
@@ -1265,7 +1265,7 @@ function PracticalTab({ v0, radius, gVal }) {
             <text x={padL + 10} y={padT + 14} fontSize="10" fontWeight="700" fill="#0284c7">— বর্তমান v₀ = {fmtBn(v0, 1)} m/s</text>
             <text x={padL + 150} y={padT + 14} fontSize="10" fontWeight="700" fill="#f59e0b">-- সংকট রেখা (√৫gR)</text>
 
-            <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">
+            <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">
               লুপের কোণ θ (ডিগ্রি) — ১৮০° হলো শীর্ষ বিন্দু
             </text>
             <text
@@ -1276,7 +1276,7 @@ function PracticalTab({ v0, radius, gVal }) {
               fontWeight="700"
               fill={labelCol}
               transform={`rotate(-90 15 ${padT + plotH * 0.5})`}
-              fontFamily="Hind Siliguri, sans-serif"
+              fontFamily="Noto Sans Bengali, sans-serif"
             >
               বল N / mg
             </text>

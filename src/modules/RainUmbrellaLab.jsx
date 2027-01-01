@@ -93,7 +93,7 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, label = '', lxOff = 
   ctx.fill();
 
   if (label) {
-    ctx.font = '800 10.5px "Hind Siliguri", sans-serif';
+    ctx.font = '800 10.5px "Noto Sans Bengali", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = color;
@@ -450,7 +450,7 @@ function ModeACanvas({
         ctx.stroke();
 
         ctx.fillStyle = '#e2e8f0';
-        ctx.font = '700 9.5px "Hind Siliguri", sans-serif';
+        ctx.font = '700 9.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('ভেক্টর ত্রিভুজ (v_rm)', bx + bw / 2, by + 13);
 
@@ -468,7 +468,7 @@ function ModeACanvas({
         drawArrow(ctx, ox, oy, endX, vrTipY, '#fb7185', 2.4); // v_rm resultant
 
         ctx.fillStyle = '#fda4af';
-        ctx.font = '700 9px "Hind Siliguri", sans-serif';
+        ctx.font = '700 9px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(`θ=${fmtBn(idealAngleDeg, 0)}°`, bx + bw / 2, by + bh - 8);
       }
@@ -696,7 +696,7 @@ function ModeBCanvas({ vCar, vr, playing, isDark }) {
       ctx.restore();
 
       // Clear labels
-      ctx.font = '800 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '800 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fda4af';
       ctx.fillText('সামনের কাচ (বৃষ্টি আঘাত)', Math.min(w - 64, carX + 122), carY - 26);
@@ -898,7 +898,7 @@ function ModeCCanvas({ vAir, vCross, crabAngleDeg, isDark }) {
       ctx.roundRect?.(10, 10, Math.min(w - 20, 265), 24, 6);
       ctx.fill();
       ctx.fillStyle = aligned ? '#4ade80' : '#fde047';
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(
         aligned

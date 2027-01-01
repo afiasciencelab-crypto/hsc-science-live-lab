@@ -225,7 +225,7 @@ function LensRayCanvas({ lensType, u, f, isDark }) {
         ctx.fill();
 
         if (label) {
-          ctx.font = '700 10px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(label, x, dir < 0 ? y2 - 8 : y2 + 13);
         }
@@ -299,7 +299,7 @@ function LensRayCanvas({ lensType, u, f, isDark }) {
       // Image Arrow (solid blue if real, dashed purple if virtual)
       if (sol.atInfinity) {
         ctx.fillStyle = isDark ? '#fde68a' : '#b45309';
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('প্রতিবিম্ব অসীমে গঠিত হয়েছে (u = f)', cx, 22);
       } else {
@@ -320,7 +320,7 @@ function LensRayCanvas({ lensType, u, f, isDark }) {
           );
         } else {
           ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(
             `প্রতিবিম্ব ফ্রেমের বাইরে (v = ${formatNum(sol.v, 1)} cm)`,
@@ -332,7 +332,7 @@ function LensRayCanvas({ lensType, u, f, isDark }) {
 
       // Top label
       ctx.fillStyle = isDark ? '#7dd3fc' : '#0369a1';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(lensType === 'convex' ? 'উত্তল লেন্স (Convex)' : 'অবতল লেন্স (Concave)', 14, 20);
 
@@ -519,7 +519,7 @@ function PrismCanvas({ apexA, i1, mu, whiteLight, isDark }) {
         });
 
         ctx.fillStyle = '#e2e8f0';
-        ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+        ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText('সাদা আলো → বেনীআসহকলা (৭টি রঙ)', 14, 20);
       } else {
@@ -558,7 +558,7 @@ function PrismCanvas({ apexA, i1, mu, whiteLight, isDark }) {
             ctx.lineTo(P2.x + Math.cos(reflAng) * 90, P2.y + Math.sin(reflAng) * 90);
             ctx.stroke();
             ctx.fillStyle = '#f87171';
-            ctx.font = '700 11px "Hind Siliguri", sans-serif';
+            ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText('পূর্ণ অভ্যন্তরীণ প্রতিফলন (TIR) ঘটেছে!', w * 0.5, h - 10);
           } else {
@@ -581,13 +581,13 @@ function PrismCanvas({ apexA, i1, mu, whiteLight, isDark }) {
           }
         } else {
           ctx.fillStyle = '#f87171';
-          ctx.font = '700 11px "Hind Siliguri", sans-serif';
+          ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('রশ্মিটি প্রিজমের ভূমি দিয়ে বেরিয়ে যাচ্ছে', w * 0.5, h - 10);
         }
 
         ctx.fillStyle = darkTone ? '#7dd3fc' : '#0369a1';
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(`একবর্ণী রশ্মি (μ = ${formatNum(mu, 2)})`, 14, 20);
       }

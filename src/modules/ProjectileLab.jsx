@@ -301,7 +301,7 @@ function drawVectorArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.3, label = ''
   ctx.fill();
 
   if (label) {
-    ctx.font = '800 10.5px "Hind Siliguri", sans-serif';
+    ctx.font = '800 10.5px "Noto Sans Bengali", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = color;
@@ -525,7 +525,7 @@ function ProjectileCanvas({
         ctx.strokeStyle = palette.grid;
         ctx.fillStyle = palette.muted;
         ctx.lineWidth = 1;
-        ctx.font = '600 10px "Hind Siliguri", sans-serif';
+        ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         for (let xm = 0; xm <= maxXWorld; xm += xStep) {
@@ -565,7 +565,7 @@ function ProjectileCanvas({
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = palette.compTrail;
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(
             `পূরক কোণ ${fmtBn(compTheta, 0)}°`,
@@ -604,7 +604,7 @@ function ProjectileCanvas({
           });
           ctx.stroke();
           ctx.fillStyle = p.isDark ? '#fda4af' : '#be123c';
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(
             'বায়ুর বাধাসহ',
@@ -651,7 +651,7 @@ function ProjectileCanvas({
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = palette.text;
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(`টার্গেট ${fmtBn(p.targetX, 0)}m`, tx, groundY - 46);
         }
@@ -675,7 +675,7 @@ function ProjectileCanvas({
           ctx.arc(px, py, 4.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = p.isDark ? '#6ee7b7' : '#065f46';
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(`H=${fmtBn(phys.maxHeight, 1)}m`, px, Math.max(12, py - 10));
         }
@@ -761,7 +761,7 @@ function ProjectileCanvas({
 
         // Planet label
         ctx.fillStyle = palette.text;
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'top';
         ctx.fillText(`${p.planet.name} · g = ${fmtBn(p.planet.g, 2)} m/s²`, w - 12, 8);

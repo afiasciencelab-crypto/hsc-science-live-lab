@@ -200,7 +200,7 @@ function HygrometerDewCanvas({ tAir, rhPct, tCup, isDark }) {
       ctx.fillText(`${tempC.toFixed(1)}°`, cx, topY - 6);
 
       ctx.fillStyle = dark ? '#94a3b8' : '#475569';
-      ctx.font = '600 9px "Hind Siliguri", sans-serif';
+      ctx.font = '600 9px "Noto Sans Bengali", sans-serif';
       ctx.fillText(label, cx, bulbY + (wetWick ? 42 : 26));
     };
 
@@ -249,7 +249,7 @@ function HygrometerDewCanvas({ tAir, rhPct, tCup, isDark }) {
       ctx.stroke();
 
       ctx.fillStyle = dark ? '#e2e8f0' : '#78350f';
-      ctx.font = `700 ${isCompact ? 9.5 : 11}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 9.5 : 11}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText('হাইগ্রোমিটার (শুষ্ক-সিক্ত)', boardX + boardW / 2, boardY - 8);
 
@@ -292,7 +292,7 @@ function HygrometerDewCanvas({ tAir, rhPct, tCup, isDark }) {
       // ---- RIGHT HALF: Coolable Cup + Condensation Droplets ----
       const rightCx = midX + midX * 0.5;
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = `700 ${isCompact ? 9.5 : 11}px "Hind Siliguri", sans-serif`;
+      ctx.font = `700 ${isCompact ? 9.5 : 11}px "Noto Sans Bengali", sans-serif`;
       ctx.textAlign = 'center';
       ctx.fillText('শিশিরাঙ্ক পরীক্ষা পাত্র', rightCx, boardY - 8);
 
@@ -356,7 +356,7 @@ function HygrometerDewCanvas({ tAir, rhPct, tCup, isDark }) {
       ctx.textAlign = 'center';
       ctx.fillText(`${st.tCup.toFixed(1)}°C`, rightCx, cupY + cupH * 0.54);
 
-      ctx.font = '600 9px "Hind Siliguri", sans-serif';
+      ctx.font = '600 9px "Noto Sans Bengali", sans-serif';
       ctx.fillText(
         `শিশিরাঙ্ক θd = ${psy.dewPoint.toFixed(1)}°C`,
         rightCx,
@@ -397,7 +397,7 @@ function HygrometerDewCanvas({ tAir, rhPct, tCup, isDark }) {
       ctx.roundRect(rightCx - 70, cupY + cupH + 14, 140, 22, 8);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 9.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 9.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(statusText, rightCx, cupY + cupH + 28);
 

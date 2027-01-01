@@ -269,7 +269,7 @@ function TitrationCanvas({
 
       // Burette label
       ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 10px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('NaOH', burX + burW + 8, burTop + 20);
       ctx.fillStyle = dark ? '#94a3b8' : '#475569';
@@ -361,7 +361,7 @@ function TitrationCanvas({
         const ch = stacked ? height - cy - 12 : height - 52;
 
         ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
-        ctx.font = '700 11px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText('টাইট্রেশন বক্ররেখা (V_b বনাম pH)', cx, cy - 8);
 
@@ -442,7 +442,7 @@ function TitrationCanvas({
 
         // X axis label
         ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
-        ctx.font = '600 9.5px "Hind Siliguri", sans-serif';
+        ctx.font = '600 9.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('যোগকৃত NaOH আয়তন V_b (mL)', cx + pL + gw * 0.5, cy + ch - 7);
       }

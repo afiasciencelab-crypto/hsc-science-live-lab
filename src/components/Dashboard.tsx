@@ -208,7 +208,7 @@ function SubjectBrowserView({
             className="glass-pill inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-teal-900 hover:bg-white dark:text-teal-200 dark:hover:bg-slate-800"
           >
             <Table2 className="h-4 w-4 text-teal-600 dark:text-teal-300" aria-hidden="true" />
-            <span>পর্যায়বৃত্ত ধর্মের চারণি</span>
+            <span>পর্যায়বৃত্ত ধর্মের সারণি</span>
           </button>
         </div>
       )}
@@ -328,38 +328,9 @@ export function Dashboard({
     .filter((item): item is TopicWithContext => item !== null);
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* Sleek Compact Glassmorphism Welcome Header */}
-      <section className="glass-card flex flex-col gap-3 rounded-2xl px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:rounded-3xl sm:px-6 sm:py-4">
-        <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-white/80 bg-white p-1 shadow-md sm:h-24 sm:w-24">
-            <img
-              src="/afia_original_design_animation-1.gif"
-              alt="Afia Science Lab"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                const img = e.currentTarget;
-                if (img.dataset.fallbackApplied) return;
-                img.dataset.fallbackApplied = '1';
-                img.src =
-                  'https://raw.githubusercontent.com/afiasciencelab-crypto/hsc-science-live-lab/main/public/afia_original_design_animation-1.gif';
-              }}
-              className="h-full w-full object-contain"
-            />
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-              আফিয়া সায়েন্স ল্যাব
-            </h1>
-            <p className="mt-0.5 text-xs font-medium text-slate-700 dark:text-slate-200 sm:text-sm">
-              {studentName.trim()
-                ? `স্বাগতম, ${studentName.trim()} — বিজ্ঞান ল্যাব`
-                : 'পদার্থবিজ্ঞান ও রসায়নের ইন্টার‍্যাক্টিভ লাইভ ল্যাব'}
-            </p>
-          </div>
-        </div>
-
+    <div className="space-y-3 sm:space-y-4">
+      {/* Slim Progress & Streak Strip (brand title now lives solely in the top Header) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="glass-pill inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tabular-nums text-amber-900 dark:text-amber-200">
             <Flame className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
@@ -377,7 +348,13 @@ export function Dashboard({
             </span>
           </div>
         </div>
-      </section>
+
+        {studentName.trim() && (
+          <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            স্বাগতম, {studentName.trim()}
+          </p>
+        )}
+      </div>
 
       {/* Slim Collapsible Bookmarks Strip (only if bookmarks > 0) */}
       {bookmarkedTopicItems.length > 0 && (

@@ -306,16 +306,16 @@ function PhBeakerCanvas({ pH, indicatorId, isDark }) {
       const infoX = bx + bw + 14;
       if (width - infoX > 90) {
         ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
-        ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+        ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText('নির্দেশক বর্ণ:', infoX, liqTop + 14);
 
         ctx.fillStyle = ind.hex === '#f1f5f9' ? (dark ? '#e2e8f0' : '#475569') : ind.hex;
-        ctx.font = '700 11.5px "Hind Siliguri", sans-serif';
+        ctx.font = '700 11.5px "Noto Sans Bengali", sans-serif';
         ctx.fillText(ind.name, infoX, liqTop + 32);
 
         ctx.fillStyle = '#ef4444';
-        ctx.font = '600 10px "Hind Siliguri", sans-serif';
+        ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
         ctx.fillText(`● H⁺ (${targetHCount})`, infoX, liqTop + 62);
         ctx.fillStyle = '#3b82f6';
         ctx.fillText(`● OH⁻ (${st.ions.length - targetHCount})`, infoX, liqTop + 79);
@@ -323,7 +323,7 @@ function PhBeakerCanvas({ pH, indicatorId, isDark }) {
 
       // Top-left pH tag
       ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
-      ctx.font = '700 12px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+      ctx.font = '700 12px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`pH = ${st.pH.toFixed(2)}`, 14, 24);
       ctx.restore();
@@ -486,10 +486,10 @@ function BufferCompareCanvas({ waterPh, bufferPh, dropAnim, isDark }) {
 
       // Labels below beaker
       ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
-      ctx.font = '700 11.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11.5px "Noto Sans Bengali", sans-serif';
       ctx.fillText(title, cx, topY + bh + 18);
       ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
-      ctx.font = '500 10px "Hind Siliguri", sans-serif';
+      ctx.font = '500 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText(subtitle, cx, topY + bh + 33);
     };
 
@@ -550,7 +550,7 @@ function BufferCompareCanvas({ waterPh, bufferPh, dropAnim, isDark }) {
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = dark ? '#6ee7b7' : '#065f46';
-        ctx.font = '700 10.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+        ctx.font = '700 10.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(st.note, width * 0.5, 27);
       }
@@ -1194,7 +1194,7 @@ function PracticalTab() {
           })}
           <line x1={padL} y1={padT} x2={padL} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
           <line x1={padL} y1={svgH - padB} x2={svgW - padR} y2={svgH - padB} stroke="#64748b" strokeWidth="1.4" />
-          <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Hind Siliguri, sans-serif">
+          <text x={(padL + svgW - padR) / 2} y={svgH - 8} textAnchor="middle" fontSize="11" fill="#475569" fontFamily="Noto Sans Bengali, sans-serif">
             [লবণ] / [অম্ল] অনুপাত (লগ স্কেল)
           </text>
           {sorted.length >= 2 && (

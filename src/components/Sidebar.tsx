@@ -219,7 +219,7 @@ function SidebarContent({
               className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-teal-200/80 bg-teal-50/75 px-2.5 py-1.5 text-left text-xs font-bold text-teal-950 transition-colors hover:bg-teal-100/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 dark:border-teal-400/25 dark:bg-teal-500/15 dark:text-teal-100"
             >
               <Table2 className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" aria-hidden="true" />
-              <span className="leading-tight">পর্যায়বৃত্ত চারণি</span>
+              <span className="leading-tight">পর্যায়বৃত্ত সারণি</span>
             </button>
           </div>
         </div>

@@ -403,7 +403,7 @@ function SimulationTab() {
 
       // Plate labels
       ctx.fillStyle = st.isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('উৎস পাত', emitterX + 5, tubeY + tubeH - 8);
       ctx.fillText('সংগ্রাহক পাত', collectorX - 1, tubeY + tubeH - 8);
@@ -459,7 +459,7 @@ function SimulationTab() {
 
       // Subtle tube vacuum watermark
       ctx.fillStyle = st.isDark ? 'rgba(148,163,184,0.35)' : 'rgba(71,85,105,0.35)';
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('বায়ুশূন্য কোয়ার্টজ নল', width / 2, tubeY + 18);
 

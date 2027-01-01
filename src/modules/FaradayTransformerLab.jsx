@@ -396,7 +396,7 @@ function FaradayInductionCanvas({
       }
 
       // Lenz's law status caption below coil
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       if (Math.abs(s.smoothEmf) < 0.25) {
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
@@ -650,7 +650,7 @@ function TransformerCanvas({ vp, np, ns, isPlaying, isDark }) {
 
       // Center core label
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.fillText('AC ফ্লাক্স Φ(t)', cx, cy + 3);
 
       // Badge inside canvas bottom
@@ -664,7 +664,7 @@ function TransformerCanvas({ vp, np, ns, isPlaying, isDark }) {
         : isStepDown
           ? isDark ? '#fcd34d' : '#b45309'
           : isDark ? '#7dd3fc' : '#0369a1';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.fillText(badgeText, cx, h - 10);
 
       ctx.restore();

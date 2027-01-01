@@ -151,7 +151,7 @@ function RelationshipCanvas({ evaluation, currentX, isDark }) {
 
       if (pts.length < 2 || !xVar) {
         ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
-        ctx.font = '600 12px "Hind Siliguri", sans-serif';
+        ctx.font = '600 12px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('লেখচিত্র প্রদর্শনের জন্য পর্যাপ্ত ডেটা নেই।', w * 0.5, h * 0.5);
         ctx.restore();
@@ -245,7 +245,7 @@ function RelationshipCanvas({ evaluation, currentX, isDark }) {
 
       // Axis labels
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
         `${xVar.symbol} (${xVar.unit || 'মান'})`,

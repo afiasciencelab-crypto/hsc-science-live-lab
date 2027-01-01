@@ -373,7 +373,7 @@ function InclinedPlaneCanvas({ m, thetaDeg, mu, isPlaying, resetSignal, onSpeedU
 
       // Status text inside canvas top-left
       ctx.fillStyle = phys.isSliding ? palette.vecSin : palette.vecN;
-      ctx.font = '700 12.5px "Hind Siliguri", sans-serif';
+      ctx.font = '700 12.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(
         phys.isSliding
@@ -636,7 +636,7 @@ function RoadBankingCanvas({ v, r, thetaDeg, isDark }) {
 
     // Curve center label
     ctx.fillStyle = palette.muted;
-    ctx.font = '600 12px "Hind Siliguri", sans-serif';
+    ctx.font = '600 12px "Noto Sans Bengali", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('← বৃত্তাকার বাঁকের কেন্দ্র', 16, 24);
     ctx.textAlign = 'right';

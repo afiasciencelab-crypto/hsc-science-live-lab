@@ -356,7 +356,7 @@ function SimulationTab() {
 
       // Title
       ctx.fillStyle = st.isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 12px "Hind Siliguri", sans-serif';
+      ctx.font = '700 12px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('কার্নো সিলিন্ডার ও পিস্টন', cylZone.x + cylZone.w / 2, cylZone.y + 18);
 
@@ -423,7 +423,7 @@ function SimulationTab() {
       ctx.roundRect(cylX - 10, padY, cylW + 20, padH, 6);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(padLabel, cylX + cylW / 2, padY + padH / 2 + 0.5);
@@ -441,7 +441,7 @@ function SimulationTab() {
       }
 
       // Small corner side-hints for Hot Source & Cold Sink
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.textBaseline = 'alphabetic';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ef4444';
@@ -462,7 +462,7 @@ function SimulationTab() {
       ctx.stroke();
 
       ctx.fillStyle = st.isDark ? '#e2e8f0' : '#0f172a';
-      ctx.font = '700 12px "Hind Siliguri", sans-serif';
+      ctx.font = '700 12px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('P বনাম V কার্নো চক্র লেখচিত্র', graphZone.x + graphZone.w / 2, graphZone.y + 18);
 
@@ -513,7 +513,7 @@ function SimulationTab() {
       const centerPt = sampleCarnotState(c, 0.5);
       const centerBot = sampleCarnotState(c, 2.5);
       ctx.fillStyle = st.isDark ? '#6ee7b7' : '#047857';
-      ctx.font = '700 11px "Hind Siliguri", sans-serif';
+      ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
         `কাজ W = ${Math.round(c.W)} J`,
@@ -569,7 +569,7 @@ function SimulationTab() {
 
       // Axis labels
       ctx.fillStyle = st.isDark ? '#cbd5e1' : '#334155';
-      ctx.font = '600 10px "Hind Siliguri", sans-serif';
+      ctx.font = '600 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('আয়তন V (L)', pL + gw / 2, graphZone.y + graphZone.h - 10);
       ctx.save();

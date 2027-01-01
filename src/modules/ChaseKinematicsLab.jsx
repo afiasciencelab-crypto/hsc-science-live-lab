@@ -291,7 +291,7 @@ function drawVehicle(ctx, x, y, facingRight, color, type, sirenPhase, braking) {
 
 function drawSpeedPill(ctx, cx, cy, text, bg, border, textColor) {
   ctx.save();
-  ctx.font = '700 10px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+  ctx.font = '700 10px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
   const tw = ctx.measureText(text).width + 12;
   ctx.fillStyle = bg;
   ctx.strokeStyle = border;
@@ -469,7 +469,7 @@ function ChaseRoadCanvas({
         const tickCount = 5;
         ctx.fillStyle = p.isDark ? '#e2e8f0' : '#0f172a';
         ctx.strokeStyle = p.isDark ? 'rgba(226,232,240,0.45)' : 'rgba(15,23,42,0.35)';
-        ctx.font = '600 9.5px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+        ctx.font = '600 9.5px "IBM Plex Mono", "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         for (let i = 0; i <= tickCount; i += 1) {
@@ -624,7 +624,7 @@ function ChaseRoadCanvas({
           );
         } else {
           ctx.fillStyle = p.isDark ? '#cbd5e1' : '#334155';
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'top';
           ctx.fillText(`সময়: ${fmtBn(t, 2)} s`, 12, 10);
@@ -1273,7 +1273,7 @@ function ChaseXTGraphSvg({ d, ap, vt, sol, isDark }) {
           return (
             <g key={f}>
               <line x1={padL} x2={w - padR} y1={y} y2={y} stroke={f === 0 ? axisCol : gridCol} strokeWidth={f === 0 ? 1.5 : 1} />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                 {fmtBn(xv, 0)}
               </text>
             </g>
@@ -1286,7 +1286,7 @@ function ChaseXTGraphSvg({ d, ap, vt, sol, isDark }) {
           return (
             <g key={f}>
               <line x1={x} x2={x} y1={padT} y2={h - padB} stroke={f === 0 ? axisCol : gridCol} strokeWidth={f === 0 ? 1.5 : 1} />
-              <text x={x} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+              <text x={x} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                 {fmtBn(tv, 1)}
               </text>
             </g>
@@ -1307,7 +1307,7 @@ function ChaseXTGraphSvg({ d, ap, vt, sol, isDark }) {
               fontSize="10"
               fontWeight="700"
               fill={isDark ? '#6ee7b7' : '#047857'}
-              fontFamily="Hind Siliguri, sans-serif"
+              fontFamily="Noto Sans Bengali, sans-serif"
             >
               ({fmtBn(sol.tCatch, 1)}s, {fmtBn(sol.xCatch, 0)}m)
             </text>
@@ -1316,14 +1316,14 @@ function ChaseXTGraphSvg({ d, ap, vt, sol, isDark }) {
 
         <rect x={padL + 10} y={padT + 8} width={118} height={38} rx={6} fill={isDark ? 'rgba(15,23,42,0.88)' : 'rgba(248,250,252,0.92)'} stroke={gridCol} />
         <line x1={padL + 18} x2={padL + 36} y1={padT + 20} y2={padT + 20} stroke={isDark ? '#38bdf8' : '#0284c7'} strokeWidth={2.5} />
-        <text x={padL + 42} y={padT + 23} fontSize="10" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">পুলিশ (বক্ররেখা)</text>
+        <text x={padL + 42} y={padT + 23} fontSize="10" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">পুলিশ (বক্ররেখা)</text>
         <line x1={padL + 18} x2={padL + 36} y1={padT + 35} y2={padT + 35} stroke="#f59e0b" strokeWidth={2.5} />
-        <text x={padL + 42} y={padT + 38} fontSize="10" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">চোর (সরলরেখা)</text>
+        <text x={padL + 42} y={padT + 38} fontSize="10" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">চোর (সরলরেখা)</text>
 
-        <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">
+        <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">
           সময় t (সেকেন্ড)
         </text>
-        <text x={15} y={padT + plotH * 0.5} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} transform={`rotate(-90 15 ${padT + plotH * 0.5})`} fontFamily="Hind Siliguri, sans-serif">
+        <text x={15} y={padT + plotH * 0.5} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} transform={`rotate(-90 15 ${padT + plotH * 0.5})`} fontFamily="Noto Sans Bengali, sans-serif">
           অবস্থান x (মিটার)
         </text>
       </svg>

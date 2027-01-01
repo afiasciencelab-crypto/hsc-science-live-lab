@@ -104,7 +104,7 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.6, label = '', labelCol
   if (label) {
     const lx = x2 + Math.cos(ang) * 12;
     const ly = y2 + Math.sin(ang) * 12;
-    ctx.font = '800 11px "Hind Siliguri", sans-serif';
+    ctx.font = '800 11px "Noto Sans Bengali", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(15,23,42,0.78)';
@@ -416,7 +416,7 @@ function RiverCanvas({
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 10.5px "Hind Siliguri", sans-serif';
+      ctx.font = '800 10.5px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('A (সোজাসুজি)', ptA.x, Math.max(14, ptA.y - 16));
       ctx.fillText('O (ঘাট)', ptO.x, Math.min(height - 8, ptO.y + 22));
@@ -431,7 +431,7 @@ function RiverCanvas({
       ctx.lineTo(wxLine, riverBot - 4);
       ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.font = '700 10px "Hind Siliguri", sans-serif';
+      ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(`d=${fmtBn(p.d, 0)}m`, wxLine - 5, riverTop + riverH * 0.52);
       ctx.restore();
@@ -464,7 +464,7 @@ function RiverCanvas({
             ctx.lineTo(ptBX, riverTop - 4);
             ctx.stroke();
             ctx.fillStyle = '#fef2f2';
-            ctx.font = '700 10px "Hind Siliguri", sans-serif';
+            ctx.font = '700 10px "Noto Sans Bengali", sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(`x=${fmtBn(Math.abs(kin.drift), 0)}m`, (ptA.x + ptBX) / 2, riverTop - 9);
             ctx.restore();
@@ -554,7 +554,7 @@ function RiverCanvas({
           ctx.roundRect?.(width * 0.5 - 108, riverTop + 26, 216, 26, 8);
           ctx.fill();
           ctx.fillStyle = '#fff';
-          ctx.font = '700 11px "Hind Siliguri", sans-serif';
+          ctx.font = '700 11px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('α = ০° বা ১৮০° হলে ওপারে পৌঁছানো অসম্ভব!', width * 0.5, riverTop + 43);
         }
@@ -590,7 +590,7 @@ function RiverCanvas({
         }
         drawBoatHull(ctx, b1X, b1Y, -Math.PI / 2, '#38bdf8', '#0c4a6e', '#fef08a', 1);
         ctx.fillStyle = '#e0f2fe';
-        ctx.font = '800 10.5px "Hind Siliguri", sans-serif';
+        ctx.font = '800 10.5px "Noto Sans Bengali", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('১ (দ্রুততম)', b1X, b1Y - 19);
 
@@ -622,7 +622,7 @@ function RiverCanvas({
             0.9
           );
           ctx.fillStyle = '#ffedd5';
-          ctx.font = '800 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '800 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('২ (সোজাসুজি)', b2X, b2Y + 24);
         } else {
@@ -631,7 +631,7 @@ function RiverCanvas({
           ctx.roundRect?.(width * 0.5 - 125, riverTop + 26, 250, 26, 8);
           ctx.fill();
           ctx.fillStyle = '#fff';
-          ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+          ctx.font = '700 10.5px "Noto Sans Bengali", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('স্রোত বেশি (u ≥ v): নৌকা ২ সোজাসুজি যেতে পারবে না!', width * 0.5, riverTop + 43);
         }

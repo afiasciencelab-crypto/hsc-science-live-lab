@@ -75,7 +75,7 @@ function drawArrow2D(ctx, x1, y1, x2, y2, color, lineWidth = 2.6, label = '') {
   ctx.fill();
 
   if (label) {
-    ctx.font = 'bold 12px IBM Plex Mono, Hind Siliguri, sans-serif';
+    ctx.font = 'bold 12px IBM Plex Mono, Noto Sans Bengali, sans-serif';
     const nx = -Math.sin(ang) * 14;
     const ny = Math.cos(ang) * 14;
     ctx.textAlign = 'center';
@@ -448,7 +448,7 @@ function CircularMotionCanvas({
       ctx.stroke();
 
       ctx.fillStyle = st.wasReleased ? '#ea580c' : p.isDark ? '#38bdf8' : '#0369a1';
-      ctx.font = 'bold 11.5px Hind Siliguri, IBM Plex Mono, sans-serif';
+      ctx.font = 'bold 11.5px Noto Sans Bengali, IBM Plex Mono, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(
@@ -1010,7 +1010,7 @@ function PracticalTab({ radius, vInput, wInput }) {
               return (
                 <g key={f}>
                   <line x1={padL} x2={w - padR} y1={y} y2={y} stroke={gridCol} strokeWidth={1} />
-                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                     {fmtBn(val, 0)}
                   </text>
                 </g>
@@ -1019,7 +1019,7 @@ function PracticalTab({ radius, vInput, wInput }) {
             {[0, 0.25, 0.5, 0.75, 1].map((f) => {
               const xv = data.minX + (data.maxX - data.minX) * f;
               return (
-                <text key={f} x={xOf(xv)} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+                <text key={f} x={xOf(xv)} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                   {fmtBn(xv, 1)}
                 </text>
               );
@@ -1037,7 +1037,7 @@ function PracticalTab({ radius, vInput, wInput }) {
               </text>
             )}
 
-            <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">
+            <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">
               {graphMode === 'radius' ? 'ব্যাসার্ধ r (m)' : 'রৈখিক দ্রুতি v (m/s)'}
             </text>
             <text
@@ -1048,7 +1048,7 @@ function PracticalTab({ radius, vInput, wInput }) {
               fontWeight="700"
               fill={labelCol}
               transform={`rotate(-90 15 ${padT + plotH * 0.5})`}
-              fontFamily="Hind Siliguri, sans-serif"
+              fontFamily="Noto Sans Bengali, sans-serif"
             >
               ত্বরণ aᶜ (m/s²)
             </text>

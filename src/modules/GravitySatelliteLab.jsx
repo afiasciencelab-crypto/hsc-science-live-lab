@@ -552,7 +552,7 @@ function SimulationTab() {
 
       // Earth label
       ctx.fillStyle = 'rgba(248, 250, 252, 0.9)';
-      ctx.font = '600 11px "Hind Siliguri", sans-serif';
+      ctx.font = '600 11px "Noto Sans Bengali", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('পৃথিবী', cx, cy + earthPx + 15);
 
@@ -568,7 +568,7 @@ function SimulationTab() {
             ? 'কক্ষপথে সচল'
             : 'বিরতিতে'
           : 'উৎক্ষেপণের জন্য প্রস্তুত';
-      ctx.font = '600 11px "Hind Siliguri", sans-serif';
+      ctx.font = '600 11px "Noto Sans Bengali", sans-serif';
       const tw = ctx.measureText(statusText).width + 18;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';

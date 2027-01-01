@@ -929,14 +929,14 @@ function PracticalTab({ v0, betaDeg, thetaDeg, direction }) {
               return (
                 <g key={f}>
                   <line x1={padL} x2={w - padR} y1={y} y2={y} stroke={gridCol} strokeWidth={1} />
-                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+                  <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                     {fmtBn(rv, 0)}
                   </text>
                 </g>
               );
             })}
             {[15, 30, 45, 60, 75].map((d) => (
-              <text key={d} x={xOf(d)} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Hind Siliguri, sans-serif">
+              <text key={d} x={xOf(d)} y={h - padB + 16} textAnchor="middle" fontSize="10" fill={labelCol} fontFamily="IBM Plex Mono, Noto Sans Bengali, sans-serif">
                 {toBengaliNumber(d)}°
               </text>
             ))}
@@ -953,10 +953,10 @@ function PracticalTab({ v0, betaDeg, thetaDeg, direction }) {
             {/* Current angle dot */}
             <circle cx={xOf(thetaDeg)} cy={yOf(Math.max(0, phys.rangeSlope))} r={5.5} fill="#e11d48" stroke="#ffffff" strokeWidth={1.8} />
 
-            <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Hind Siliguri, sans-serif">
+            <text x={padL + plotW * 0.5} y={h - 6} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} fontFamily="Noto Sans Bengali, sans-serif">
               তলের সাথে নিক্ষেপণ কোণ θ (ডিগ্রি)
             </text>
-            <text x={15} y={padT + plotH * 0.5} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} transform={`rotate(-90 15 ${padT + plotH * 0.5})`} fontFamily="Hind Siliguri, sans-serif">
+            <text x={15} y={padT + plotH * 0.5} textAnchor="middle" fontSize="11" fontWeight="700" fill={labelCol} transform={`rotate(-90 15 ${padT + plotH * 0.5})`} fontFamily="Noto Sans Bengali, sans-serif">
               পাল্লা R (m)
             </text>
           </svg>

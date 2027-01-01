@@ -24,6 +24,20 @@ import { NewtonianLab } from './NewtonianLab';
 import { NuclearDecayLab } from './NuclearDecayLab';
 import { OhmsCircuitLab } from './OhmsCircuitLab';
 import { OpticsInterferenceLab } from './OpticsInterferenceLab';
+import {
+  OpticsExamHubLab,
+  OpticsEyeDefects3DLab,
+  OpticsInstruments3DLab,
+  OpticsRefraction3DLab,
+} from './optics/OpticsLabs';
+import { OpticsReflection3DLab } from './optics/OpticsReflection3DLab';
+import { OpticsRefractionProofs3DLab } from './optics/OpticsRefractionProofs3DLab';
+import { OpticsFermat3DLab } from './optics/OpticsFermat3DLab';
+import { OpticsPrismAnatomy3DLab } from './optics/OpticsPrismAnatomy3DLab';
+import { OpticsDispersion3DLab } from './optics/OpticsDispersion3DLab';
+import { OpticsDepthWindow3DLab } from './optics/OpticsDepthWindow3DLab';
+import { OpticsSphericalSurface3DLab } from './optics/OpticsSphericalSurface3DLab';
+import { OpticsThinLens3DLab } from './optics/OpticsThinLens3DLab';
 import { OrganicIsomerLab } from './OrganicIsomerLab';
 import { PendulumEnergyLab } from './PendulumEnergyLab';
 import { PeriodicTrendsLab } from './PeriodicTrendsLab';
@@ -98,6 +112,18 @@ export const customLabRegistry = {
   'lorentz-magnetic-force': MagnetismLorentzLab,
   'faradays-law-induction': FaradayTransformerLab,
   'prism-minimum-deviation': LensPrismLab,
+  'optics-reflection-laws': OpticsReflection3DLab,
+  'optics-refraction-proofs': OpticsRefractionProofs3DLab,
+  'optics-fermat-principle': OpticsFermat3DLab,
+  'optics-prism-anatomy': OpticsPrismAnatomy3DLab,
+  'optics-dispersion-cauchy': OpticsDispersion3DLab,
+  'optics-depth-fish-window': OpticsDepthWindow3DLab,
+  'snells-law-refraction': OpticsRefraction3DLab,
+  'optics-spherical-surface': OpticsSphericalSurface3DLab,
+  'thin-lens-equation': OpticsThinLens3DLab,
+  'optics-eye-defects': OpticsEyeDefects3DLab,
+  'optics-instruments': OpticsInstruments3DLab,
+  'optics-master-hub': OpticsExamHubLab,
   'radioactive-decay-law': NuclearDecayLab,
   'standard-solution-preparation': StandardSolutionLab,
   'vinegar-fermentation-reaction': AppliedChemistryLab,

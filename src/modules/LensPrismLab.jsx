@@ -15,6 +15,7 @@ import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { StickyCanvasShell } from '../components/StickyCanvasShell';
 import { toBengaliNumber } from '../data/subjects';
+import { Optics3DCanvas } from './optics/Optics3DCanvas';
 
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
@@ -493,7 +494,7 @@ function PrismCanvas({ apexA, i1, mu, whiteLight, isDark }) {
       if (whiteLight) {
         // Draw 7 rainbow rays fanning out across right face
         SPECTRUM_COLORS.forEach((band) => {
-          const effMu = Math.max(1.15, mu + band.deltaMu);
+          const effMu = Math.max(1.01, mu + band.deltaMu);
           const res = tracePrismRay(apexA, i1, effMu);
           if (res.tir) return;
 
@@ -549,8 +550,13 @@ function PrismCanvas({ apexA, i1, mu, whiteLight, isDark }) {
           ctx.stroke();
 
           if (res.tir) {
-            // Total internal reflection downward
-            const reflAng = nRightOut + Math.PI - res.r2;
+            // Exact 2D vector reflection off right face: r = d - 2(d·n)n
+            const dx = Math.cos(inAng);
+            const dy = Math.sin(inAng);
+            const nx = Math.cos(nRightOut);
+            const ny = Math.sin(nRightOut);
+            const dot = dx * nx + dy * ny;
+            const reflAng = Math.atan2(dy - 2 * dot * ny, dx - 2 * dot * nx);
             ctx.strokeStyle = '#ef4444';
             ctx.lineWidth = 2.4;
             ctx.beginPath();
@@ -615,6 +621,7 @@ function PrismCanvas({ apexA, i1, mu, whiteLight, isDark }) {
 
 function SimulationTab() {
   const isDark = useIsDarkMode();
+  const [viewDim, setViewDim] = useState('3d'); // '3d' | '2d'
   const [mode, setMode] = useState('lens'); // 'lens' | 'prism'
 
   // Lens controls
@@ -626,15 +633,17 @@ function SimulationTab() {
   const [apexA, setApexA] = useState(60);
   const [i1, setI1] = useState(48);
   const [mu, setMu] = useState(1.52);
+  const [muEnv, setMuEnv] = useState(1.0);
   const [whiteLight, setWhiteLight] = useState(true);
 
+  const effMu = mu / muEnv;
   const lensSol = useMemo(() => solveLens(u, f, lensType), [u, f, lensType]);
-  const prismSol = useMemo(() => tracePrismRay(apexA, i1, mu), [apexA, i1, mu]);
+  const prismSol = useMemo(() => tracePrismRay(apexA, i1, effMu), [apexA, i1, effMu]);
   const minDev = useMemo(() => {
-    const s = mu * Math.sin((apexA * 0.5) * DEG);
+    const s = effMu * Math.sin((apexA * 0.5) * DEG);
     if (s > 1) return null;
     return 2 * Math.asin(s) * RAD - apexA;
-  }, [apexA, mu]);
+  }, [apexA, effMu]);
 
   const lensReadouts = [
     {
@@ -682,8 +691,8 @@ function SimulationTab() {
       toneClass: 'text-sky-600 dark:text-sky-400',
     },
     {
-      label: 'প্রতিসরাঙ্ক (μ)',
-      value: formatNum(mu, 2),
+      label: muEnv > 1.01 ? 'আপেক্ষিক (μ_eff)' : 'প্রতিসরাঙ্ক (μ)',
+      value: formatNum(effMu, 2),
       toneClass: 'text-indigo-600 dark:text-indigo-400',
     },
   ];
@@ -727,11 +736,45 @@ function SimulationTab() {
         }
       />
 
+      {/* 3D / 2D Switch */}
+      <div className="flex items-center justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={() => setViewDim('3d')}
+          className={`rounded-lg px-3 py-1 text-[11px] font-bold transition-colors ${
+            viewDim === '3d'
+              ? 'bg-sky-600 text-white'
+              : 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+          }`}
+        >
+          3D ল্যাব
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewDim('2d')}
+          className={`rounded-lg px-3 py-1 text-[11px] font-bold transition-colors ${
+            viewDim === '2d'
+              ? 'bg-sky-600 text-white'
+              : 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+          }`}
+        >
+          2D ডায়াগ্রাম
+        </button>
+      </div>
+
       {/* Canvas + Readout pills */}
       <StickyCanvasShell title={mode === 'lens' ? 'লেন্স রশ্মিচিত্র' : 'প্রিজম ও আলোর বিচ্ছুরণ'}>
         {mode === 'lens' ? (
           <>
-            <LensRayCanvas lensType={lensType} u={u} f={f} isDark={isDark} />
+            {viewDim === '3d' ? (
+              <Optics3DCanvas
+                mode="lens"
+                title="3D লেন্স রশ্মিচিত্র"
+                params={{ lensType, f: f / 10, u: u / 10, muLens: 1.5, muMedium: 1.0, secondLens: false }}
+              />
+            ) : (
+              <LensRayCanvas lensType={lensType} u={u} f={f} isDark={isDark} />
+            )}
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {lensReadouts.map((item) => (
                 <div
@@ -755,7 +798,15 @@ function SimulationTab() {
           </>
         ) : (
           <>
-            <PrismCanvas apexA={apexA} i1={i1} mu={mu} whiteLight={whiteLight} isDark={isDark} />
+            {viewDim === '3d' ? (
+              <Optics3DCanvas
+                mode="prism"
+                title="3D প্রিজম ও বর্ণালি"
+                params={{ apexA, i1, mu, muEnv, whiteLight }}
+              />
+            ) : (
+              <PrismCanvas apexA={apexA} i1={i1} mu={effMu} whiteLight={whiteLight} isDark={isDark} />
+            )}
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
               {prismReadouts.map((item) => (
                 <div
@@ -930,6 +981,37 @@ function SimulationTab() {
                 />
               </label>
             </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <label className="block w-full space-y-1.5 sm:w-1/2">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <span>পারিপার্শ্বিক মাধ্যম (μ_env · তরল)</span>
+                  <span className="font-mono tabular-nums text-cyan-600 dark:text-cyan-400">
+                    {formatNum(muEnv, 2)}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={1.0}
+                  max={1.45}
+                  step={0.01}
+                  value={muEnv}
+                  onChange={(e) => setMuEnv(parseFloat(e.target.value))}
+                  className="h-2.5 w-full cursor-pointer accent-cyan-600"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => setMuEnv(muEnv > 1.1 ? 1.0 : 1.33)}
+                className={`min-h-[36px] rounded-xl border px-3 text-xs font-bold ${
+                  muEnv > 1.1
+                    ? 'border-cyan-500 bg-cyan-50 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-200'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/15 dark:bg-white/10 dark:text-slate-300'
+                }`}
+              >
+                {muEnv > 1.1 ? 'পানি থেকে তুলুন (μ=1.0)' : 'পানিতে ডোবান (μ=1.33)'}
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -948,7 +1030,7 @@ function DerivationTab() {
     {
       num: '২',
       title: 'লেন্স প্রস্তুতকারকের সূত্র',
-      desc: 'μ প্রতিসরাঙ্কের কাচ ও দুটি বক্রতলের ব্যাসার্ধ r₁, r₂ দিয়ে তৈরি পাতলা লেন্সের ফোকাস দূরত্ব ও ক্ষমতা (P) এই সূত্র দিয়ে নির্ণয় হয়।',
+      desc: 'μ প্রতিসরাঙ্কের কাচ ও দুটি বক্রতলের ব্যাসার্ধ r₁, r₂ দিয়ে তৈরি পাতলা লেন্সের ফোকাস দূরত্ব ও ক্ষমতা (P) এই সূত্র দিয়ে নির্ণয় হয়। μ_m প্রতিসরাঙ্কের তরলে ডোবালে (μ − 1) এর বদলে (μ_L / μ_m − 1) ব্যবহৃত হয়।',
       latex: '\\frac{1}{f} = (\\mu - 1)\\left(\\frac{1}{r_1} - \\frac{1}{r_2}\\right) | P = \\frac{1}{f\\text{ (m)}}',
     },
     {

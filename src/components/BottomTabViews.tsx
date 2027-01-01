@@ -40,6 +40,7 @@ import type { ChemistryRefTab } from './ChemistryReferenceModal';
 import { ProgressRing } from './ProgressRing';
 import { QUIZ_QUESTION_COUNT } from './QuickQuizModal';
 import { SubjectToolIcon } from './SubjectChapterIcons';
+import { KINEMATICS_MASTER_EXAM } from '../data/kinematicsMasteryData';
 
 const STUDY_MINUTES_KEY = 'afia-lab-study-minutes-';
 const DAILY_GOAL_KEY = 'afia-lab-study-goal';
@@ -183,6 +184,7 @@ const EXAMS_DATA = [
       },
     ],
   },
+  KINEMATICS_MASTER_EXAM,
   {
     id: 'exam-newtonian',
     title: 'নিউটনীয় বলবিদ্যা ও ঘর্ষণ',

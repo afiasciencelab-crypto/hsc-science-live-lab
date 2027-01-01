@@ -1,16 +1,22 @@
 import { AppliedChemistryLab } from './AppliedChemistryLab';
 import { BohrSpectrumLab } from './BohrSpectrumLab';
 import { CarnotThermoLab } from './CarnotThermoLab';
+import { ChaseKinematicsLab } from './ChaseKinematicsLab';
 import { CrossProduct3DLab } from './CrossProduct3DLab';
 import { DotProductLab } from './DotProductLab';
 import { ElectrostaticsLab } from './ElectrostaticsLab';
 import { EquilibriumLab } from './EquilibriumLab';
 import { FaradayTransformerLab } from './FaradayTransformerLab';
+import { FreeFallLab } from './FreeFallLab';
 import { GalvanicCellLab } from './GalvanicCellLab';
 import { GasLawsLab } from './GasLawsLab';
 import { GravitySatelliteLab } from './GravitySatelliteLab';
 import { HumidityDewPointLab } from './HumidityDewPointLab';
+import { InclinedProjectile3DLab } from './InclinedProjectile3DLab';
+import { IndoorDrone3DLab } from './IndoorDrone3DLab';
 import { IndustrialChemistryLab } from './IndustrialChemistryLab';
+import { KinematicsExamHubLab } from './KinematicsExamHubLab';
+import { KinematicsSuvatLab } from './KinematicsSuvatLab';
 import { LensPrismLab } from './LensPrismLab';
 import { LogicGateLab } from './LogicGateLab';
 import { MagnetismLorentzLab } from './MagnetismLorentzLab';
@@ -23,17 +29,20 @@ import { PendulumEnergyLab } from './PendulumEnergyLab';
 import { PeriodicTrendsLab } from './PeriodicTrendsLab';
 import { PhBufferLab } from './PhBufferLab';
 import { PhotoelectricLab } from './PhotoelectricLab';
+import { Projectile3DArenaLab } from './Projectile3DArenaLab';
 import { ProjectileLab } from './ProjectileLab';
 import { RainUmbrellaLab } from './RainUmbrellaLab';
 import { RiverBoatKinematicsLab } from './RiverBoatKinematicsLab';
 import { StandardSolutionLab } from './StandardSolutionLab';
 import { TitrationLab } from './TitrationLab';
+import { UniformCircularMotionLab } from './UniformCircularMotionLab';
 import { VectorBasicsLab } from './VectorBasicsLab';
 import { VectorCalculusLab } from './VectorCalculusLab';
 import { VectorParallelogramLab } from './VectorParallelogramLab';
 import { VectorPolygonLab } from './VectorPolygonLab';
 import { VectorResolutionLawnLab } from './VectorResolutionLawnLab';
 import { VernierScrewLab } from './VernierScrewLab';
+import { VerticalLoop3DLab } from './VerticalLoop3DLab';
 import { WaveDopplerLab } from './WaveDopplerLab';
 import { WaveMechanicsProLab } from './WaveMechanicsProLab';
 import { WorkEnergySpringLab } from './WorkEnergySpringLab';
@@ -53,7 +62,16 @@ export const customLabRegistry = {
   'vector-calculus-grad-div-curl': VectorCalculusLab,
   'river-boat-velocity': RiverBoatKinematicsLab,
   'rain-umbrella-relative-velocity': RainUmbrellaLab,
+  'equations-of-motion': KinematicsSuvatLab,
+  'free-fall-air-vacuum': FreeFallLab,
+  'chase-meeting-kinematics': ChaseKinematicsLab,
   'projectile-motion': ProjectileLab,
+  'projectile-3d-arena': Projectile3DArenaLab,
+  'inclined-projectile-3d': InclinedProjectile3DLab,
+  'indoor-drone-3d-kinematics': IndoorDrone3DLab,
+  'circular-centripetal-acceleration': UniformCircularMotionLab,
+  'vertical-loop-coaster-3d': VerticalLoop3DLab,
+  'kinematics-exam-hub': KinematicsExamHubLab,
   'banking-of-roads': NewtonianLab,
   'simple-pendulum': PendulumEnergyLab,
   'orbital-velocity-satellite': GravitySatelliteLab,

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Award,
   Car,
   ChevronDown,
   ChevronRight,
@@ -11,47 +12,60 @@ import {
   Play,
   Plus,
   ShieldCheck,
-  Target,
+  Sparkles,
   Trash2,
-  Trophy,
   Umbrella,
   Wind,
 } from 'lucide-react';
 import { FormulaRenderer } from '../components/FormulaRenderer';
 import { GuidedBanner, PracticalStepHeader } from '../components/GuidedBanner';
 import { StickyCanvasShell } from '../components/StickyCanvasShell';
+import { useProgress } from '../context/ProgressContext';
 import { toBengaliNumber } from '../data/subjects';
 
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
 
-function formatNum(value, decimals = 2) {
+function fmtBn(value, decimals = 1) {
+  if (!Number.isFinite(value)) return '০';
+  const clean = Math.abs(value) < 1e-6 ? 0 : value;
+  return toBengaliNumber(clean.toFixed(decimals));
+}
+
+function fmtLatex(value, decimals = 1) {
   if (!Number.isFinite(value)) return '0';
-  return Number(value.toFixed(decimals)).toString();
+  const clean = Math.abs(value) < 1e-6 ? 0 : value;
+  return clean.toFixed(decimals);
 }
 
 function useIsDarkMode() {
   const [isDark, setIsDark] = useState(
     () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
-
   useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
     const root = document.documentElement;
-    const observer = new MutationObserver(() => {
-      setIsDark(root.classList.contains('dark'));
-    });
+    const check = () => setIsDark(root.classList.contains('dark'));
+    check();
+    const observer = new MutationObserver(check);
     observer.observe(root, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
   }, []);
-
   return isDark;
 }
 
+/**
+ * Consistent right-handed sign convention:
+ *  +X = right (person running right vm > 0, wind blowing right vWind > 0)
+ *  +θ = umbrella tilted clockwise (to the right) from straight vertical
+ *  Incoming rain relative to person: relX = vWind - vm (negative means hitting front/right face)
+ *  Ideal umbrella tilt to face incoming rain: θ_ideal = atan2(vm - vWind, vr)
+ */
 function calcRainPhysics(vr, vm, vWind) {
   const relX = vWind - vm;
   const vrm = Math.hypot(vr, relX);
-  const idealAngleDeg = Math.atan2(relX, vr) * RAD;
-  return { vrm, idealAngleDeg };
+  const idealAngleDeg = Math.atan2(vm - vWind, vr) * RAD;
+  return { relX, vrm, idealAngleDeg };
 }
 
 function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, label = '', lxOff = 0, lyOff = 0) {
@@ -60,7 +74,7 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, label = '', lxOff = 
   const len = Math.hypot(dx, dy);
   if (len < 3) return;
   const ang = Math.atan2(dy, dx);
-  const head = Math.min(9, Math.max(6, len * 0.24));
+  const head = Math.min(9.5, Math.max(5.5, len * 0.25));
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
@@ -79,7 +93,7 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, label = '', lxOff = 
   ctx.fill();
 
   if (label) {
-    ctx.font = '700 10px "IBM Plex Mono", "Hind Siliguri", sans-serif';
+    ctx.font = '800 10.5px "Hind Siliguri", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = color;
@@ -89,114 +103,151 @@ function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, label = '', lxOff = 
 }
 
 /* ========================================================
-   MODE A: Rain & Umbrella with Wind
+   MODE A: Rain & Umbrella with Wind (Fixed Sign + Vector Diagram)
    ======================================================== */
-function ModeACanvas({ vr, vm, vWind, umbrellaAngleDeg, playing, isProtected, isDark }) {
+function ModeACanvas({
+  vr,
+  vm,
+  vWind,
+  umbrellaAngleDeg,
+  showVectors,
+  playing,
+  isProtected,
+  isDark,
+}) {
   const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
-  const stateRef = useRef({
-    drops: [],
-    splashes: [],
-    roadOffset: 0,
-    walkPhase: 0,
-    lastTs: 0,
+  const propsRef = useRef({
+    vr,
+    vm,
+    vWind,
+    umbrellaAngleDeg,
+    showVectors,
+    playing,
+    isProtected,
+    isDark,
   });
+  propsRef.current = {
+    vr,
+    vm,
+    vWind,
+    umbrellaAngleDeg,
+    showVectors,
+    playing,
+    isProtected,
+    isDark,
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrapper = wrapperRef.current;
     if (!canvas || !wrapper) return undefined;
 
-    if (stateRef.current.drops.length === 0) {
-      stateRef.current.drops = Array.from({ length: 90 }, () => ({
-        x: Math.random() * 700,
-        y: Math.random() * 320,
-        len: 12 + Math.random() * 10,
-      }));
-    }
-
+    const drops = Array.from({ length: 95 }, () => ({
+      x: Math.random() * 720,
+      y: Math.random() * 320,
+      len: 12 + Math.random() * 10,
+      dx: 0,
+      dy: 14,
+    }));
+    let splashes = [];
+    let roadOffset = 0;
+    let walkPhase = 0;
     let rafId = 0;
+    let lastTs = 0;
+    let w = 320;
+    let h = 240;
 
-    const renderFrame = (ts) => {
+    const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(190, Math.round(rect.height));
-
+      w = Math.max(260, Math.round(rect.width || 320));
+      h = Math.max(205, Math.round(rect.height || 240));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
       }
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
+    };
+    resize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+    ro?.observe(wrapper);
+    window.addEventListener('resize', resize);
 
-      const lastTs = stateRef.current.lastTs || ts;
-      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-      stateRef.current.lastTs = ts;
+    const render = (ts) => {
+      const p = propsRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dt = Math.min(0.05, Math.max(0, lastTs ? (ts - lastTs) / 1000 : 0.016));
+      lastTs = ts;
 
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
 
-      const roadY = h - Math.min(42, Math.round(h * 0.18));
-      const personX = w * 0.45;
-      const personFootY = roadY;
-      const shoulderY = personFootY - 46;
-      const headY = personFootY - 64;
-      const handX = personX + (vm >= 0 ? 10 : -10);
+      const roadY = h - Math.min(44, Math.max(36, Math.round(h * 0.17)));
+      const personX = w * 0.42;
+      const shoulderY = roadY - 46;
+      const headY = roadY - 64;
+      const handX = personX + (p.vm >= 0 ? 10 : -10);
       const handY = shoulderY + 4;
-      const relX = vWind - vm;
-      const idealRad = Math.atan2(relX, vr);
-      const umbRad = umbrellaAngleDeg * DEG;
 
-      if (playing) {
-        stateRef.current.roadOffset = (stateRef.current.roadOffset - vm * dt * 11) % 64;
-        stateRef.current.walkPhase += dt * Math.abs(vm) * 0.9;
+      // TRUE relative rain velocity in canvas coordinates (Y down!)
+      const { relX, idealAngleDeg } = calcRainPhysics(p.vr, p.vm, p.vWind);
+      const vxRain = relX * 22; // -X when running right with no wind (hits front face!)
+      const vyRain = p.vr * 25; // +Y downward
+      const vMag = Math.hypot(vxRain, vyRain) || 1;
+      const idealRad = idealAngleDeg * DEG;
+      const umbRad = p.umbrellaAngleDeg * DEG;
 
-        const vxRain = (-relX) * 22;
-        const vyRain = vr * 26;
-        const vMag = Math.hypot(vxRain, vyRain) || 1;
+      if (p.playing) {
+        roadOffset = (roadOffset - p.vm * dt * 12) % 64;
+        walkPhase += dt * Math.abs(p.vm) * 0.95;
 
-        for (const drop of stateRef.current.drops) {
+        for (const drop of drops) {
           drop.x += vxRain * dt;
           drop.y += vyRain * dt;
 
+          // Splash on person when unprotected
           if (
-            !isProtected &&
+            !p.isProtected &&
             Math.abs(drop.x - personX) < 16 &&
             drop.y > headY - 4 &&
-            drop.y < personFootY - 4 &&
+            drop.y < roadY - 4 &&
             Math.random() < 0.25
           ) {
-            stateRef.current.splashes.push({
+            splashes.push({
               x: drop.x,
               y: drop.y,
-              vx: (Math.random() - 0.5) * 55,
-              vy: -25 - Math.random() * 35,
+              vx: (Math.random() - 0.5) * 58,
+              vy: -28 - Math.random() * 34,
               life: 0.35,
             });
             drop.y = -Math.random() * 30;
-            drop.x = Math.random() * (w + 180) - 90;
+            drop.x = Math.random() * (w + 220) - 110;
             continue;
           }
 
           if (drop.y > roadY + 2) {
             drop.y = -Math.random() * 35;
-            drop.x = Math.random() * (w + 220) - 110;
-          } else if (drop.x < -120) {
-            drop.x = w + Math.random() * 80;
-          } else if (drop.x > w + 120) {
-            drop.x = -Math.random() * 80;
+            drop.x = Math.random() * (w + 260) - 130;
+          } else if (drop.x < -140) {
+            drop.x = w + Math.random() * 90;
+          } else if (drop.x > w + 140) {
+            drop.x = -Math.random() * 90;
           }
           drop.dx = (vxRain / vMag) * drop.len;
           drop.dy = (vyRain / vMag) * drop.len;
         }
 
-        stateRef.current.splashes = stateRef.current.splashes
+        splashes = splashes
           .map((sp) => ({
             ...sp,
             x: sp.x + sp.vx * dt,
             y: sp.y + sp.vy * dt,
-            vy: sp.vy + 140 * dt,
+            vy: sp.vy + 145 * dt,
             life: sp.life - dt,
           }))
           .filter((sp) => sp.life > 0);
@@ -205,25 +256,33 @@ function ModeACanvas({ vr, vm, vWind, umbrellaAngleDeg, playing, isProtected, is
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Sky
+      // Moody rainy sky
       const sky = ctx.createLinearGradient(0, 0, 0, roadY);
-      if (isDark) {
-        sky.addColorStop(0, '#0f172a');
+      if (p.isDark) {
+        sky.addColorStop(0, '#091020');
         sky.addColorStop(1, '#1e293b');
       } else {
-        sky.addColorStop(0, '#64748b');
+        sky.addColorStop(0, '#475569');
         sky.addColorStop(1, '#cbd5e1');
       }
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, roadY);
 
-      // Road
-      ctx.fillStyle = isDark ? '#1e293b' : '#334155';
-      ctx.fillRect(0, roadY, w, h - roadY);
-      ctx.fillStyle = isDark ? '#475569' : '#94a3b8';
-      ctx.fillRect(0, roadY, w, 3);
+      // Subtle rain cloud silhouettes along top edge
+      ctx.fillStyle = p.isDark ? 'rgba(30,41,59,0.7)' : 'rgba(100,116,139,0.45)';
+      for (let cx = 20; cx < w + 60; cx += 90) {
+        ctx.beginPath();
+        ctx.arc(cx, 6, 36, 0, Math.PI * 2);
+        ctx.arc(cx + 34, 2, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      const markOffset = ((stateRef.current.roadOffset % 64) + 64) % 64;
+      // Road & lane dashes
+      ctx.fillStyle = p.isDark ? '#1e293b' : '#334155';
+      ctx.fillRect(0, roadY, w, h - roadY);
+      ctx.fillStyle = p.isDark ? '#475569' : '#94a3b8';
+      ctx.fillRect(0, roadY, w, 3);
+      const markOffset = ((roadOffset % 64) + 64) % 64;
       ctx.fillStyle = '#fde047';
       for (let mx = -64 + markOffset; mx < w + 64; mx += 64) {
         ctx.fillRect(mx, roadY + 18, 30, 3.5);
@@ -231,76 +290,109 @@ function ModeACanvas({ vr, vm, vWind, umbrellaAngleDeg, playing, isProtected, is
 
       // Rain streaks
       ctx.save();
-      ctx.strokeStyle = isDark ? 'rgba(125,211,252,0.7)' : 'rgba(14,116,144,0.65)';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = p.isDark ? 'rgba(125,211,252,0.72)' : 'rgba(14,116,144,0.68)';
+      ctx.lineWidth = 1.6;
       ctx.lineCap = 'round';
-      for (const drop of stateRef.current.drops) {
-        const dx = drop.dx ?? -Math.sin(idealRad) * drop.len;
-        const dy = drop.dy ?? Math.cos(idealRad) * drop.len;
+      for (const drop of drops) {
         ctx.beginPath();
         ctx.moveTo(drop.x, drop.y);
-        ctx.lineTo(drop.x + dx, drop.y + dy);
+        ctx.lineTo(drop.x + drop.dx, drop.y + drop.dy);
         ctx.stroke();
       }
       ctx.restore();
 
-      // Umbrella & shield
-      const umbPivotX = handX;
-      const umbPivotY = handY;
+      // Ghost dashed reference line showing exact ideal tilt angle
       ctx.save();
-      ctx.translate(umbPivotX, umbPivotY);
-      ctx.rotate(umbRad);
-      if (isProtected) {
-        const glow = ctx.createRadialGradient(0, -40, 12, 0, -40, 56);
-        glow.addColorStop(0, 'rgba(16,185,129,0.3)');
-        glow.addColorStop(1, 'rgba(16,185,129,0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(0, -30, 56, Math.PI, 0, false);
-        ctx.fill();
-      }
-      ctx.strokeStyle = isDark ? '#e2e8f0' : '#0f172a';
-      ctx.lineWidth = 2.6;
+      ctx.translate(handX, handY);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(0, 6);
-      ctx.lineTo(0, -46);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -68);
       ctx.stroke();
-      ctx.fillStyle = isProtected ? '#10b981' : '#ef4444';
-      ctx.strokeStyle = isProtected ? '#047857' : '#991b1b';
-      ctx.lineWidth = 1.8;
+
+      ctx.strokeStyle = 'rgba(52,211,153,0.78)';
       ctx.beginPath();
-      ctx.arc(0, -34, 32, Math.PI, 0, false);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.sin(idealRad) * 68, -Math.cos(idealRad) * 68);
       ctx.stroke();
       ctx.restore();
 
-      // Person
-      const swing = Math.sin(stateRef.current.walkPhase) * (Math.abs(vm) > 0.2 ? 9 : 0);
+      // Umbrella rotated by umbRad (+CW tilts canopy RIGHT toward incoming rain from running right)
       ctx.save();
-      ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.translate(handX, handY);
+      ctx.rotate(umbRad);
+
+      if (p.isProtected) {
+        const glow = ctx.createRadialGradient(0, -40, 10, 0, -40, 56);
+        glow.addColorStop(0, 'rgba(16,185,129,0.34)');
+        glow.addColorStop(1, 'rgba(16,185,129,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, -32, 56, Math.PI, 0, false);
+        ctx.fill();
+      }
+
+      // Handle shaft & J-hook
+      ctx.strokeStyle = p.isDark ? '#e2e8f0' : '#0f172a';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(0, 8);
+      ctx.lineTo(0, -48);
+      ctx.stroke();
+
+      // Canopy
+      ctx.fillStyle = p.isProtected ? '#10b981' : '#ef4444';
+      ctx.strokeStyle = p.isProtected ? '#047857' : '#991b1b';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.arc(0, -35, 34, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ribs highlight
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -69);
+      ctx.quadraticCurveTo(-12, -52, -16, -35);
+      ctx.moveTo(0, -69);
+      ctx.quadraticCurveTo(12, -52, 16, -35);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Animated Person walking/running
+      const swing = Math.sin(walkPhase) * (Math.abs(p.vm) > 0.2 ? 9.5 : 0);
+      ctx.save();
+      ctx.strokeStyle = p.isDark ? '#f8fafc' : '#0f172a';
       ctx.lineWidth = 4;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(personX, personFootY - 24);
-      ctx.lineTo(personX + swing, personFootY - 2);
-      ctx.moveTo(personX, personFootY - 24);
-      ctx.lineTo(personX - swing, personFootY - 2);
+      ctx.moveTo(personX, roadY - 24);
+      ctx.lineTo(personX + swing, roadY - 2);
+      ctx.moveTo(personX, roadY - 24);
+      ctx.lineTo(personX - swing, roadY - 2);
       ctx.stroke();
-      ctx.strokeStyle = isProtected ? '#0284c7' : '#e11d48';
-      ctx.lineWidth = 8;
+
+      ctx.strokeStyle = p.isProtected ? '#0284c7' : '#e11d48';
+      ctx.lineWidth = 8.5;
       ctx.beginPath();
       ctx.moveTo(personX, shoulderY);
-      ctx.lineTo(personX, personFootY - 22);
+      ctx.lineTo(personX, roadY - 22);
       ctx.stroke();
-      ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
+
+      ctx.strokeStyle = p.isDark ? '#f8fafc' : '#0f172a';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.moveTo(personX, shoulderY + 2);
       ctx.lineTo(handX, handY);
       ctx.stroke();
-      ctx.fillStyle = isDark ? '#fde68a' : '#fcd34d';
-      ctx.strokeStyle = isDark ? '#f8fafc' : '#0f172a';
+
+      ctx.fillStyle = p.isDark ? '#fde68a' : '#fcd34d';
+      ctx.strokeStyle = p.isDark ? '#f8fafc' : '#0f172a';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(personX, headY, 8.5, 0, Math.PI * 2);
@@ -308,10 +400,33 @@ function ModeACanvas({ vr, vm, vWind, umbrellaAngleDeg, playing, isProtected, is
       ctx.stroke();
       ctx.restore();
 
+      // Person velocity arrow near feet
+      if (Math.abs(p.vm) > 0.3) {
+        drawArrow(
+          ctx,
+          personX,
+          roadY + 11,
+          personX + Math.sign(p.vm) * Math.min(48, 12 + Math.abs(p.vm) * 2.5),
+          roadY + 11,
+          '#34d399',
+          2.4,
+          `v_m=${fmtBn(p.vm, 0)}`,
+          0,
+          12
+        );
+      }
+
+      // Wind indicator on left side
+      if (Math.abs(p.vWind) > 0.2) {
+        const wy = roadY - 76;
+        const wLen = Math.sign(p.vWind) * Math.min(48, 14 + Math.abs(p.vWind) * 3);
+        drawArrow(ctx, 42, wy, 42 + wLen, wy, '#f59e0b', 2.4, `বাতাস ${fmtBn(p.vWind, 1)}`, 0, -12);
+      }
+
       // Splashes
-      if (stateRef.current.splashes.length > 0) {
+      if (splashes.length > 0) {
         ctx.fillStyle = '#38bdf8';
-        for (const sp of stateRef.current.splashes) {
+        for (const sp of splashes) {
           ctx.globalAlpha = Math.max(0, sp.life / 0.35);
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2);
@@ -320,107 +435,187 @@ function ModeACanvas({ vr, vm, vWind, umbrellaAngleDeg, playing, isProtected, is
         ctx.globalAlpha = 1;
       }
 
-      // Wind indicator vector arrow if wind != 0
-      if (Math.abs(vWind) > 0.2) {
-        drawArrow(ctx, w * 0.15, roadY - 55, w * 0.15 + vWind * 4, roadY - 55, '#f59e0b', 2.4, `v_w=${vWind}`, 0, -10);
+      // Live Relative Velocity Vector Triangle Inset (Top Right, solid translucent card — no backdrop-blur)
+      if (p.showVectors && w >= 290) {
+        const bx = w - 122;
+        const by = 10;
+        const bw = 112;
+        const bh = 96;
+        ctx.fillStyle = 'rgba(15,23,42,0.82)';
+        ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect?.(bx, by, bw, bh, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 9.5px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ভেক্টর ত্রিভুজ (v_rm)', bx + bw / 2, by + 13);
+
+        const maxComp = Math.max(p.vr, Math.abs(relX), 6);
+        const s = 42 / maxComp;
+        const ox = bx + (relX >= 0 ? 32 : bw - 32);
+        const oy = by + 24;
+        const vrTipY = oy + p.vr * s;
+        const endX = Math.max(bx + 12, Math.min(bx + bw - 12, ox + relX * s));
+
+        drawArrow(ctx, ox, oy, ox, vrTipY, '#38bdf8', 2.1); // v_r ↓
+        if (Math.abs(relX) > 0.2) {
+          drawArrow(ctx, ox, vrTipY, endX, vrTipY, '#34d399', 2.0); // v_w - v_m
+        }
+        drawArrow(ctx, ox, oy, endX, vrTipY, '#fb7185', 2.4); // v_rm resultant
+
+        ctx.fillStyle = '#fda4af';
+        ctx.font = '700 9px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`θ=${fmtBn(idealAngleDeg, 0)}°`, bx + bw / 2, by + bh - 8);
       }
 
       ctx.restore();
-      rafId = requestAnimationFrame(renderFrame);
+      rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = requestAnimationFrame(renderFrame);
-    return () => cancelAnimationFrame(rafId);
-  }, [vr, vm, vWind, umbrellaAngleDeg, playing, isProtected, isDark]);
+    rafId = window.requestAnimationFrame(render);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
 
   return (
     <div
       ref={wrapperRef}
-      className="sim-canvas-stage relative h-[210px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-200 dark:border-slate-700 dark:bg-slate-900 sm:h-[250px]"
+      className="relative h-[225px] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 sm:h-[275px]"
     >
-      <canvas ref={canvasRef} className="block h-full w-full" aria-label="বৃষ্টি ও ছাতা বাতাসসহ সিমুলেশন" />
+      <canvas ref={canvasRef} className="block h-full w-full" aria-label="বৃষ্টি ও ছাতা সিমুলেশন" />
     </div>
   );
 }
 
-
 /* ========================================================
-   MODE B: Car Windshield (Front vs Rear)
+   MODE B: Car Windshield (Rain Shadow Physics)
    ======================================================== */
-function ModeBCanvas({ vCar, vr, isDark }) {
+function ModeBCanvas({ vCar, vr, playing, isDark }) {
   const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
-  const stateRef = useRef({ drops: [], roadOffset: 0, lastTs: 0 });
+  const propsRef = useRef({ vCar, vr, playing, isDark });
+  propsRef.current = { vCar, vr, playing, isDark };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrapper = wrapperRef.current;
     if (!canvas || !wrapper) return undefined;
 
-    if (stateRef.current.drops.length === 0) {
-      stateRef.current.drops = Array.from({ length: 70 }, () => ({
-        x: Math.random() * 700,
-        y: Math.random() * 300,
-        len: 12 + Math.random() * 10,
-      }));
-    }
-
+    const drops = Array.from({ length: 80 }, () => ({
+      x: Math.random() * 720,
+      y: Math.random() * 300,
+      len: 12 + Math.random() * 9,
+    }));
+    let roadOffset = 0;
+    let wheelAngle = 0;
     let rafId = 0;
-    const renderFrame = (ts) => {
+    let lastTs = 0;
+    let w = 320;
+    let h = 230;
+
+    const resize = () => {
       const rect = wrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(280, Math.round(rect.width));
-      const h = Math.max(190, Math.round(rect.height));
-
+      w = Math.max(260, Math.round(rect.width || 320));
+      h = Math.max(200, Math.round(rect.height || 230));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
       }
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
+    };
+    resize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+    ro?.observe(wrapper);
 
-      const lastTs = stateRef.current.lastTs || ts;
-      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-      stateRef.current.lastTs = ts;
+    const render = (ts) => {
+      const p = propsRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dt = Math.min(0.05, Math.max(0, lastTs ? (ts - lastTs) / 1000 : 0.016));
+      lastTs = ts;
 
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
 
-      const roadY = h - Math.min(42, Math.round(h * 0.18));
-      stateRef.current.roadOffset = (stateRef.current.roadOffset - vCar * dt * 14) % 64;
+      const roadY = h - Math.min(44, Math.max(36, Math.round(h * 0.17)));
+      const vxRain = -p.vCar * 20;
+      const vyRain = p.vr * 25;
+      const vMag = Math.hypot(vxRain, vyRain) || 1;
+      const rainSlope = p.vCar / Math.max(1, p.vr); // horizontal drift per vertical unit
+
+      if (p.playing) {
+        roadOffset = (roadOffset - p.vCar * dt * 15) % 64;
+        wheelAngle += p.vCar * dt * 0.7;
+        for (const drop of drops) {
+          drop.x += vxRain * dt;
+          drop.y += vyRain * dt;
+          if (drop.y > roadY + 2) {
+            drop.y = -20;
+            drop.x = Math.random() * (w + 220) - 60;
+          } else if (drop.x < -120) {
+            drop.x = w + 80;
+          }
+        }
+      }
 
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Background sky
-      ctx.fillStyle = isDark ? '#0f172a' : '#64748b';
+      // Sky
+      const sky = ctx.createLinearGradient(0, 0, 0, roadY);
+      sky.addColorStop(0, p.isDark ? '#091020' : '#475569');
+      sky.addColorStop(1, p.isDark ? '#1e293b' : '#cbd5e1');
+      ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, roadY);
 
       // Road
-      ctx.fillStyle = isDark ? '#1e293b' : '#334155';
+      ctx.fillStyle = p.isDark ? '#1e293b' : '#334155';
       ctx.fillRect(0, roadY, w, h - roadY);
+      const markOffset = ((roadOffset % 64) + 64) % 64;
       ctx.fillStyle = '#fde047';
-      const markOffset = ((stateRef.current.roadOffset % 64) + 64) % 64;
       for (let mx = -64 + markOffset; mx < w + 64; mx += 64) {
         ctx.fillRect(mx, roadY + 18, 28, 3.5);
       }
 
-      // Rain relative to car (vx = -vCar, vy = vr)
-      const vxRain = -vCar * 20;
-      const vyRain = vr * 25;
-      const vMag = Math.hypot(vxRain, vyRain) || 1;
+      // Car geometry centered nicely
+      const carW = 148;
+      const carX = w * 0.5 - carW * 0.42;
+      const carY = roadY - 40;
+      const roofBackX = carX + 38;
+      const roofY = carY - 18;
 
-      ctx.strokeStyle = isDark ? 'rgba(125,211,252,0.75)' : 'rgba(14,116,144,0.7)';
+      // Rain Shadow Cone behind rear roof (explains WHY rear glass stays dry!)
+      if (p.vCar > 1) {
+        const dropH = roadY - roofY;
+        const shadowEndX = roofBackX - dropH * rainSlope;
+        ctx.save();
+        ctx.fillStyle = 'rgba(16,185,129,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(roofBackX, roofY);
+        ctx.lineTo(shadowEndX, roadY);
+        ctx.lineTo(roofBackX + 18, roadY);
+        ctx.lineTo(roofBackX + 18, roofY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Rain streaks
+      ctx.strokeStyle = p.isDark ? 'rgba(125,211,252,0.75)' : 'rgba(14,116,144,0.72)';
       ctx.lineWidth = 1.5;
-      for (const drop of stateRef.current.drops) {
-        drop.x += vxRain * dt;
-        drop.y += vyRain * dt;
-        if (drop.y > roadY + 2) {
-          drop.y = -20;
-          drop.x = Math.random() * (w + 160) - 80;
-        } else if (drop.x < -100) {
-          drop.x = w + 80;
-        }
+      for (const drop of drops) {
         const dx = (vxRain / vMag) * drop.len;
         const dy = (vyRain / vMag) * drop.len;
         ctx.beginPath();
@@ -429,210 +624,368 @@ function ModeBCanvas({ vCar, vr, isDark }) {
         ctx.stroke();
       }
 
-      // Draw stylized Car in center
-      const carX = w * 0.42;
-      const carY = roadY - 38;
-      const carW = 140;
-      const carH = 34;
-
+      // Stylized sleek Car
       ctx.save();
       ctx.translate(carX, carY);
-      // Car body
+      // Body lower
       ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#0c4a6e';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.roundRect?.(0, 10, carW, carH, 8);
+      ctx.roundRect?.(0, 8, carW, 28, 9);
+      ctx.fill();
+      ctx.stroke();
+      // Roof cabin
+      ctx.fillStyle = '#0369a1';
+      ctx.beginPath();
+      ctx.moveTo(22, 9);
+      ctx.lineTo(38, -18);
+      ctx.lineTo(96, -18);
+      ctx.lineTo(118, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Rear windshield (green tint when dry shadow covers it)
+      ctx.fillStyle = p.vCar >= 5 ? '#6ee7b7' : '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(25, 8);
+      ctx.lineTo(40, -14);
+      ctx.lineTo(54, -14);
+      ctx.lineTo(54, 8);
+      ctx.closePath();
       ctx.fill();
 
-      // Front windshield (slanted right) & Rear windshield (slanted left)
+      // Front windshield (rose/sky tint showing heavy rain hit)
       ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
-      ctx.moveTo(95, 10);
-      ctx.lineTo(122, -18);
-      ctx.lineTo(135, 10);
+      ctx.moveTo(86, 8);
+      ctx.lineTo(86, -14);
+      ctx.lineTo(95, -14);
+      ctx.lineTo(114, 8);
       ctx.closePath();
-      ctx.fill(); // Front windshield getting slammed by rain
-
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.6)';
-      ctx.beginPath();
-      ctx.moveTo(18, 10);
-      ctx.lineTo(42, -16);
-      ctx.lineTo(65, 10);
-      ctx.closePath();
-      ctx.fill(); // Rear windshield dry shadow pocket
-
-      // Wheels
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(32, 44, 11, 0, Math.PI * 2);
-      ctx.arc(110, 44, 11, 0, Math.PI * 2);
       ctx.fill();
 
+      // Headlight beam
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(carW - 4, 15, 5, 7);
+
+      // Spinning Wheels
+      for (const wx of [34, 114]) {
+        ctx.save();
+        ctx.translate(wx, 36);
+        ctx.rotate(wheelAngle);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-5, 0);
+        ctx.lineTo(5, 0);
+        ctx.moveTo(0, -5);
+        ctx.lineTo(0, 5);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.restore();
 
-      // Annotations
-      ctx.fillStyle = '#f43f5e';
-      ctx.font = '750 11px "Hind Siliguri", sans-serif';
-      ctx.fillText('⚡ সামনের কাচ (ভিজে যাচ্ছে!)', carX + 85, carY - 26);
-
-      ctx.fillStyle = '#10b981';
-      ctx.fillText('🛡 পেছনের কাচ (ছায়ায় শুকনো)', carX - 10, carY - 26);
+      // Clear labels
+      ctx.font = '800 10.5px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fda4af';
+      ctx.fillText('সামনের কাচ (বৃষ্টি আঘাত)', Math.min(w - 64, carX + 122), carY - 26);
+      ctx.fillStyle = p.vCar >= 5 ? '#6ee7b7' : '#cbd5e1';
+      ctx.fillText(
+        p.vCar >= 5 ? 'পেছনের কাচ (বৃষ্টির ছায়া)' : 'পেছনের কাচ',
+        Math.max(66, carX + 24),
+        carY - 26
+      );
 
       ctx.restore();
-      rafId = requestAnimationFrame(renderFrame);
+      rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = requestAnimationFrame(renderFrame);
-    return () => cancelAnimationFrame(rafId);
-  }, [vCar, vr, isDark]);
+    rafId = window.requestAnimationFrame(render);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    };
+  }, []);
 
   return (
     <div
       ref={wrapperRef}
-      className="sim-canvas-stage relative h-[210px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-200 dark:border-slate-700 dark:bg-slate-900 sm:h-[250px]"
+      className="relative h-[220px] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 sm:h-[265px]"
     >
-      <canvas ref={canvasRef} className="block h-full w-full" aria-label="চলন্ত গাড়ি উইন্ডশিল্ড সিমুলেশন" />
+      <canvas ref={canvasRef} className="block h-full w-full" aria-label="চলন্ত গাড়ির কাচ সিমুলেশন" />
     </div>
   );
 }
 
-
 /* ========================================================
-   MODE C: Airplane & Crosswind Navigation
+   MODE C: Animated Airplane & Crosswind Navigation
    ======================================================== */
 function ModeCCanvas({ vAir, vCross, crabAngleDeg, isDark }) {
   const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
+  const propsRef = useRef({ vAir, vCross, crabAngleDeg, isDark });
+  propsRef.current = { vAir, vCross, crabAngleDeg, isDark };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const wrapper = wrapperRef.current;
     if (!canvas || !wrapper) return undefined;
 
-    const rect = wrapper.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(280, Math.round(rect.width));
-    const h = Math.max(190, Math.round(rect.height));
+    let dashOffset = 0;
+    let windOffset = 0;
+    let rafId = 0;
+    let lastTs = 0;
+    let w = 320;
+    let h = 230;
 
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-    }
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
+    const resize = () => {
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(260, Math.round(rect.width || 320));
+      h = Math.max(200, Math.round(rect.height || 230));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+    };
+    resize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+    ro?.observe(wrapper);
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const render = (ts) => {
+      const p = propsRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dt = Math.min(0.05, Math.max(0, lastTs ? (ts - lastTs) / 1000 : 0.016));
+      lastTs = ts;
 
-    ctx.save();
-    ctx.scale(dpr, dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
 
-    // Ground / Grass
-    ctx.fillStyle = isDark ? '#064e3b' : '#15803d';
-    ctx.fillRect(0, 0, w, h);
+      const vgx = p.vCross + p.vAir * Math.sin(p.crabAngleDeg * DEG);
+      const vgy = p.vAir * Math.cos(p.crabAngleDeg * DEG);
+      const aligned = Math.abs(vgx) <= 1.2;
 
-    // Runway straight up in center
-    const runwayX = w * 0.5;
-    ctx.fillStyle = isDark ? '#1e293b' : '#334155';
-    ctx.fillRect(runwayX - 32, 0, 64, h);
+      dashOffset = (dashOffset + Math.max(10, vgy * 3.8) * dt) % 44;
+      windOffset = (windOffset + p.vCross * 10 * dt) % 90;
 
-    // Runway center dashed line
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([12, 12]);
-    ctx.beginPath();
-    ctx.moveTo(runwayX, 0);
-    ctx.lineTo(runwayX, h);
-    ctx.stroke();
-    ctx.setLineDash([]);
+      ctx.save();
+      ctx.scale(dpr, dpr);
 
-    // Crosswind arrows
-    ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = 2;
-    for (let wy = 30; wy < h; wy += 55) {
-      drawArrow(ctx, 30, wy, 30 + vCross * 3.5, wy, '#f59e0b', 2, vCross !== 0 ? `v_w=${vCross}` : '', 0, -12);
-    }
+      // Airfield green
+      ctx.fillStyle = p.isDark ? '#064e3b' : '#15803d';
+      ctx.fillRect(0, 0, w, h);
 
-    // Airplane position
-    const planeX = runwayX + vCross * 2.2 - crabAngleDeg * 1.5;
-    const planeY = h * 0.65;
+      // Runway centered vertically
+      const runwayX = w * 0.5;
+      ctx.fillStyle = p.isDark ? '#1e293b' : '#334155';
+      ctx.fillRect(runwayX - 36, 0, 72, h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(runwayX - 34, 0);
+      ctx.lineTo(runwayX - 34, h);
+      ctx.moveTo(runwayX + 34, 0);
+      ctx.lineTo(runwayX + 34, h);
+      ctx.stroke();
 
-    ctx.save();
-    ctx.translate(planeX, planeY);
-    ctx.rotate((crabAngleDeg * DEG));
+      // Scrolling centerline
+      ctx.strokeStyle = aligned ? '#4ade80' : '#fde047';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([16, 28]);
+      ctx.lineDashOffset = -dashOffset;
+      ctx.beginPath();
+      ctx.moveTo(runwayX, 0);
+      ctx.lineTo(runwayX, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-    // Plane fuselage
-    ctx.fillStyle = '#f8fafc';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 8, 24, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+      // Crosswind streaks
+      if (Math.abs(p.vCross) > 0.3) {
+        const wDir = Math.sign(p.vCross);
+        for (let wy = 44; wy < h; wy += 52) {
+          const sx = ((40 + windOffset) % (w - 40) + (w - 40)) % (w - 40);
+          drawArrow(ctx, sx, wy, sx + wDir * Math.min(40, 12 + Math.abs(p.vCross) * 2), wy, '#f59e0b', 2);
+        }
+      }
 
-    // Wings
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(-24, -5, 48, 10);
-    ctx.strokeRect(-24, -5, 48, 10);
+      // Airplane positioned slightly offset according to net horizontal drift
+      const planeX = Math.max(40, Math.min(w - 40, runwayX + vgx * 4.2));
+      const planeY = h * 0.62;
 
-    ctx.restore();
+      // Ground velocity vector & Air velocity vector from airplane
+      const vScale = 2.4;
+      drawArrow(
+        ctx,
+        planeX,
+        planeY,
+        planeX + Math.sin(p.crabAngleDeg * DEG) * p.vAir * vScale,
+        planeY - Math.cos(p.crabAngleDeg * DEG) * p.vAir * vScale,
+        '#38bdf8',
+        2.5,
+        'v_air',
+        -18,
+        0
+      );
+      if (Math.abs(p.vCross) > 0.3) {
+        drawArrow(
+          ctx,
+          planeX + Math.sin(p.crabAngleDeg * DEG) * p.vAir * vScale,
+          planeY - Math.cos(p.crabAngleDeg * DEG) * p.vAir * vScale,
+          planeX + vgx * vScale,
+          planeY - vgy * vScale,
+          '#f59e0b',
+          2.2
+        );
+      }
+      drawArrow(
+        ctx,
+        planeX,
+        planeY,
+        planeX + vgx * vScale,
+        planeY - vgy * vScale,
+        aligned ? '#4ade80' : '#fb7185',
+        2.8
+      );
 
-    // Status text
-    ctx.fillStyle = '#fff';
-    ctx.font = '700 11px "Hind Siliguri", sans-serif';
-    ctx.fillText(`ক্র্যাব অ্যাঙ্গেল: ${crabAngleDeg > 0 ? '+' : ''}${crabAngleDeg}° | ক্রসউইন্ড: ${vCross} m/s`, 12, 24);
+      // Airplane sprite
+      ctx.save();
+      ctx.translate(planeX, planeY);
+      ctx.rotate(p.crabAngleDeg * DEG);
+      // Wings
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-26, 2);
+      ctx.lineTo(0, -8);
+      ctx.lineTo(26, 2);
+      ctx.lineTo(24, 9);
+      ctx.lineTo(0, 3);
+      ctx.lineTo(-24, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Tail wing
+      ctx.fillRect(-10, 14, 20, 5);
+      ctx.strokeRect(-10, 14, 20, 5);
+      // Fuselage
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 6.5, 23, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
 
-    ctx.restore();
-  }, [vAir, vCross, crabAngleDeg, isDark]);
+      // Solid subtle status strip
+      ctx.fillStyle = 'rgba(15,23,42,0.82)';
+      ctx.beginPath();
+      ctx.roundRect?.(10, 10, Math.min(w - 20, 265), 24, 6);
+      ctx.fill();
+      ctx.fillStyle = aligned ? '#4ade80' : '#fde047';
+      ctx.font = '700 10.5px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(
+        aligned
+          ? 'রানওয়ে বরাবর নিরাপদ! (পাশ্ব-সরণ প্রায় শূন্য)'
+          : `পাশ্ব-বেগ: ${fmtBn(vgx, 1)} m/s — ক্র্যাব কোণ বদলান`,
+        18,
+        26
+      );
+
+      ctx.restore();
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    rafId = window.requestAnimationFrame(render);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    };
+  }, []);
 
   return (
     <div
       ref={wrapperRef}
-      className="sim-canvas-stage relative h-[210px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-200 dark:border-slate-700 dark:bg-slate-900 sm:h-[250px]"
+      className="relative h-[220px] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 sm:h-[265px]"
     >
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="বিমান ও ক্রসউইন্ড সিমুলেশন" />
     </div>
   );
 }
 
-
 /* ========================================================
-   MAIN SIMULATION TAB CONTAINER
+   MAIN SIMULATION TAB
    ======================================================== */
 function SimulationTab() {
   const isDark = useIsDarkMode();
+  const { awardQuizXp } = useProgress();
+
   const [subMode, setSubMode] = useState('rain'); // 'rain' | 'car' | 'plane'
 
   // Mode A state
   const [vr, setVr] = useState(10);
   const [vm, setVm] = useState(6);
   const [vWind, setVWind] = useState(0);
-  const [manualAngle, setManualAngle] = useState(31);
+  const [manualAngle, setManualAngle] = useState(15); // Deliberately not pre-solved
   const [autoAlign, setAutoAlign] = useState(false);
+  const [showVectors, setShowVectors] = useState(true);
   const [playing, setPlaying] = useState(true);
 
   // Mode B state
-  const [vCar, setVCar] = useState(12);
+  const [vCar, setVCar] = useState(14);
 
   // Mode C state
   const [vAir, setVAir] = useState(20);
   const [vCross, setVCross] = useState(6);
-  const [crabAngle, setCrabAngle] = useState(15);
+  const [crabAngle, setCrabAngle] = useState(0);
+
+  // Mini Lab Challenge (+20 XP via awardQuizXp once)
+  const [challengeSolved, setChallengeSolved] = useState(false);
+  const awardedRef = useRef(false);
 
   const phys = useMemo(() => calcRainPhysics(vr, vm, vWind), [vr, vm, vWind]);
   const activeAngle = autoAlign
     ? Math.max(-60, Math.min(60, Math.round(phys.idealAngleDeg)))
     : manualAngle;
   const angleErr = Math.abs(activeAngle - phys.idealAngleDeg);
-  const isProtected = angleErr <= 2;
+  const isProtected = angleErr <= 2.5;
 
-  const challengeSolved =
-    Math.abs(vr - 10) < 0.05 &&
-    Math.abs(vm - 10) < 0.05 &&
-    Math.abs(vWind - 0) < 0.05 &&
-    !autoAlign &&
-    Math.abs(manualAngle - 45) <= 2;
+  // Evaluate Challenge: vr = 10, vm = +10, vWind = 0, manual mode, umbrella tilted at +45° (±2°)
+  useEffect(() => {
+    if (awardedRef.current) return;
+    if (
+      subMode === 'rain' &&
+      Math.abs(vr - 10) < 0.05 &&
+      Math.abs(vm - 10) < 0.05 &&
+      Math.abs(vWind) < 0.05 &&
+      !autoAlign &&
+      Math.abs(manualAngle - 45) <= 2
+    ) {
+      awardedRef.current = true;
+      setChallengeSolved(true);
+      if (typeof awardQuizXp === 'function') {
+        awardQuizXp();
+      }
+    }
+  }, [subMode, vr, vm, vWind, autoAlign, manualAngle, awardQuizXp]);
 
-  const loadChallenge = () => {
+  const loadChallenge = useCallback(() => {
     setSubMode('rain');
     setAutoAlign(false);
     setVr(10);
@@ -640,386 +993,482 @@ function SimulationTab() {
     setVWind(0);
     setManualAngle(0);
     setPlaying(true);
-  };
+  }, []);
 
-  const readouts = [
-    {
-      label: 'আপেক্ষিক বেগ (v_rm)',
-      value: formatNum(phys.vrm, 2),
-      unit: 'm/s',
-      toneClass: 'text-rose-600 dark:text-rose-400',
-    },
-    {
-      label: 'সঠিক কোণ (θ_ideal)',
-      value: `${phys.idealAngleDeg > 0 ? '+' : ''}${formatNum(phys.idealAngleDeg, 1)}`,
-      unit: '°',
-      toneClass: 'text-emerald-600 dark:text-emerald-400',
-    },
-    {
-      label: 'ছাতার কোণ (θ)',
-      value: `${activeAngle > 0 ? '+' : ''}${activeAngle}`,
-      unit: '°',
-      toneClass: isProtected ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400',
-    },
-    {
-      label: 'কোণ ত্রুটি (Δθ)',
-      value: formatNum(angleErr, 1),
-      unit: '°',
-      toneClass: isProtected ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400',
-    },
-  ];
+  const carAngleDeg = Math.atan2(vCar, vr) * RAD;
+  const idealCrabDeg =
+    Math.abs(vCross) < vAir ? Math.asin(-vCross / vAir) * RAD : -Math.sign(vCross) * 90;
 
   return (
-    <div className="space-y-4">
-      {/* 3 Wrapped Mode Pills */}
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setSubMode('rain')}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
-            subMode === 'rain'
-              ? 'bg-sky-600 text-white shadow-md'
-              : 'glass-subtle text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-200'
-          }`}
-        >
-          <CloudRain className="h-4 w-4" />
-          <span>বৃষ্টি ও ছাতা (বাতাসসহ)</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubMode('car')}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
-            subMode === 'car'
-              ? 'bg-sky-600 text-white shadow-md'
-              : 'glass-subtle text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-200'
-          }`}
-        >
-          <Car className="h-4 w-4" />
-          <span>চলন্ত গাড়ির কাচ</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubMode('plane')}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
-            subMode === 'plane'
-              ? 'bg-sky-600 text-white shadow-md'
-              : 'glass-subtle text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-200'
-          }`}
-        >
-          <Navigation className="h-4 w-4" />
-          <span>বিমান ও ক্রসউইন্ড</span>
-        </button>
+    <div className="space-y-3.5 pb-4">
+      {/* Compact Mobile-First Mode Tabs */}
+      <div className="glass-card grid grid-cols-3 gap-1.5 rounded-2xl p-1.5">
+        {[
+          { id: 'rain', label: 'বৃষ্টি ও ছাতা', icon: CloudRain },
+          { id: 'car', label: 'গাড়ির কাচ', icon: Car },
+          { id: 'plane', label: 'বিমান ও বাতাস', icon: Navigation },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSubMode(item.id)}
+              className={`flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-1.5 text-[11px] font-bold transition-colors sm:text-xs ${
+                subMode === item.id
+                  ? 'bg-sky-600 text-white shadow-xs dark:bg-sky-500 dark:text-slate-950'
+                  : 'text-slate-700 hover:bg-white/70 dark:text-slate-200 dark:hover:bg-slate-800'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{item.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <GuidedBanner
-        text={
-          subMode === 'rain'
-            ? 'বাতাস, বৃষ্টির বেগ ও ব্যক্তির গতি পরিবর্তন করে লাইভ সিমুলেশন দেখুন। সঠিক কোণে ছাতা ধরে সম্পূর্ণ সুরক্ষিত থাকুন!'
-            : subMode === 'car'
-            ? 'চলন্ত গাড়ির গতি বাড়িয়ে সামনের কাচে বৃষ্টির আঘাত এবং পেছনের কাচের শুকনো ছায়া অঞ্চল পর্যবেক্ষণ করুন।'
-            : 'ক্রসউইন্ড ও ক্র্যাব অ্যাঙ্গেল সামঞ্জস্য করে রানওয়ের সেন্টারে বিমান নিরাপদে অবতরণ করান।'
-        }
-      />
-
+      {/* ---------- MODE A: Rain & Umbrella ---------- */}
       {subMode === 'rain' && (
         <>
-          <StickyCanvasShell title="বৃষ্টি ও ছাতা (বাতাসসহ আপেক্ষিক বেগ)">
+          <GuidedBanner
+            title="বৃষ্টি, বাতাস ও ছাতার সঠিক কোণ"
+            text="ডানদিকে দৌড়ালে (v_m > ০) বৃষ্টি সামনের দিক থেকে আঘাত করে, তাই ছাতা ডানদিকে (+θ) হেলাতে হয়। ভেক্টর ত্রিভুজ দেখে সঠিক কোণ মিলিয়ে নিন!"
+            readouts={[
+              {
+                label: 'আপেক্ষিক বেগ',
+                value: fmtBn(phys.vrm, 2),
+                unit: 'm/s',
+                toneClass: 'text-rose-700 dark:text-rose-300',
+              },
+              {
+                label: 'সঠিক কোণ',
+                value: `${phys.idealAngleDeg > 0 ? '+' : ''}${fmtBn(phys.idealAngleDeg, 1)}°`,
+                toneClass: 'text-emerald-700 dark:text-emerald-300',
+              },
+              {
+                label: 'ছাতার কোণ',
+                value: `${activeAngle > 0 ? '+' : ''}${fmtBn(activeAngle, 0)}°`,
+                toneClass: isProtected
+                  ? 'text-emerald-700 dark:text-emerald-300'
+                  : 'text-amber-700 dark:text-amber-300',
+              },
+            ]}
+          />
+
+          <StickyCanvasShell title="বৃষ্টি ও ছাতা সিমুলেশন">
             <ModeACanvas
               vr={vr}
               vm={vm}
               vWind={vWind}
               umbrellaAngleDeg={activeAngle}
+              showVectors={showVectors}
               playing={playing}
               isProtected={isProtected}
               isDark={isDark}
             />
+
             <div
-              className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold ${
+              className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold ${
                 isProtected
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
                   : 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/35 dark:text-rose-200'
               }`}
             >
-              {isProtected ? (
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-              )}
-              <span>
-                {isProtected ? 'নিরাপদ! সম্পূর্ণ সুরক্ষিত।' : 'ভিজে যাচ্ছেন! ছাতা সঠিক কোণে ধরুন।'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
-              {readouts.map((item) => (
-                <div key={item.label} className="glass-subtle min-w-0 rounded-xl px-2 py-1.5 text-center">
-                  <p className="truncate text-[10px] font-medium text-slate-700 dark:text-slate-200">{item.label}</p>
-                  <p className={`mt-0.5 font-mono text-xs font-bold tabular-nums sm:text-sm ${item.toneClass}`}>
-                    {item.value}
-                    <span className="ml-0.5 text-[10px] font-normal text-slate-700 dark:text-slate-200">{item.unit}</span>
-                  </p>
-                </div>
-              ))}
+              <div className="flex items-center gap-2">
+                {isProtected ? (
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                )}
+                <span>
+                  {isProtected
+                    ? 'সুরক্ষিত! ছাতা ঠিক কোণে ধরা আছে।'
+                    : `ভিজে যাচ্ছেন! ত্রুটি Δθ = ${fmtBn(angleErr, 1)}°`}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowVectors((v) => !v)}
+                className="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                ভেক্টর: {showVectors ? 'চালু' : 'বন্ধ'}
+              </button>
             </div>
           </StickyCanvasShell>
 
-          <div className="glass-card space-y-4 rounded-2xl p-3 sm:p-3">
+          <div className="glass-card space-y-3 rounded-2xl p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setAutoAlign((prev) => !prev)}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
                   autoAlign
-                    ? 'border-emerald-400 bg-emerald-600 text-white hover:bg-emerald-700'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:border-white/15 dark:bg-white/10 dark:text-slate-200'
+                    ? 'border-emerald-500 bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950'
+                    : 'border-slate-200 bg-white/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                 }`}
               >
                 <Umbrella className="h-3.5 w-3.5" />
-                <span>স্বয়ংক্রিয় সঠিক কোণ: {autoAlign ? 'চালু' : 'বন্ধ'}</span>
+                <span>স্বয়ংক্রিয় কোণ: {autoAlign ? 'চালু' : 'বন্ধ'}</span>
               </button>
-
               <button
                 type="button"
                 onClick={() => setPlaying((p) => !p)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-700"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950"
               >
                 {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span>{playing ? 'বিরতি' : 'চালান'}</span>
               </button>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="block space-y-1">
-                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  <span>বৃষ্টির বেগ (v_r)</span>
-                  <span className="font-mono text-sky-600 dark:text-sky-400">{vr} m/s</span>
-                </div>
-                <input
-                  type="range"
-                  min={2}
-                  max={20}
-                  step={0.5}
-                  value={vr}
-                  onChange={(e) => setVr(Number(e.target.value))}
-                  className="h-2.5 w-full cursor-pointer accent-sky-600"
-                />
-              </label>
-              <label className="block space-y-1">
-                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  <span>ব্যক্তির বেগ (v_m)</span>
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400">{vm > 0 ? `+${vm}` : vm} m/s</span>
-                </div>
-                <input
-                  type="range"
-                  min={-15}
-                  max={15}
-                  step={0.5}
-                  value={vm}
-                  onChange={(e) => setVm(Number(e.target.value))}
-                  className="h-2.5 w-full cursor-pointer accent-emerald-600"
-                />
-              </label>
-              <label className="block space-y-1">
-                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  <span>বাতাসের বেগ (v_wind)</span>
-                  <span className="font-mono text-amber-600 dark:text-amber-400">{vWind > 0 ? `+${vWind}` : vWind} m/s</span>
-                </div>
-                <input
-                  type="range"
-                  min={-10}
-                  max={10}
-                  step={0.5}
-                  value={vWind}
-                  onChange={(e) => setVWind(Number(e.target.value))}
-                  className="h-2.5 w-full cursor-pointer accent-amber-500"
-                />
-              </label>
-              <label className="block space-y-1">
-                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  <span>ছাতার কোণ (θ)</span>
-                  <span className="font-mono text-amber-600 dark:text-amber-400">{activeAngle > 0 ? `+${activeAngle}` : activeAngle}°</span>
-                </div>
-                <input
-                  type="range"
-                  min={-60}
-                  max={60}
-                  step={1}
-                  value={activeAngle}
-                  disabled={autoAlign}
-                  onChange={(e) => setManualAngle(Number(e.target.value))}
-                  className="h-2.5 w-full cursor-pointer accent-amber-500 disabled:opacity-50"
-                />
-              </label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <SliderRow
+                label="বৃষ্টির খাড়া বেগ v_r"
+                value={vr}
+                min={2}
+                max={20}
+                step={0.5}
+                display={`${fmtBn(vr, 1)} m/s`}
+                accent="sky"
+                onChange={setVr}
+              />
+              <SliderRow
+                label="ব্যক্তির বেগ v_m (+ ডানে)"
+                value={vm}
+                min={-15}
+                max={15}
+                step={0.5}
+                display={`${vm > 0 ? '+' : ''}${fmtBn(vm, 1)} m/s`}
+                accent="emerald"
+                onChange={setVm}
+              />
+              <SliderRow
+                label="বাতাসের বেগ v_w (+ ডানে)"
+                value={vWind}
+                min={-10}
+                max={10}
+                step={0.5}
+                display={`${vWind > 0 ? '+' : ''}${fmtBn(vWind, 1)} m/s`}
+                accent="amber"
+                onChange={setVWind}
+              />
+              <SliderRow
+                label="ছাতার কোণ θ (+ ডানে হেলানো)"
+                value={activeAngle}
+                min={-60}
+                max={60}
+                step={1}
+                display={`${activeAngle > 0 ? '+' : ''}${fmtBn(activeAngle, 0)}°`}
+                accent="rose"
+                disabled={autoAlign}
+                onChange={setManualAngle}
+              />
             </div>
 
-            <FormulaRenderer
-              latex={`\\theta = \\tan^{-1}\\left(\\frac{${vWind} - (${vm})}{${vr}}\\right) = ${formatNum(phys.idealAngleDeg, 1)}^\\circ | v_{rm} = \\sqrt{${vr}^2 + (${vWind} - (${vm}))^2} = ${formatNum(phys.vrm, 2)}\\text{ m/s}`}
-              label="বাতাসসহ আপেক্ষিক হিসাব"
-              className="py-2"
-            />
+            <div className="overflow-x-auto rounded-xl bg-white/80 px-3 py-2 dark:bg-slate-900/75">
+              <FormulaRenderer
+                latex={`\\theta = \\tan^{-1}\\!\\left(\\frac{${fmtLatex(vm, 1)} - (${fmtLatex(
+                  vWind,
+                  1
+                )})}{${fmtLatex(vr, 1)}}\\right) = ${fmtLatex(
+                  phys.idealAngleDeg,
+                  1
+                )}^\\circ, \\quad v_{rm} = ${fmtLatex(phys.vrm, 2)}\\text{ m/s}`}
+                display
+              />
+            </div>
           </div>
 
-          {/* Mini Challenge */}
+          {/* Mini Lab Challenge (+20 XP) */}
           <div
-            className={`flex flex-col gap-2.5 rounded-2xl border p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:text-sm ${
+            className={`glass-card rounded-2xl border p-3.5 ${
               challengeSolved
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800/70 dark:bg-emerald-950/35 dark:text-emerald-200'
-                : 'border-amber-200 bg-amber-50/75 text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/25 dark:text-amber-200'
+                ? 'border-emerald-400/70 bg-emerald-50/70 dark:border-emerald-500/40 dark:bg-emerald-950/30'
+                : 'border-amber-300/70 bg-amber-50/60 dark:border-amber-500/35 dark:bg-amber-950/25'
             }`}
           >
-            <div className="flex items-start gap-2.5">
-              {challengeSolved ? (
-                <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <Target className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-              )}
-              <div>
-                <p className="font-bold">
-                  {challengeSolved ? 'অভিনন্দন! mini lab challenge (+10 XP) সফলভাবে সম্পন্ন হয়েছে!' : 'মিনি ল্যাব চ্যালেঞ্জ (+10 XP):'}
-                </p>
-                <p className="mt-0.5 text-xs leading-relaxed">
-                  বাতাস 0 m/s, বৃষ্টি 10 m/s এবং তুমি 10 m/s বেগে ডানে দৌড়ালে ছাতা ঠিক কত ডিগ্রিতে ধরবে? (৪৫°)
-                </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5">
+                <div
+                  className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                    challengeSolved ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
+                  }`}
+                >
+                  {challengeSolved ? <Award className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+                </div>
+                <div>
+                  <p className="text-xs font-extrabold text-slate-900 dark:text-white sm:text-sm">
+                    {challengeSolved
+                      ? 'চ্যালেঞ্জ সম্পন্ন হয়েছে! (+20 XP)'
+                      : 'মিনি ল্যাব চ্যালেঞ্জ (+20 XP)'}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                    {challengeSolved
+                      ? 'সঠিক! tan θ = ১০/১০ = ১ হওয়ায় ডানদিকে +৪৫° কোণে ছাতা ধরলে সম্পূর্ণ শুকনো থাকা যায়।'
+                      : 'বাতাস ০ m/s, বৃষ্টি ১০ m/s এবং তুমি +১০ m/s বেগে ডানে দৌড়ালে নিজ হাতে ছাতা ঠিক +৪৫° কোণে মিলিয়ে নাও!'}
+                  </p>
+                </div>
               </div>
+              {!challengeSolved && (
+                <button
+                  type="button"
+                  onClick={loadChallenge}
+                  className="shrink-0 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700 dark:bg-amber-500 dark:text-slate-950"
+                >
+                  চ্যালেঞ্জ লোড
+                </button>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={loadChallenge}
-              className="min-h-[38px] shrink-0 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-200"
-            >
-              চ্যালেঞ্জ লোড করুন
-            </button>
           </div>
         </>
       )}
 
+      {/* ---------- MODE B: Car Windshield ---------- */}
       {subMode === 'car' && (
-        <StickyCanvasShell title="চলন্ত গাড়ির সামনের ও পেছনের কাচ">
-          <ModeBCanvas vCar={vCar} vr={vr} isDark={isDark} />
-          <div className="glass-card mt-3 space-y-3 rounded-2xl p-3">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>গাড়ির বেগ (v_car)</span>
-              <span className="font-mono text-sky-600 dark:text-sky-400">{vCar} m/s</span>
+        <>
+          <GuidedBanner
+            title="চলন্ত গাড়ির সামনের ও পেছনের কাচ"
+            text="গাড়ির গতি বাড়লে বৃষ্টির ফোঁটাগুলো পেছনের দিকে আরও তির্যক হয়ে পড়ে। সবুজ ছায়া অঞ্চলটি দেখাচ্ছে কেন পেছনের কাচ শুকনো থাকে!"
+            readouts={[
+              {
+                label: 'বৃষ্টির আপেক্ষিক কোণ',
+                value: `${fmtBn(carAngleDeg, 1)}°`,
+                toneClass: 'text-amber-700 dark:text-amber-300',
+              },
+              {
+                label: 'আপেক্ষিক বেগ',
+                value: fmtBn(Math.hypot(vr, vCar), 1),
+                unit: 'm/s',
+                toneClass: 'text-rose-700 dark:text-rose-300',
+              },
+            ]}
+          />
+          <StickyCanvasShell title="গাড়ির উইন্ডশিল্ড ও বৃষ্টির ছায়া">
+            <ModeBCanvas vCar={vCar} vr={vr} playing={playing} isDark={isDark} />
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1 text-xs font-bold text-white dark:bg-sky-500 dark:text-slate-950"
+              >
+                {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                <span>{playing ? 'বিরতি' : 'চালান'}</span>
+              </button>
             </div>
-            <input
-              type="range"
-              min={0}
-              max={25}
-              step={1}
+          </StickyCanvasShell>
+          <div className="glass-card grid grid-cols-1 gap-3 rounded-2xl p-3.5 sm:grid-cols-2">
+            <SliderRow
+              label="গাড়ির বেগ v_car"
               value={vCar}
-              onChange={(e) => setVCar(Number(e.target.value))}
-              className="h-2.5 w-full cursor-pointer accent-sky-600"
+              min={0}
+              max={28}
+              step={1}
+              display={`${fmtBn(vCar, 0)} m/s`}
+              accent="sky"
+              onChange={setVCar}
+            />
+            <SliderRow
+              label="বৃষ্টির খাড়া বেগ v_r"
+              value={vr}
+              min={3}
+              max={20}
+              step={0.5}
+              display={`${fmtBn(vr, 1)} m/s`}
+              accent="emerald"
+              onChange={setVr}
             />
           </div>
-        </StickyCanvasShell>
+        </>
       )}
 
+      {/* ---------- MODE C: Airplane & Crosswind ---------- */}
       {subMode === 'plane' && (
-        <StickyCanvasShell title="বিমান ও ক্রসউইন্ড নেভিগেশন">
-          <ModeCCanvas vAir={vAir} vCross={vCross} crabAngleDeg={crabAngle} isDark={isDark} />
-          <div className="glass-card mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="block space-y-1">
-              <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <span>ক্রসউইন্ড (v_cross)</span>
-                <span className="font-mono text-amber-600 dark:text-amber-400">{vCross} m/s</span>
-              </div>
-              <input
-                type="range"
-                min={-15}
-                max={15}
-                step={1}
-                value={vCross}
-                onChange={(e) => setVCross(Number(e.target.value))}
-                className="h-2.5 w-full cursor-pointer accent-amber-500"
-              />
-            </label>
-            <label className="block space-y-1">
-              <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <span>ক্র্যাব অ্যাঙ্গেল (θ_crab)</span>
-                <span className="font-mono text-sky-600 dark:text-sky-400">{crabAngle}°</span>
-              </div>
-              <input
-                type="range"
-                min={-45}
-                max={45}
-                step={1}
-                value={crabAngle}
-                onChange={(e) => setCrabAngle(Number(e.target.value))}
-                className="h-2.5 w-full cursor-pointer accent-sky-600"
-              />
-            </label>
+        <>
+          <GuidedBanner
+            title="বিমান ও ক্রসউইন্ড নেভিগেশন"
+            text="পাশের বাতাস বিমানকে সরিয়ে দিতে চায়। বাতাসের উল্টোদিকে সঠিক ক্র্যাব কোণ দিয়ে রানওয়ে সোজাসুজি রাখুন!"
+            readouts={[
+              {
+                label: 'সঠিক ক্র্যাব কোণ',
+                value: `${idealCrabDeg > 0 ? '+' : ''}${fmtBn(idealCrabDeg, 1)}°`,
+                toneClass: 'text-emerald-700 dark:text-emerald-300',
+              },
+              {
+                label: 'বর্তমান কোণ',
+                value: `${crabAngle > 0 ? '+' : ''}${fmtBn(crabAngle, 1)}°`,
+                toneClass: 'text-sky-700 dark:text-sky-300',
+              },
+            ]}
+          />
+          <StickyCanvasShell title="বিমান ও ক্রসউইন্ড সিমুলেশন">
+            <ModeCCanvas vAir={vAir} vCross={vCross} crabAngleDeg={crabAngle} isDark={isDark} />
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setCrabAngle(Number(idealCrabDeg.toFixed(1)))}
+                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+              >
+                সঠিক ক্র্যাব কোণ বসান
+              </button>
+            </div>
+          </StickyCanvasShell>
+          <div className="glass-card grid grid-cols-1 gap-3 rounded-2xl p-3.5 sm:grid-cols-3">
+            <SliderRow
+              label="বিমানের বায়ুবেগ v_air"
+              value={vAir}
+              min={12}
+              max={35}
+              step={1}
+              display={`${fmtBn(vAir, 0)} m/s`}
+              accent="sky"
+              onChange={setVAir}
+            />
+            <SliderRow
+              label="ক্রসউইন্ড v_w"
+              value={vCross}
+              min={-15}
+              max={15}
+              step={0.5}
+              display={`${vCross > 0 ? '+' : ''}${fmtBn(vCross, 1)} m/s`}
+              accent="amber"
+              onChange={setVCross}
+            />
+            <SliderRow
+              label="ক্র্যাব কোণ θ"
+              value={crabAngle}
+              min={-50}
+              max={50}
+              step={0.5}
+              display={`${crabAngle > 0 ? '+' : ''}${fmtBn(crabAngle, 1)}°`}
+              accent="emerald"
+              onChange={setCrabAngle}
+            />
           </div>
-        </StickyCanvasShell>
+        </>
       )}
     </div>
   );
 }
 
+function SliderRow({ label, value, min, max, step, display, accent, disabled = false, onChange }) {
+  const accentMap = {
+    sky: 'accent-sky-600 dark:accent-sky-400',
+    emerald: 'accent-emerald-600 dark:accent-emerald-400',
+    amber: 'accent-amber-500 dark:accent-amber-400',
+    rose: 'accent-rose-600 dark:accent-rose-400',
+  };
+  return (
+    <label className="block space-y-1">
+      <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
+        <span>{label}</span>
+        <span className="rounded-md bg-white/80 px-2 py-0.5 font-bold text-slate-900 dark:bg-slate-800 dark:text-white">
+          {display}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className={`h-2 w-full cursor-pointer rounded-lg bg-slate-200 disabled:opacity-50 dark:bg-slate-700 ${
+          accentMap[accent] || accentMap.sky
+        }`}
+      />
+    </label>
+  );
+}
+
+// ---------- Tab 2: Derivation ----------
 function DerivationTab() {
   const steps = [
     {
       num: '১',
-      title: 'বাতাসসহ আপেক্ষিক বেগের মূল ভেক্টর সমীকরণ',
-      desc: 'বাতাসের বেগ v_w এবং ব্যক্তির বেগ v_m বিবেচনা করলে বৃষ্টির আপেক্ষিক বেগ:',
-      latex: '\\vec{v}_{rm} = \\vec{v}_r + \\vec{v}_w - \\vec{v}_m',
+      title: 'বাতাসসহ আপেক্ষিক বেগের মূল সমীকরণ',
+      desc: 'বাতাসের বেগ v_w (ডানে ধনাত্মক) এবং ব্যক্তির বেগ v_m (ডানে ধনাত্মক) হলে বৃষ্টির আপেক্ষিক বেগ:',
+      latex: '\\vec{v}_{rm} = (\\vec{v}_r + \\vec{v}_w) - \\vec{v}_m = (v_w - v_m)\\hat{i} - v_r\\hat{j}',
     },
     {
       num: '২',
       title: 'আপেক্ষিক বেগের মান',
-      desc: 'পিথাগোরাসের উপপাদ্য অনুসারে লব্ধি আপেক্ষিক বেগের মান:',
+      desc: 'পিথাগোরাসের সূত্র অনুযায়ী অনুভূত বৃষ্টির মোট বেগ:',
       latex: 'v_{rm} = \\sqrt{v_r^2 + (v_m - v_w)^2}',
     },
     {
       num: '৩',
-      title: 'বাতাসসহ ছাতা বাঁকানোর কোণ (θ)',
-      desc: 'উল্লম্বের সাথে ছাতা হেলাবার সঠিক কোণ:',
-      latex: '\\tan\\theta = \\frac{v_m - v_w}{v_r} \\implies \\theta = \\tan^{-1}\\left(\\frac{v_m - v_w}{v_r}\\right)',
+      title: 'ছাতা হেলানোর সঠিক কোণ (θ)',
+      desc: 'উল্লম্ব থেকে সামনের দিকে (ডানে +θ) ছাতা হেলানোর শর্ত:',
+      latex: '\\tan\\theta = \\frac{v_m - v_w}{v_r} \\implies \\theta = \\tan^{-1}\\!\\left(\\frac{v_m - v_w}{v_r}\\right)',
     },
   ];
 
   return (
-    <div className="space-y-3">
-      <FormulaRenderer
-        latex="\vec{v}_{rm} = \vec{v}_r + \vec{v}_w - \vec{v}_m | \tan\theta = \frac{v_m - v_w}{v_r}"
-        label="বাতাস ও বৃষ্টির আপেক্ষিক বেগ সূত্রাবলী"
-      />
-      <div className="space-y-3">
-        {steps.map((s) => (
-          <div key={s.num} className="glass-card rounded-2xl p-3 sm:p-3">
-            <div className="mb-2 flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
-                {s.num}
-              </span>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">{s.title}</h4>
-            </div>
-            <p className="mb-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">{s.desc}</p>
-            <FormulaRenderer latex={s.latex} label="" className="py-2.5 sm:py-3" />
-          </div>
-        ))}
+    <div className="space-y-3 pb-4">
+      <div className="glass-card rounded-2xl p-3.5">
+        <div className="mb-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+          বৃষ্টি ও বাতাসের আপেক্ষিক বেগ সূত্রাবলি
+        </div>
+        <div className="overflow-x-auto rounded-xl bg-white/80 px-3 py-2 dark:bg-slate-900/75">
+          <FormulaRenderer
+            latex={'\\vec{v}_{rm} = \\vec{v}_r + \\vec{v}_w - \\vec{v}_m \\;|\\; \\tan\\theta = \\frac{v_m - v_w}{v_r}'}
+            display
+          />
+        </div>
       </div>
+
+      {steps.map((s) => (
+        <div key={s.num} className="glass-card rounded-2xl p-3.5">
+          <div className="mb-1.5 flex items-center gap-2">
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-100 text-xs font-bold text-sky-800 dark:bg-sky-500/20 dark:text-sky-200">
+              {s.num}
+            </span>
+            <h4 className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
+              {s.title}
+            </h4>
+          </div>
+          <p className="mb-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200">{s.desc}</p>
+          <div className="overflow-x-auto rounded-xl bg-white/80 px-3 py-2 dark:bg-slate-900/75">
+            <FormulaRenderer latex={s.latex} display />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
+// ---------- Tab 3: Why & How ----------
 function WhyHowTab() {
   const [openIdx, setOpenIdx] = useState(0);
   const items = [
     {
       q: 'দৌড়ালে বৃষ্টি সামনে থেকে তির্যকভাবে লাগে কেন?',
-      a: 'স্থির অবস্থায় বৃষ্টি খাড়া নিচে পড়ে। কিন্তু আপনি যখন সামনের দিকে দৌড়ান, তখন আপেক্ষিক বেগের কারণে বৃষ্টির গতিমুখ আপনার মুখের দিকে ঝুঁকে যায়।',
+      a: 'স্থির অবস্থায় বৃষ্টি খাড়া নিচে পড়ে। কিন্তু আপনি যখন সামনের দিকে দৌড়ান, তখন আপনার সাপেক্ষে বৃষ্টির একটি বিপরীতমুখী অনুভূমিক বেগ তৈরি হয়—ফলে বৃষ্টি সামনে থেকে মুখের দিকে ঝুঁকে পড়ে।',
+    },
+    {
+      q: 'বাতাস একই বেগে পেছন থেকে বইলে ছাতা কোথায় ধরবেন?',
+      a: 'যদি আপনার বেগ ও একই দিকের বাতাসের বেগ সমান হয় (v_m = v_w), তবে আপেক্ষিক অনুভূমিক বেগ শূন্য হয়ে যায়। তখন বৃষ্টি ঠিক মাথার ওপর দিয়ে খাড়া পড়তে দেখা যাবে এবং ছাতা সোজা (০°) ধরলেই চলবে!',
     },
     {
       q: 'চলন্ত গাড়ির পেছনের কাচ শুকনো থাকে কেন?',
-      a: 'গাড়ির উচ্চগতির কারণে বৃষ্টির ফোঁটাগুলো তির্যকভাবে কেবল সামনের উইন্ডশিল্ডে সজোরে আঘাত করে, ফলে পেছনের কাচে বৃষ্টির আড়াল (Rain Shadow) তৈরি হয়।',
+      a: 'গাড়ি দ্রুত চলার সময় বৃষ্টির ফোঁটাগুলো পেছনের দিকে তির্যকভাবে নেমে আসে; ফলে গাড়ির ছাদের ঠিক পেছনে একটি ‘বৃষ্টির ছায়া’ তৈরি হয় যেখানে ফোঁটাগুলো পৌঁছাতে পারে না।',
     },
     {
-      q: 'পাইলটরা ঝড়ো বাতাসে বিমান বাঁকা করে চালান কেন?',
-      a: 'ক্রসউইন্ড বা পাশের বাতাসের ধাক্কা মোকাবেলা করে রানওয়ের সেন্টারে সোজাসুজি অবতরণ নিশ্চিত করতে পাইলটরা বিমানকে সামান্য বাঁকা বা ক্র্যাব অ্যাঙ্গেলে রাখেন।',
+      q: 'পাইলটরা ঝড়ো বাতাসে বিমান বাঁকা করে নামান কেন?',
+      a: 'পাশের বাতাসের (ক্রসউইন্ড) ধাক্কা কাটানোর জন্য বিমানকে বাতাসের উল্টোদিকে নির্দিষ্ট ক্র্যাব কোণে ঘুরিয়ে রাখতে হয় যাতে মাটির সাপেক্ষে বিমানের প্রকৃত পথ ঠিক রানওয়ের মাঝবরাবর থাকে।',
     },
   ];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5 pb-4">
+      <div className="glass-card rounded-2xl p-4">
+        <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+          কেন এবং কীভাবে কাজ করে?
+        </h3>
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+          প্রতিটি প্রশ্নে ট্যাপ করে সহজ বাংলায় ব্যাখ্যা পড়ুন।
+        </p>
+      </div>
       {items.map((item, idx) => {
         const isOpen = openIdx === idx;
         return (
@@ -1028,17 +1477,17 @@ function WhyHowTab() {
               type="button"
               onClick={() => setOpenIdx(isOpen ? -1 : idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-xs font-bold text-slate-900 hover:bg-white/50 dark:text-slate-100 dark:hover:bg-white/10 sm:text-sm"
+              className="flex min-h-[50px] w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs font-bold text-slate-900 hover:bg-white/50 dark:text-white dark:hover:bg-white/5 sm:text-sm"
             >
               <span>{item.q}</span>
               {isOpen ? (
                 <ChevronDown className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
               ) : (
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 dark:text-slate-300" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-300" />
               )}
             </button>
             {isOpen && (
-              <div className="border-t border-slate-200/70 bg-white/45 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 sm:text-sm">
+              <div className="border-t border-slate-200/70 px-4 py-3 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:text-slate-200">
                 {item.a}
               </div>
             )}
@@ -1049,12 +1498,14 @@ function WhyHowTab() {
   );
 }
 
+// ---------- Tab 4: Practical Table + Theme-Aware SVG Graph ----------
 function PracticalTab() {
   const isDark = useIsDarkMode();
   const [vr, setVr] = useState(10);
   const [vm, setVm] = useState(6);
   const [rows, setRows] = useState(() =>
     [
+      { vr: 10, vm: -5 },
       { vr: 10, vm: 0 },
       { vr: 10, vm: 5 },
       { vr: 10, vm: 10 },
@@ -1068,71 +1519,70 @@ function PracticalTab() {
   const cur = calcRainPhysics(vr, vm, 0);
 
   const addReading = () => {
-    setRows((prev) => [...prev, { id: Date.now(), vr, vm, ...cur }].sort((a, b) => a.vm - b.vm));
+    setRows((prev) =>
+      [...prev.filter((r) => !(r.vr === vr && r.vm === vm)), { id: Date.now(), vr, vm, ...cur }].sort(
+        (a, b) => a.vm - b.vm
+      )
+    );
   };
 
-  const svgW = 460;
-  const svgH = 215;
-  const padL = 48;
-  const padR = 16;
-  const padT = 18;
-  const padB = 36;
+  const svgW = 520;
+  const svgH = 250;
+  const padL = 52;
+  const padR = 22;
+  const padT = 22;
+  const padB = 46;
   const plotW = svgW - padL - padR;
   const plotH = svgH - padT - padB;
   const mapX = (x) => padL + ((x + 15) / 30) * plotW;
   const mapY = (y) => padT + plotH - ((y + 60) / 120) * plotH;
 
-  const theoryPts = Array.from({ length: 31 }, (_, i) => {
-    const m = -15 + i;
+  const theoryPts = Array.from({ length: 61 }, (_, i) => {
+    const m = -15 + i * 0.5;
     const th = calcRainPhysics(vr, m, 0).idealAngleDeg;
-    return `${mapX(m)},${mapY(Math.max(-60, Math.min(60, th)))}`;
+    return `${mapX(m).toFixed(1)},${mapY(Math.max(-60, Math.min(60, th))).toFixed(1)}`;
   }).join(' ');
 
+  const axisColor = isDark ? '#cbd5e1' : '#334155';
+  const gridColor = isDark ? '#334155' : '#cbd5e1';
+  const labelColor = isDark ? '#e2e8f0' : '#1e293b';
+  const mutedColor = isDark ? '#94a3b8' : '#475569';
+
   return (
-    <div className="space-y-4">
-      <div className="glass-card rounded-2xl p-3 sm:p-3">
+    <div className="space-y-3.5 pb-4">
+      <div className="glass-card rounded-2xl p-3.5">
         <PracticalStepHeader
           step={1}
-          title="v_m ও v_r পরিবর্তন করে θ ও v_rm রেকর্ড করুন"
-          hint={`বর্তমান হিসাব: θ = ${formatNum(cur.idealAngleDeg, 1)}°, v_rm = ${formatNum(cur.vrm, 2)} m/s`}
+          title="v_m ও v_r বদলে সঠিক কোণ θ ও v_rm রেকর্ড করুন"
+          hint={`বর্তমান: θ = ${fmtBn(cur.idealAngleDeg, 1)}°, v_rm = ${fmtBn(cur.vrm, 2)} m/s`}
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block space-y-1">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>বৃষ্টির বেগ (v_r)</span>
-              <span className="font-mono text-sky-600 dark:text-sky-400">{vr} m/s</span>
-            </div>
-            <input
-              type="range"
-              min={4}
-              max={20}
-              step={1}
-              value={vr}
-              onChange={(e) => setVr(Number(e.target.value))}
-              className="h-2.5 w-full cursor-pointer accent-sky-600"
-            />
-          </label>
-          <label className="block space-y-1">
-            <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
-              <span>ব্যক্তির বেগ (v_m)</span>
-              <span className="font-mono text-emerald-600 dark:text-emerald-400">{vm} m/s</span>
-            </div>
-            <input
-              type="range"
-              min={-15}
-              max={15}
-              step={1}
-              value={vm}
-              onChange={(e) => setVm(Number(e.target.value))}
-              className="h-2.5 w-full cursor-pointer accent-emerald-600"
-            />
-          </label>
+          <SliderRow
+            label="বৃষ্টির বেগ v_r"
+            value={vr}
+            min={4}
+            max={20}
+            step={1}
+            display={`${fmtBn(vr, 0)} m/s`}
+            accent="sky"
+            onChange={setVr}
+          />
+          <SliderRow
+            label="ব্যক্তির বেগ v_m"
+            value={vm}
+            min={-15}
+            max={15}
+            step={1}
+            display={`${vm > 0 ? '+' : ''}${fmtBn(vm, 0)} m/s`}
+            accent="emerald"
+            onChange={setVm}
+          />
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={addReading}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-700"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>রিডিং নিন</span>
@@ -1140,41 +1590,51 @@ function PracticalTab() {
           <button
             type="button"
             onClick={() => setRows([])}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:border-rose-900/60 dark:bg-rose-500/10 dark:text-rose-300"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:border-rose-900/60 dark:bg-rose-500/10 dark:text-rose-300"
           >
             সব মুছুন
           </button>
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl p-3 sm:p-3">
-        <PracticalStepHeader step={2} title="পর্যবেক্ষণ ছক (v_m, v_r, θ, v_rm)" hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং`} />
+      <div className="glass-card rounded-2xl p-3.5">
+        <PracticalStepHeader
+          step={2}
+          title="পর্যবেক্ষণ ছক"
+          hint={`মোট ${toBengaliNumber(rows.length)}টি রিডিং`}
+        />
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[11px] sm:text-xs">
+          <table className="w-full min-w-[310px] text-center text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200">
-                <th className="px-1.5 py-2 sm:px-2.5">#</th>
-                <th className="px-1.5 py-2 sm:px-2.5">v_m (m/s)</th>
-                <th className="px-1.5 py-2 sm:px-2.5">v_r (m/s)</th>
-                <th className="px-1.5 py-2 sm:px-2.5">কোণ θ (°)</th>
-                <th className="px-1.5 py-2 sm:px-2.5">v_rm (m/s)</th>
-                <th className="px-1.5 py-2 text-right">মুছুন</th>
+              <tr className="border-b border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                <th className="py-2 font-bold">v_m (m/s)</th>
+                <th className="py-2 font-bold">v_r (m/s)</th>
+                <th className="py-2 font-bold">কোণ θ (°)</th>
+                <th className="py-2 font-bold">v_rm (m/s)</th>
+                <th className="py-2 font-bold">মুছুন</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/60 font-mono tabular-nums dark:divide-white/10">
-              {rows.map((r, i) => (
+            <tbody className="divide-y divide-slate-200/70 dark:divide-white/10">
+              {rows.map((r) => (
                 <tr key={r.id} className="text-slate-800 dark:text-slate-200">
-                  <td className="px-1.5 py-2 sm:px-2.5">{i + 1}</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-emerald-600 dark:text-emerald-400">{r.vm}</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-sky-600 dark:text-sky-400">{r.vr}</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-amber-600 dark:text-amber-400">{formatNum(r.idealAngleDeg, 1)}°</td>
-                  <td className="px-1.5 py-2 sm:px-2.5 font-bold text-rose-600 dark:text-rose-400">{formatNum(r.vrm, 2)}</td>
-                  <td className="px-1.5 py-2 text-right">
+                  <td className="py-2 font-bold text-emerald-700 dark:text-emerald-300">
+                    {r.vm > 0 ? '+' : ''}
+                    {fmtBn(r.vm, 0)}
+                  </td>
+                  <td className="py-2 text-sky-700 dark:text-sky-300">{fmtBn(r.vr, 0)}</td>
+                  <td className="py-2 font-bold text-amber-700 dark:text-amber-300">
+                    {r.idealAngleDeg > 0 ? '+' : ''}
+                    {fmtBn(r.idealAngleDeg, 1)}°
+                  </td>
+                  <td className="py-2 font-bold text-rose-700 dark:text-rose-300">
+                    {fmtBn(r.vrm, 2)}
+                  </td>
+                  <td className="py-2">
                     <button
                       type="button"
                       aria-label="রিডিং মুছুন"
-                      onClick={() => setRows((p) => p.filter((x) => x.id !== r.id))}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:text-rose-600 dark:text-slate-300"
+                      onClick={() => setRows((p) => p.filter((item) => item.id !== r.id))}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:text-rose-600 dark:text-slate-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -1186,43 +1646,126 @@ function PracticalTab() {
         </div>
       </div>
 
-      <div className="glass-card rounded-2xl p-3 sm:p-3">
-        <PracticalStepHeader step={3} title="ব্যক্তির বেগ v_m বনাম ছাতার কোণ θ লেখচিত্র" hint={`স্থির v_r = ${vr} m/s এর তাত্ত্বিক বক্ররেখা`} />
-        <div className="overflow-x-auto">
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} className="h-auto w-full min-w-[300px]">
+      <div className="glass-card rounded-2xl p-3.5">
+        <PracticalStepHeader
+          step={3}
+          title="ব্যক্তির বেগ v_m বনাম ছাতার কোণ θ লেখচিত্র"
+          hint={`স্থির v_r = ${fmtBn(vr, 0)} m/s-এর তাত্ত্বিক বক্ররেখা`}
+        />
+        <div className="mt-2 overflow-hidden rounded-xl border border-slate-200/80 bg-white/85 p-2 dark:border-slate-700/80 dark:bg-slate-900/90">
+          <svg
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            className="h-auto w-full"
+            role="img"
+            aria-label="ব্যক্তির বেগ বনাম ছাতার কোণ লেখচিত্র"
+          >
             {[-60, -30, 0, 30, 60].map((deg) => (
-              <g key={deg}>
+              <g key={`gy-${deg}`}>
                 <line
                   x1={padL}
                   y1={mapY(deg)}
-                  x2={svgW - padR}
+                  x2={padL + plotW}
                   y2={mapY(deg)}
-                  stroke={deg === 0 ? (isDark ? '#64748b' : '#94a3b8') : isDark ? '#334155' : '#e2e8f0'}
+                  stroke={deg === 0 ? axisColor : gridColor}
+                  strokeWidth={deg === 0 ? 1.5 : 1}
+                  strokeDasharray={deg === 0 ? undefined : '4 4'}
                 />
-                <text x={padL - 5} y={mapY(deg) + 3} textAnchor="end" fontSize="9" fill={isDark ? '#94a3b8' : '#64748b'}>
-                  {deg}°
+                <text
+                  x={padL - 8}
+                  y={mapY(deg) + 4}
+                  textAnchor="end"
+                  fontSize="10.5"
+                  fontWeight="600"
+                  fill={mutedColor}
+                >
+                  {deg > 0 ? `+${toBengaliNumber(deg)}` : toBengaliNumber(deg)}°
                 </text>
               </g>
             ))}
+
             {[-15, -10, -5, 0, 5, 10, 15].map((m) => (
-              <text key={m} x={mapX(m)} y={padT + plotH + 14} textAnchor="middle" fontSize="9" fill={isDark ? '#94a3b8' : '#64748b'}>
-                {m}
-              </text>
+              <g key={`gx-${m}`}>
+                <line
+                  x1={mapX(m)}
+                  y1={padT}
+                  x2={mapX(m)}
+                  y2={padT + plotH}
+                  stroke={m === 0 ? axisColor : gridColor}
+                  strokeWidth={m === 0 ? 1.5 : 1}
+                  strokeDasharray={m === 0 ? undefined : '4 4'}
+                />
+                <text
+                  x={mapX(m)}
+                  y={padT + plotH + 17}
+                  textAnchor="middle"
+                  fontSize="10.5"
+                  fontWeight="600"
+                  fill={mutedColor}
+                >
+                  {m > 0 ? `+${toBengaliNumber(m)}` : toBengaliNumber(m)}
+                </text>
+              </g>
             ))}
-            <polyline fill="none" stroke="#10b981" strokeWidth="2.2" strokeDasharray="5 4" points={theoryPts} />
+
+            <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke={axisColor} strokeWidth="2" />
+            <line
+              x1={padL}
+              y1={padT + plotH}
+              x2={padL + plotW}
+              y2={padT + plotH}
+              stroke={axisColor}
+              strokeWidth="2"
+            />
+
+            <polyline
+              fill="none"
+              stroke={isDark ? '#34d399' : '#059669'}
+              strokeWidth="3"
+              strokeLinejoin="round"
+              points={theoryPts}
+            />
+
             {rows.map((r) => (
               <circle
                 key={r.id}
                 cx={mapX(r.vm)}
                 cy={mapY(Math.max(-60, Math.min(60, r.idealAngleDeg)))}
-                r="4.5"
+                r="4.8"
                 fill="#f43f5e"
-                stroke={isDark ? '#0f172a' : '#fff'}
-                strokeWidth="1.5"
+                stroke={isDark ? '#0f172a' : '#ffffff'}
+                strokeWidth="1.8"
               />
             ))}
-            <text x={padL + plotW / 2} y={svgH - 4} textAnchor="middle" fontSize="10" fontWeight="600" fill={isDark ? '#e2e8f0' : '#1e293b'}>
+
+            <circle
+              cx={mapX(vm)}
+              cy={mapY(Math.max(-60, Math.min(60, cur.idealAngleDeg)))}
+              r="5.5"
+              fill={isDark ? '#fbbf24' : '#d97706'}
+              stroke={isDark ? '#0f172a' : '#ffffff'}
+              strokeWidth="2"
+            />
+
+            <text
+              x={padL + plotW / 2}
+              y={svgH - 8}
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="700"
+              fill={labelColor}
+            >
               ব্যক্তির বেগ v_m (m/s)
+            </text>
+            <text
+              x={15}
+              y={padT + plotH / 2}
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="700"
+              fill={labelColor}
+              transform={`rotate(-90 15 ${padT + plotH / 2})`}
+            >
+              ছাতার কোণ θ (ডিগ্রি)
             </text>
           </svg>
         </div>
@@ -1231,43 +1774,54 @@ function PracticalTab() {
   );
 }
 
+// ---------- Tab 5: Real-World Applications ----------
 function ApplicationTab() {
   const apps = [
     {
       icon: Car,
       title: 'বৃষ্টিতে সাইক্লিং ও মোটরবাইক',
       tag: 'আপেক্ষিক বেগ',
+      latex: 'v_{rm} = \\sqrt{v_r^2 + v_m^2}',
       accent: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
-      desc: 'বাইক বা সাইকেল দ্রুত চালালে বৃষ্টির আপেক্ষিক বেগ ও কোণ তীব্র হয়, যা হেলমেট ভাইজর ও উইন্ডস্ক্রিন ডিজাইনে বিশেষভাবে বিবেচনায় নেওয়া হয়।',
+      desc: 'বাইক বা সাইকেল দ্রুত চালালে বৃষ্টির আপেক্ষিক বেগ ও আঘাতের কোণ তীব্র হয়, যা হেলমেট ভাইজর ও উইন্ডস্ক্রিন ডিজাইনে বিবেচনা করা হয়।',
     },
     {
       icon: Wind,
       title: 'গাড়ির ওয়াইপার ডিজাইন',
-      tag: 'উইন্ডশিল্ড ফিজিক্স',
+      tag: 'উইন্ডশিল্ড পদার্থবিজ্ঞান',
+      latex: '\\tan\\theta = \\frac{v_{\\text{car}}}{v_r}',
       accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-      desc: 'গাড়ির গতির সাথে বৃষ্টির তির্যক আঘাতের কারণে সামনের কাচের ওয়াইপার দ্বিগুণ গতিতে কাজ করাতে হয়।',
+      desc: 'গাড়ির গতির সাথে বৃষ্টির তির্যক আঘাতের কারণে সামনের কাচের ওয়াইপার দ্রুত চালাতে হয়, কিন্তু পেছনের কাচ বৃষ্টির ছায়ায় থাকে।',
     },
     {
       icon: Compass,
-      title: 'এভিয়েশন নেভিগেশন',
-      tag: 'ক্রসউইন্ড ও ল্যান্ডিং',
+      title: 'বিমান চলাচল ও অবতরণ',
+      tag: 'ক্রসউইন্ড নেভিগেশন',
+      latex: '\\sin\\theta = -\\frac{v_w}{v_{\\text{air}}}',
       accent: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-      desc: 'ঝড়ো বাতাসে বিমান অবতরণের সময় আপেক্ষিক বেগ ও ক্রসউইন্ড ভেক্টর হিসাব করে ক্র্যাব অ্যাঙ্গেলে বিমান নামানো হয়।',
+      desc: 'ঝড়ো বাতাসে বিমান অবতরণের সময় পাশের বাতাসের বেগ হিসাব করে নির্দিষ্ট ক্র্যাব কোণে বিমান রানওয়েতে নামানো হয়।',
     },
   ];
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
+    <div className="grid gap-3 pb-4 md:grid-cols-3">
       {apps.map((app) => {
         const Icon = app.icon;
         return (
-          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-3 sm:p-3">
-            <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${app.accent}`}>
+          <div key={app.title} className="glass-card flex flex-col rounded-2xl p-4">
+            <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${app.accent}`}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">{app.tag}</p>
-            <h3 className="font-display mt-0.5 text-base font-bold text-slate-900 dark:text-white">{app.title}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">{app.desc}</p>
+            <p className="mt-3 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              {app.tag}
+            </p>
+            <h3 className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
+              {app.title}
+            </h3>
+            <div className="my-2 overflow-x-auto rounded-lg bg-white/80 px-2 py-1.5 dark:bg-slate-900/75">
+              <FormulaRenderer latex={app.latex} display />
+            </div>
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">{app.desc}</p>
           </div>
         );
       })}

@@ -141,7 +141,7 @@ export function ChemistryReferenceModal({
               >
                 {activeTab === 'elements'
                   ? '১১৮টি মৌলের নাম, প্রতীক ও পারমাণবিক ভর'
-                  : 'মৌলের পর্যায়বৃত্ত ধর্মের চারণি'}
+                  : 'মৌলের পর্যায়বৃত্ত ধর্মের সারণি'}
               </h2>
               <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                 রসায়ন ১ম পত্র · অধ্যায় ৩ (মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন)
@@ -193,7 +193,7 @@ export function ChemistryReferenceModal({
               }`}
             >
               <Table2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>পর্যায়বৃত্ত ধর্মের চারণি</span>
+              <span>পর্যায়বৃত্ত ধর্মের সারণি</span>
             </button>
           </div>
 
@@ -283,7 +283,7 @@ export function ChemistryReferenceModal({
                 <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 sm:block">
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-100/90 text-xs font-bold text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+                      <tr className="border-b border-slate-200 bg-slate-100/90 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-100">
                         <th className="px-3.5 py-3 tabular-nums">সংখ্যা (Z)</th>
                         <th className="px-3.5 py-3">প্রতীক</th>
                         <th className="px-3.5 py-3">মৌলের নাম (বাংলা ও ইংরেজি)</th>
@@ -302,7 +302,7 @@ export function ChemistryReferenceModal({
                             {toBengaliNumber(el.z)} ({el.z})
                           </td>
                           <td className="px-3.5 py-2.5">
-                            <span className="inline-flex min-w-[38px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-sm font-bold text-emerald-800 dark:border-slate-700 dark:bg-slate-800 dark:text-emerald-300">
+                            <span className="inline-flex min-w-[38px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-sm font-bold text-emerald-800 dark:border-emerald-500/35 dark:bg-slate-800 dark:text-emerald-300">
                               {el.symbol}
                             </span>
                           </td>
@@ -340,7 +340,7 @@ export function ChemistryReferenceModal({
                   {filteredElements.map((el) => (
                     <div
                       key={el.z}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-700/80 dark:bg-slate-800/75"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50/80 dark:border-emerald-500/30 dark:bg-emerald-950/50">
@@ -411,7 +411,7 @@ export function ChemistryReferenceModal({
               <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:block">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-100 text-xs font-bold text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
+                    <tr className="border-b border-slate-200 bg-slate-100 text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-100">
                       <th className="w-[18%] px-4 py-3">পর্যায়বৃত্ত ধর্ম</th>
                       <th className="w-[16%] px-4 py-3">বাম → ডানে (পর্যায়ে)</th>
                       <th className="w-[16%] px-4 py-3">ওপর → নিচে (গ্রুপে)</th>

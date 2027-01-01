@@ -82,30 +82,46 @@ function getHeatmapStyle(el, propId, isDark) {
   const val = el[propId];
   if (val === null || val === undefined) {
     return isDark
-      ? { backgroundColor: '#1e293b', color: '#94a3b8' }
+      ? { backgroundColor: '#1e293b', color: '#94a3b8', borderColor: 'rgba(148,163,184,0.22)' }
       : { backgroundColor: '#f1f5f9', color: '#64748b' };
   }
   const prop = PROPERTIES.find((p) => p.id === propId) || PROPERTIES[0];
   const norm = Math.max(0, Math.min(1, (val - prop.min) / (prop.max - prop.min)));
 
   if (propId === 'radius') {
-    const light = isDark ? 18 + norm * 32 : 94 - norm * 42;
-    const text = light < 52 ? '#f8fafc' : '#0f172a';
-    return { backgroundColor: `hsl(204, 82%, ${light}%)`, color: text };
+    const light = isDark ? 19 + norm * 22 : 94 - norm * 42;
+    const text = isDark || light < 52 ? '#f8fafc' : '#0f172a';
+    return {
+      backgroundColor: `hsl(204, ${isDark ? 72 : 82}%, ${light}%)`,
+      color: text,
+      borderColor: isDark ? 'rgba(56,189,248,0.28)' : undefined,
+    };
   }
   if (propId === 'ie') {
-    const light = isDark ? 18 + norm * 34 : 95 - norm * 44;
-    const text = light < 52 ? '#f8fafc' : '#0f172a';
-    return { backgroundColor: `hsl(24, 90%, ${light}%)`, color: text };
+    const light = isDark ? 19 + norm * 21 : 95 - norm * 44;
+    const text = isDark || light < 52 ? '#f8fafc' : '#0f172a';
+    return {
+      backgroundColor: `hsl(24, ${isDark ? 76 : 90}%, ${light}%)`,
+      color: text,
+      borderColor: isDark ? 'rgba(251,146,60,0.3)' : undefined,
+    };
   }
   if (propId === 'ea') {
-    const light = isDark ? 17 + norm * 33 : 95 - norm * 46;
-    const text = light < 52 ? '#f8fafc' : '#0f172a';
-    return { backgroundColor: `hsl(162, 74%, ${light}%)`, color: text };
+    const light = isDark ? 18 + norm * 20 : 95 - norm * 46;
+    const text = isDark || light < 52 ? '#f8fafc' : '#0f172a';
+    return {
+      backgroundColor: `hsl(162, ${isDark ? 64 : 74}%, ${light}%)`,
+      color: text,
+      borderColor: isDark ? 'rgba(52,211,153,0.28)' : undefined,
+    };
   }
-  const light = isDark ? 19 + norm * 34 : 95 - norm * 44;
-  const text = light < 52 ? '#f8fafc' : '#0f172a';
-  return { backgroundColor: `hsl(268, 76%, ${light}%)`, color: text };
+  const light = isDark ? 20 + norm * 21 : 95 - norm * 44;
+  const text = isDark || light < 52 ? '#f8fafc' : '#0f172a';
+  return {
+    backgroundColor: `hsl(268, ${isDark ? 68 : 76}%, ${light}%)`,
+    color: text,
+    borderColor: isDark ? 'rgba(192,132,252,0.28)' : undefined,
+  };
 }
 
 function useIsDarkMode() {

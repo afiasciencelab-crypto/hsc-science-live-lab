@@ -302,6 +302,87 @@ export const REVERSE_SOLVERS = [
     },
   },
   {
+    id: 'kinematics-suvat-distance',
+    title: 'সরণ ও ত্বরণের সমীকরণ (s = ut + ½at²)',
+    category: 'physics-1',
+    variables: [
+      { id: 's', name: 'সরণ (s)', type: 'length', default: 102 },
+      { id: 'u', name: 'আদিবেগ (u)', type: 'velocity', default: 5 },
+      { id: 'a', name: 'ত্বরণ (a)', type: 'acceleration', default: 4 },
+      { id: 't', name: 'সময় (t)', type: 'time', default: 6 },
+    ],
+    solve(targetId, inputs) {
+      const s = inputs.s ?? 102;
+      const u = inputs.u ?? 5;
+      const a = inputs.a ?? 4;
+      const t = inputs.t ?? 6;
+
+      if (targetId === 's') {
+        const val = u * t + 0.5 * a * t * t;
+        return {
+          value: val,
+          unit: 'মিটার (m)',
+          steps: [
+            { label: 'মূল সমীকরণ', latex: 's = ut + \\frac{1}{2}at^2' },
+            { label: 'মান প্রতিস্থাপন', latex: `s = (${u})(${t}) + \\frac{1}{2}(${a})(${t})^2` },
+            { label: 'ফলাফল', latex: `s = ${val.toFixed(3)}\\text{ m}` },
+          ],
+        };
+      } else if (targetId === 'u') {
+        if (Math.abs(t) < 1e-6) throw new Error('সময় শূন্য হতে পারে না।');
+        const val = (s - 0.5 * a * t * t) / t;
+        return {
+          value: val,
+          unit: 'মিটার/সেকেন্ড (m/s)',
+          steps: [
+            { label: 'সমীকরণ রূপান্তর', latex: 'u = \\frac{s - \\frac{1}{2}at^2}{t}' },
+            { label: 'ফলাফল', latex: `u = ${val.toFixed(3)}\\text{ m/s}` },
+          ],
+        };
+      } else if (targetId === 'a') {
+        if (Math.abs(t) < 1e-6) throw new Error('সময় শূন্য হতে পারে না।');
+        const val = (2 * (s - u * t)) / (t * t);
+        return {
+          value: val,
+          unit: 'মিটার/সে² (m/s²)',
+          steps: [
+            { label: 'সমীকরণ রূপান্তর', latex: 'a = \\frac{2(s - ut)}{t^2}' },
+            { label: 'ফলাফল', latex: `a = ${val.toFixed(3)}\\text{ m/s}^2` },
+          ],
+        };
+      } else {
+        if (Math.abs(a) < 1e-6) {
+          if (Math.abs(u) < 1e-6) throw new Error('আদিবেগ ও ত্বরণ উভয়ই শূন্য হতে পারে না।');
+          const val = s / u;
+          if (val < 0) throw new Error('ধনাত্মক সময় পাওয়া যায়নি।');
+          return {
+            value: val,
+            unit: 'সেকেন্ড (s)',
+            steps: [
+              { label: 'সমবেগে সময়', latex: 't = \\frac{s}{u}' },
+              { label: 'ফলাফল', latex: `t = ${val.toFixed(3)}\\text{ s}` },
+            ],
+          };
+        }
+        const disc = u * u + 2 * a * s;
+        if (disc < 0) throw new Error('বাস্তব সমাধান নেই (u² + 2as < 0)।');
+        const t1 = (-u + Math.sqrt(disc)) / a;
+        const t2 = (-u - Math.sqrt(disc)) / a;
+        const pos = [t1, t2].filter((x) => x >= 0).sort((x, y) => x - y);
+        if (pos.length === 0) throw new Error('ধনাত্মক সময় পাওয়া যায়নি।');
+        const val = pos[0];
+        return {
+          value: val,
+          unit: 'সেকেন্ড (s)',
+          steps: [
+            { label: 'দ্বিঘাত সমীকরণ', latex: '\\frac{1}{2}at^2 + ut - s = 0' },
+            { label: 'ফলাফল', latex: `t = ${val.toFixed(3)}\\text{ s}` },
+          ],
+        };
+      }
+    },
+  },
+  {
     id: 'ohm-law',
     title: 'ওহমের সূত্র (V = I R)',
     category: 'physics-2',

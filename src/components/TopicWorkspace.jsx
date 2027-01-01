@@ -50,7 +50,7 @@ export function TopicWorkspace({
   const isSimTab = activeTab === 'simulation';
 
   useEffect(() => {
-    setActiveTab(simulationFocusNonce > 0 ? 'simulation' : 'simulation');
+    setActiveTab('simulation');
     setShowQuickInfo(false);
   }, [topic.id, simulationFocusNonce]);
 

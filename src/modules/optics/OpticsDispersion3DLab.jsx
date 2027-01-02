@@ -13,6 +13,7 @@ import {
   addStudioLighting,
   buildPrismStand,
   createLabelSprite,
+  createLaserEmitter,
   createOpticalBenchFloor,
   createPrismGlassMaterial,
   detectSoftwareGl,
@@ -148,18 +149,18 @@ function intersectSeg2D(ox, oy, dx, dy, ax, ay, bx, by) {
   return null;
 }
 
-function createSpectrumScreenTexture(isDark, bands, screenMinY, screenMaxY, monoMode, monoColor) {
+function createSpectrumScreenTexture(_isDark, bands, screenMinY, screenMaxY, monoMode, monoColor) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.fillStyle = isDark ? '#0f172a' : '#f8fafc';
+  ctx.fillStyle = '#091426';
   ctx.fillRect(0, 0, 256, 512);
 
   // Subtle screen border
-  ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.35)' : 'rgba(51,65,85,0.28)';
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
   ctx.lineWidth = 8;
   ctx.strokeRect(4, 4, 248, 504);
 
@@ -252,9 +253,8 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
       powerPreference: 'default',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = false;
     const onContextLost = (e) => {
       e.preventDefault();
@@ -271,15 +271,15 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
     const h = Math.max(240, container.clientHeight);
     renderer.setSize(w, h);
 
-    const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 80);
-    camera.position.set(0.8, 2.0, 9.6);
+    const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 80);
+    camera.position.set(0.6, 2.1, 11.4);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.minDistance = 3.2;
-    controls.maxDistance = 18;
-    controls.target.set(0.5, 0.15, 0);
+    controls.maxDistance = 20;
+    controls.target.set(0.25, 0.15, 0);
 
     const root = new THREE.Group();
     scene.add(root);
@@ -337,19 +337,19 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
     };
   }, [activeTab, isDark]);
 
-  // Camera framing per mode
+  // Camera framing per mode (comfortable on both mobile portrait & desktop)
   useEffect(() => {
     const api = threeRef.current;
     if (!api) return;
     if (mode === 'compare') {
-      api.camera.position.set(2.4, 2.7, 9.8);
-      api.controls.target.set(0.4, 0.1, 0);
+      api.camera.position.set(2.3, 2.75, 11.8);
+      api.controls.target.set(0.2, 0.15, 0);
     } else if (mode === 'spectrum') {
-      api.camera.position.set(0.9, 1.9, 9.6);
-      api.controls.target.set(0.65, 0.15, 0);
+      api.camera.position.set(0.75, 2.05, 11.5);
+      api.controls.target.set(0.35, 0.15, 0);
     } else {
-      api.camera.position.set(0.5, 1.7, 9.0);
-      api.controls.target.set(0.5, 0.15, 0);
+      api.camera.position.set(0.5, 1.9, 11.0);
+      api.controls.target.set(0.25, 0.15, 0);
     }
     api.controls.update();
   }, [mode]);
@@ -367,8 +367,8 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
     }
     pulseRef.current.tracks = [];
 
-    const labelBg = isDark ? 'rgba(15,23,42,0.86)' : 'rgba(255,255,255,0.92)';
-    const labelCol = isDark ? '#f8fafc' : '#0f172a';
+    const labelBg = 'rgba(6,13,27,0.94)';
+    const labelCol = '#f8fafc';
     const baseY = -1.3;
     const prismH = 2.95;
     const halfBase = Math.max(0.22, Math.min(2.25, prismH * Math.tan((apexA / 2) * DEG)));
@@ -401,7 +401,7 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
       prismGroup.add(
         new THREE.LineSegments(
           new THREE.EdgesGeometry(geom),
-          new THREE.LineBasicMaterial({ color: isDark ? 0xbae6fd : 0x0369a1, transparent: true, opacity: 0.74 })
+          new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.88, toneMapped: false, fog: false })
         )
       );
 
@@ -422,40 +422,41 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
       const n1Out = new THREE.Vector3(-abDir.y, abDir.x, 0).normalize();
       const n1In = n1Out.clone().negate();
 
+      // acDir points A -> C (down-right), so outward normal pointing UP-RIGHT is (-acDir.y, acDir.x, 0)
       const acDir = new THREE.Vector3().subVectors(Cpt, Apt).normalize();
-      const n2Out = new THREE.Vector3(acDir.y, -acDir.x, 0).normalize();
+      const n2Out = new THREE.Vector3(-acDir.y, acDir.x, 0).normalize();
       const n2In = n2Out.clone().negate();
 
-      const awayFromQ = n1Out.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), -i1 * DEG).normalize();
-      const P = Q.clone().addScaledVector(awayFromQ, 3.15);
+      // Ray approaches from below the normal (+i1 CCW from n1Out)
+      const awayFromQ = n1Out.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), i1 * DEG).normalize();
+      const P = Q.clone().addScaledVector(awayFromQ, 3.0);
 
-      // Slit barrier S in spectrum mode
       if (showScreen) {
-        const slitPos = Q.clone().addScaledVector(awayFromQ, 1.9);
-        const slitMat = new THREE.MeshStandardMaterial({ color: isDark ? 0x334155 : 0x475569, roughness: 0.65, metalness: 0.45 });
+        prismGroup.add(createLaserEmitter(P, Q, raySet.length > 1 ? 0xffffff : raySet[0].color));
+        const slitPos = Q.clone().addScaledVector(awayFromQ, 1.75);
+        const slitMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.55 });
         const perp = new THREE.Vector3(-awayFromQ.y, awayFromQ.x, 0).normalize();
-        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.95, 1.2), slitMat);
-        topBar.position.copy(slitPos).addScaledVector(perp, 0.62);
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 1.1), slitMat);
+        topBar.position.copy(slitPos).addScaledVector(perp, 0.58);
         topBar.rotation.z = Math.atan2(awayFromQ.y, awayFromQ.x);
         prismGroup.add(topBar);
-        const botBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.95, 1.2), slitMat);
-        botBar.position.copy(slitPos).addScaledVector(perp, -0.62);
+        const botBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 1.1), slitMat);
+        botBar.position.copy(slitPos).addScaledVector(perp, -0.58);
         botBar.rotation.z = Math.atan2(awayFromQ.y, awayFromQ.x);
         prismGroup.add(botBar);
       }
+      addDashedSegment(prismGroup, Q.clone().addScaledVector(n1Out, 1.15), Q.clone().addScaledVector(n1In, 1.05), 0xcbd5e1);
 
       const isWhite = raySet.length > 1;
       addArrowSegment(
         prismGroup,
         P,
         Q,
-        0.044,
-        isWhite ? 0xf8fafc : raySet[0].color,
-        isWhite ? 0xe2e8f0 : raySet[0].color,
-        0.48
+        0.046,
+        isWhite ? 0xf8fafc : raySet[0].color
       );
 
-      const screenX = 4.25;
+      const screenX = 3.55;
       const screenHits = [];
       let extRed = null;
       let extViolet = null;
@@ -465,39 +466,53 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
         const tr = tracePrism2D(apexA, i1, muVal, 1.0);
         if (tr.tir && tr.tirFace === 1) return;
 
-        const r1Dir = n1In.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), -tr.r1).normalize();
+        // Interior ray bends toward n1In on the same side (+r1 CCW from n1In)
+        const r1Dir = n1In.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), tr.r1).normalize();
         const hit = intersectSeg2D(Q.x, Q.y, r1Dir.x, r1Dir.y, Apt.x, Apt.y, Cpt.x, Cpt.y);
-        if (!hit) return;
-
-        const R = new THREE.Vector3(hit.x, hit.y, 0);
-        addArrowSegment(prismGroup, Q, R, raySet.length > 3 ? 0.022 : 0.036, rayItem.color, rayItem.color, 0.45);
-
-        if (tr.tir) {
-          const reflDir = r1Dir.clone().addScaledVector(n2In, -2 * r1Dir.dot(n2In)).normalize();
-          const end = R.clone().addScaledVector(reflDir, 2.0);
-          addArrowSegment(prismGroup, R, end, 0.028, 0xf43f5e);
+        if (!hit) {
+          const hitBase = intersectSeg2D(Q.x, Q.y, r1Dir.x, r1Dir.y, Bpt.x, Bpt.y, Cpt.x, Cpt.y);
+          if (hitBase) {
+            const Hb = new THREE.Vector3(hitBase.x, hitBase.y, 0);
+            addArrowSegment(prismGroup, Q, Hb, 0.032, rayItem.color);
+            if (idx === 0 || idx === raySet.length - 1) {
+              spawnArrowTrack(prismGroup, pulseRef.current.tracks, [P, Q, Hb], rayItem.color, { count: 1, scale: 0.88, speedFactor: 1.4 / muVal });
+            }
+          }
           return;
         }
 
+        const R = new THREE.Vector3(hit.x, hit.y, 0);
+        addArrowSegment(prismGroup, Q, R, raySet.length > 3 ? 0.024 : 0.038, rayItem.color);
+
+        if (tr.tir) {
+          const reflDir = r1Dir.clone().addScaledVector(n2In, -2 * r1Dir.dot(n2In)).normalize();
+          const hitB = intersectSeg2D(R.x, R.y, reflDir.x, reflDir.y, Bpt.x, Bpt.y, Cpt.x, Cpt.y);
+          const end = hitB ? new THREE.Vector3(hitB.x, hitB.y, 0) : R.clone().addScaledVector(reflDir, 2.0);
+          addArrowSegment(prismGroup, R, end, raySet.length > 3 ? 0.024 : 0.038, 0xfb7185);
+          if (raySet.length === 1 || idx === 0 || idx === Math.floor(raySet.length / 2) || idx === raySet.length - 1) {
+            spawnArrowTrack(prismGroup, pulseRef.current.tracks, [P, Q, R, end], 0xfb7185, { count: 1, scale: 0.9, speedFactor: 1.4 / muVal });
+          }
+          return;
+        }
+
+        // Emergent ray bends away from n2Out toward base (-i2 CW from n2Out)
         const outDir = n2Out.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), -tr.i2).normalize();
         let endPt;
         if (showScreen && outDir.x > 0.15) {
           const tScr = (screenX - R.x) / outDir.x;
-          endPt = R.clone().addScaledVector(outDir, Math.min(5.8, Math.max(0.4, tScr)));
+          endPt = R.clone().addScaledVector(outDir, Math.min(5.2, Math.max(0.4, tScr)));
           screenHits.push({ y: endPt.y, css: rayItem.css });
         } else {
-          endPt = R.clone().addScaledVector(outDir, 3.6);
+          endPt = R.clone().addScaledVector(outDir, 3.15);
         }
 
-        addArrowSegment(prismGroup, R, endPt, raySet.length > 3 ? 0.024 : 0.038, rayItem.color, rayItem.color, 0.5);
+        addArrowSegment(prismGroup, R, endPt, raySet.length > 3 ? 0.026 : 0.04, rayItem.color);
 
-        // Save extensions for angular dispersion wedge
         if (mode === 'angular') {
           if (rayItem.en === 'R') extRed = { R, outDir };
           if (rayItem.en === 'V') extViolet = { R, outDir };
         }
 
-        // Animated glowing 3D directional light arrows (red travels faster than violet!)
         if (
           raySet.length === 1 ||
           idx === 0 ||
@@ -511,20 +526,19 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
             rayItem.color,
             {
               count: raySet.length === 1 ? 2 : 1,
-              scale: mode === 'compare' ? 0.8 : 0.96,
+              scale: mode === 'compare' ? 0.82 : 0.96,
               speedFactor: 1.55 / muVal,
             }
           );
         }
       });
 
-      // Frosted projection screen showing rainbow band
       if (showScreen) {
         const sMinY = baseY - 0.85;
         const sMaxY = baseY + prismH + 0.35;
         const sH = sMaxY - sMinY;
         const sTex = createSpectrumScreenTexture(
-          isDark,
+          true,
           screenHits,
           sMinY,
           sMaxY,
@@ -533,10 +547,10 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
         );
         const scrMesh = new THREE.Mesh(
           new THREE.BoxGeometry(0.14, sH, 2.3),
-          new THREE.MeshStandardMaterial({
+          new THREE.MeshBasicMaterial({
             map: sTex,
-            roughness: 0.72,
-            metalness: 0.04,
+            toneMapped: false,
+            fog: false,
           })
         );
         scrMesh.position.set(screenX + 0.07, (sMinY + sMaxY) / 2, 0);
@@ -545,9 +559,9 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
         const lScr = createLabelSprite(raySet.length === 1 ? 'একবর্ণী বিন্দু' : 'বর্ণালি পর্দা', {
           bg: labelBg,
           color: labelCol,
-          scale: 0.34,
+          scale: 0.36,
         });
-        lScr.position.set(screenX, sMaxY + 0.34, 0.15);
+        lScr.position.set(screenX - 0.1, sMaxY + 0.34, 0.15);
         prismGroup.add(lScr);
       }
 
@@ -560,11 +574,12 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
           const Vpt = new THREE.Vector3(tHit.x, tHit.y, 0);
           addDashedSegment(prismGroup, extRed.R, Vpt, 0xef4444);
           addDashedSegment(prismGroup, extViolet.R, Vpt, 0xa855f7);
-          addAngleArc(prismGroup, Vpt, extRed.outDir, extViolet.outDir, 1.45, 0x10b981, 24);
+          addAngleArc(prismGroup, Vpt, extRed.outDir, extViolet.outDir, 1.45, 0x34d399, 24);
           const lTh = createLabelSprite(`θ = ${Number.isNaN(exactTheta) ? 'TIR' : `${exactTheta.toFixed(2)}°`}`, {
-            bg: 'rgba(5,150,105,0.9)',
-            color: '#fff',
-            scale: 0.36,
+            bg: 'rgba(6,78,59,0.94)',
+            border: 'rgba(52,211,153,0.95)',
+            color: '#d1fae5',
+            scale: 0.38,
           });
           lTh.position.set(Vpt.x + 2.15, Vpt.y - 0.15, 0.25);
           prismGroup.add(lTh);
@@ -572,8 +587,12 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
       }
 
       if (tagText) {
-        const lTag = createLabelSprite(tagText, { bg: labelBg, color: labelCol, scale: 0.34 });
-        lTag.position.set(0, baseY + prismH + 0.42, 0.15);
+        const lTag = createLabelSprite(tagText, { bg: labelBg, color: labelCol, scale: 0.36 });
+        if (mode === 'compare') {
+          lTag.position.set(zOffset > 0 ? -1.1 : 1.1, baseY + prismH + (zOffset > 0 ? 0.38 : 0.78), 0.15);
+        } else {
+          lTag.position.set(0, baseY + prismH + 0.42, 0.15);
+        }
         prismGroup.add(lTag);
       }
     };
@@ -747,8 +766,8 @@ export function OpticsDispersion3DLab({ activeTab = 'simulation' }) {
       </div>
 
       <StickyCanvasShell title="3D আলোর বিচ্ছুরণ, বর্ণালি ও কশির সমীকরণ ল্যাব">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10">
-          <div ref={mountRef} className="sim-canvas-stage h-[310px] w-full sm:h-[375px]" />
+        <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#07111f] shadow-lg">
+          <div ref={mountRef} className="sim-canvas-stage h-[335px] w-full sm:h-[400px]" />
           <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             <button
               type="button"

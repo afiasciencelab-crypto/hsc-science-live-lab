@@ -118,11 +118,13 @@ function solveRefraction(u, R_signed, mu1, mu2) {
 
 function buildSphericalCapGlass(radius, aperture, isConvex, isDark, isSoftwareGl) {
   const group = new THREE.Group();
-  const glassMat = createPrismGlassMaterial(isSoftwareGl, isDark ? 0x38bdf8 : 0x0ea5e9, 1.52);
+  const glassMat = createPrismGlassMaterial(isSoftwareGl, 0x38bdf8, 1.52);
   const edgeMat = new THREE.MeshBasicMaterial({
-    color: isDark ? 0x7dd3fc : 0x0284c7,
+    color: 0x7dd3fc,
     transparent: true,
-    opacity: 0.45,
+    opacity: 0.72,
+    toneMapped: false,
+    fog: false,
   });
 
   const blockDepth = 4.2;
@@ -162,7 +164,7 @@ function buildSphericalCapGlass(radius, aperture, isConvex, isDark, isSoftwareGl
   const rim = new THREE.Mesh(
     new THREE.TorusGeometry(aperture, 0.036, 12, 48),
     new THREE.MeshStandardMaterial({
-      color: isDark ? 0x64748b : 0x475569,
+      color: 0x94a3b8,
       roughness: 0.3,
       metalness: 0.8,
     })
@@ -265,9 +267,8 @@ export function OpticsSphericalSurface3DLab({ activeTab = 'simulation' }) {
       powerPreference: 'default',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = false;
     const onContextLost = (e) => {
       e.preventDefault();
@@ -375,8 +376,8 @@ export function OpticsSphericalSurface3DLab({ activeTab = 'simulation' }) {
     }
     const tracks = [];
 
-    const labelBg = isDark ? 'rgba(15,23,42,0.88)' : 'rgba(255,255,255,0.92)';
-    const labelCol = isDark ? '#f8fafc' : '#0f172a';
+    const labelBg = 'rgba(6,13,27,0.94)';
+    const labelCol = '#f8fafc';
     root.add(createOpticalBenchFloor(isDark, -2.26, 24));
     if (mode !== 'glass-bubble') {
       root.add(createRulerOpticalBench(isDark, -2.08, 12.2));
@@ -385,22 +386,22 @@ export function OpticsSphericalSurface3DLab({ activeTab = 'simulation' }) {
     if (mode === 'glass-bubble') {
       const Rvis = 1.95;
       // Glass sphere centered at (0, 0, 0)
-      const sphereMat = createPrismGlassMaterial(isSoftwareGl, isDark ? 0x38bdf8 : 0x0ea5e9, sphereMu);
+      const sphereMat = createPrismGlassMaterial(isSoftwareGl, 0x38bdf8, sphereMu);
       const sphere = new THREE.Mesh(new THREE.SphereGeometry(Rvis, 40, 28), sphereMat);
       sphere.renderOrder = 2;
       root.add(sphere);
 
       // Subtle latitude ring for 3D spherical read
       const eqRing = new THREE.Mesh(
-        new THREE.TorusGeometry(Rvis, 0.02, 10, 64),
-        new THREE.MeshBasicMaterial({ color: isDark ? 0x7dd3fc : 0x0284c7, transparent: true, opacity: 0.45 })
+        new THREE.TorusGeometry(Rvis, 0.028, 10, 64),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.78, toneMapped: false, fog: false })
       );
       eqRing.rotation.x = Math.PI / 2;
       root.add(eqRing);
 
       // Grounded brass cradle stand
       const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.82 });
-      const darkMetal = new THREE.MeshStandardMaterial({ color: isDark ? 0x334155 : 0x475569, roughness: 0.42, metalness: 0.72 });
+      const darkMetal = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.36, metalness: 0.78 });
       const cradle = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.06, 12, 36), brassMat);
       cradle.rotation.x = Math.PI / 2;
       cradle.position.y = -Rvis + 0.1;
@@ -413,7 +414,7 @@ export function OpticsSphericalSurface3DLab({ activeTab = 'simulation' }) {
       root.add(foot);
 
       // Optical axis through sphere
-      addDashedSegment(root, new THREE.Vector3(-4.4, 0, 0), new THREE.Vector3(3.2, 0, 0), isDark ? 0x94a3b8 : 0x475569);
+      addDashedSegment(root, new THREE.Vector3(-4.4, 0, 0), new THREE.Vector3(3.2, 0, 0), 0xcbd5e1);
 
       // Center C & front Pole P (observer looks from left -x!)
       const C = new THREE.Vector3(0, 0, 0);
@@ -511,7 +512,7 @@ export function OpticsSphericalSurface3DLab({ activeTab = 'simulation' }) {
       root.add(glassGroup);
 
       // Principal axis
-      addDashedSegment(root, new THREE.Vector3(-5.0, 0, 0), new THREE.Vector3(5.6, 0, 0), isDark ? 0x94a3b8 : 0x475569);
+      addDashedSegment(root, new THREE.Vector3(-5.0, 0, 0), new THREE.Vector3(5.6, 0, 0), 0xcbd5e1);
 
       // Pole P at origin
       const P = new THREE.Vector3(0, 0, 0);
@@ -789,8 +790,8 @@ export function OpticsSphericalSurface3DLab({ activeTab = 'simulation' }) {
       </div>
 
       <StickyCanvasShell title="3D গোলীয় প্রতিসারক তল ও বায়ু বুদবুদ ল্যাব">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10">
-          <div ref={mountRef} className="sim-canvas-stage h-[310px] w-full sm:h-[375px]" />
+        <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#07111f] shadow-lg">
+          <div ref={mountRef} className="sim-canvas-stage h-[335px] w-full sm:h-[400px]" />
           <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             <button
               type="button"

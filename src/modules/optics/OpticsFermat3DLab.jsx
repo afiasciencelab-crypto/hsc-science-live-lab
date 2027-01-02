@@ -5,11 +5,14 @@ import { Play, Pause, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
+  OPTICS_DARKROOM,
   RAD,
   addArrowSegment,
   addDashedSegment,
   addStudioLighting,
+  configureOpticalRenderer,
   createLabelSprite,
+  createLaserEmitter,
   createLightArrow,
   createOpticalBenchFloor,
   detectSoftwareGl,
@@ -87,11 +90,7 @@ export function OpticsFermat3DLab({ activeTab = 'simulation' }) {
 
     const isSoftwareGl = detectSoftwareGl();
     const renderer = new THREE.WebGLRenderer({ antialias: !isSoftwareGl, powerPreference: 'default' });
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.shadowMap.enabled = false;
+    configureOpticalRenderer(renderer, isSoftwareGl);
     const onContextLost = (e) => { e.preventDefault(); };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
     container.innerHTML = '';
@@ -192,9 +191,10 @@ export function OpticsFermat3DLab({ activeTab = 'simulation' }) {
       disposeObject(c);
     }
 
-    const labelBg = isDark ? 'rgba(15,23,42,0.84)' : 'rgba(255,255,255,0.9)';
-    const labelCol = isDark ? '#f8fafc' : '#0f172a';
-    root.add(createOpticalBenchFloor(isDark, -2.5, 18));
+    const C = OPTICS_DARKROOM;
+    const labelBg = C.labelBg;
+    const labelCol = C.labelColor;
+    root.add(createOpticalBenchFloor(true, -2.5, 22));
 
     const offX = -d / 2;
     const A = new THREE.Vector3(offX, h1, 0);
@@ -206,26 +206,36 @@ export function OpticsFermat3DLab({ activeTab = 'simulation' }) {
     const Ocand = new THREE.Vector3(offX + xCand, 0, mode === 'reflect-coplanar' ? zDev : 0);
 
     const basePlane = new THREE.Mesh(
-      new THREE.BoxGeometry(7.2, 0.14, 3.4),
-      new THREE.MeshPhysicalMaterial({ color: mode === 'refract-snell' ? 0x0ea5e9 : 0x94a3b8, transparent: true, opacity: mode === 'refract-snell' ? 0.35 : 0.72, roughness: 0.16, metalness: mode === 'refract-snell' ? 0.05 : 0.75 })
+      new THREE.BoxGeometry(7.2, 0.16, 3.4),
+      new THREE.MeshPhysicalMaterial({ color: mode === 'refract-snell' ? 0x0284c7 : 0x64748b, transparent: true, opacity: mode === 'refract-snell' ? 0.34 : 0.78, roughness: 0.16, metalness: mode === 'refract-snell' ? 0.08 : 0.8 })
     );
-    basePlane.position.y = -0.07;
+    basePlane.position.y = -0.08;
     root.add(basePlane);
+    const bpEdge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(basePlane.geometry),
+      new THREE.LineBasicMaterial({ color: 0x38bdf8, toneMapped: false, fog: false })
+    );
+    bpEdge.position.copy(basePlane.position);
+    root.add(bpEdge);
 
     if (mode === 'refract-snell') {
       const lowerBox = new THREE.Mesh(
         new THREE.BoxGeometry(7.2, 2.2, 3.4),
-        new THREE.MeshPhysicalMaterial({ color: 0x0284c7, transparent: true, opacity: 0.24, roughness: 0.1, depthWrite: false })
+        new THREE.MeshPhysicalMaterial({ color: 0x0369a1, transparent: true, opacity: 0.24, roughness: 0.1, depthWrite: false })
       );
-      lowerBox.position.y = -1.17;
+      lowerBox.position.y = -1.18;
       root.add(lowerBox);
-      addDashedSegment(root, A, B, 0xf43f5e, 0.16, 0.1, 0.9);
+      addDashedSegment(root, A, B, C.danger, 0.16, 0.1, 0.85);
+      addDashedSegment(root, new THREE.Vector3(Oopt.x, 2.1, 0), new THREE.Vector3(Oopt.x, -2.0, 0), C.normal);
+    } else {
+      addDashedSegment(root, new THREE.Vector3(Oopt.x, 0, 0), new THREE.Vector3(Oopt.x, 2.2, 0), C.normal);
     }
 
-    addArrowSegment(root, A, Oopt, 0.044, 0x10b981);
-    addArrowSegment(root, Oopt, B, 0.044, 0x10b981);
-    addArrowSegment(root, A, Ocand, 0.032, 0xf59e0b);
-    addArrowSegment(root, Ocand, B, 0.032, 0xf59e0b);
+    root.add(createLaserEmitter(A, Oopt, C.reflected));
+    addArrowSegment(root, A, Oopt, 0.048, C.reflected);
+    addArrowSegment(root, Oopt, B, 0.048, C.reflected);
+    addArrowSegment(root, A, Ocand, 0.036, C.incident);
+    addArrowSegment(root, Ocand, B, 0.036, C.incident);
 
     const mkPhoton = (color) => {
       const m = createLightArrow(color, 1.15);
@@ -320,8 +330,8 @@ export function OpticsFermat3DLab({ activeTab = 'simulation' }) {
       </div>
 
       <StickyCanvasShell title="ফার্মাটের নীতি ও ন্যূনতম সময়ের 3D আলোক দৌড়">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10">
-          <div ref={mountRef} className="sim-canvas-stage h-[300px] w-full sm:h-[360px]" />
+        <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#07111f] shadow-lg">
+          <div ref={mountRef} className="sim-canvas-stage h-[335px] w-full sm:h-[395px]" />
           <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             <button
               type="button"

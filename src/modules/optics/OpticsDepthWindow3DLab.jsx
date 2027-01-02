@@ -196,9 +196,8 @@ export function OpticsDepthWindow3DLab({ activeTab = 'simulation' }) {
       powerPreference: 'default',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = false;
     const onContextLost = (e) => {
       e.preventDefault();
@@ -306,8 +305,8 @@ export function OpticsDepthWindow3DLab({ activeTab = 'simulation' }) {
     }
     const tracks = [];
 
-    const labelBg = isDark ? 'rgba(15,23,42,0.86)' : 'rgba(255,255,255,0.92)';
-    const labelCol = isDark ? '#f8fafc' : '#0f172a';
+    const labelBg = 'rgba(6,13,27,0.94)';
+    const labelCol = '#f8fafc';
     const liqPreset = LIQUID_PRESETS.find((p) => Math.abs(p.value - muDense) < 0.02) || LIQUID_PRESETS[0];
 
     root.add(createOpticalBenchFloor(isDark, -2.85, 22));
@@ -335,7 +334,7 @@ export function OpticsDepthWindow3DLab({ activeTab = 'simulation' }) {
       root.add(tank);
       const edges = new THREE.LineSegments(
         new THREE.EdgesGeometry(tank.geometry),
-        new THREE.LineBasicMaterial({ color: isDark ? 0x7dd3fc : 0x0284c7, transparent: true, opacity: 0.68 })
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, toneMapped: false, fog: false })
       );
       edges.position.copy(tank.position);
       root.add(edges);
@@ -394,7 +393,7 @@ export function OpticsDepthWindow3DLab({ activeTab = 'simulation' }) {
       root.add(water);
       const edges = new THREE.LineSegments(
         new THREE.EdgesGeometry(water.geometry),
-        new THREE.LineBasicMaterial({ color: isDark ? 0x7dd3fc : 0x0284c7, transparent: true, opacity: 0.65 })
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, toneMapped: false, fog: false })
       );
       edges.position.copy(water.position);
       root.add(edges);
@@ -670,8 +669,8 @@ export function OpticsDepthWindow3DLab({ activeTab = 'simulation' }) {
       </div>
 
       <StickyCanvasShell title="3D আপাত গভীরতা ও মাছের দৃষ্টিবৃত্ত ল্যাব">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10">
-          <div ref={mountRef} className="sim-canvas-stage h-[310px] w-full sm:h-[375px]" />
+        <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#07111f] shadow-lg">
+          <div ref={mountRef} className="sim-canvas-stage h-[335px] w-full sm:h-[400px]" />
           <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             <button
               type="button"

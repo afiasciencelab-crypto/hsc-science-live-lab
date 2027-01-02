@@ -22,6 +22,7 @@ import {
   addStudioLighting,
   buildPrismStand,
   createLabelSprite,
+  createLaserEmitter,
   createLightArrow,
   createOpticalBenchFloor,
   createPrismGlassMaterial,
@@ -243,9 +244,8 @@ export function OpticsPrismAnatomy3DLab({ activeTab = 'simulation' }) {
       powerPreference: 'default',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = false;
     const onContextLost = (e) => {
       e.preventDefault();
@@ -395,8 +395,8 @@ export function OpticsPrismAnatomy3DLab({ activeTab = 'simulation' }) {
     api.photon = null;
     pulseRef.current.points = [];
 
-    const labelBg = isDark ? 'rgba(15,23,42,0.86)' : 'rgba(255,255,255,0.92)';
-    const labelCol = isDark ? '#f8fafc' : '#0f172a';
+    const labelBg = 'rgba(6,13,27,0.94)';
+    const labelCol = '#f8fafc';
 
     const baseY = -1.3;
     const prismH = 3.05;
@@ -468,7 +468,7 @@ export function OpticsPrismAnatomy3DLab({ activeTab = 'simulation' }) {
         root.add(body);
         const edges = new THREE.LineSegments(
           new THREE.EdgesGeometry(prismGeom),
-          new THREE.LineBasicMaterial({ color: isDark ? 0xbae6fd : 0x0369a1, transparent: true, opacity: 0.72 })
+          new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85, toneMapped: false, fog: false })
         );
         root.add(edges);
       }
@@ -584,7 +584,7 @@ export function OpticsPrismAnatomy3DLab({ activeTab = 'simulation' }) {
     root.add(body);
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(prismGeom),
-      new THREE.LineBasicMaterial({ color: isDark ? 0xbae6fd : 0x0369a1, transparent: true, opacity: 0.78 })
+      new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.9, toneMapped: false, fog: false })
     );
     root.add(edges);
 
@@ -612,30 +612,30 @@ export function OpticsPrismAnatomy3DLab({ activeTab = 'simulation' }) {
     const n1In = n1Out.clone().negate();
 
     const acDir = new THREE.Vector3().subVectors(Cpt, Apt).normalize();
-    const n2Out = new THREE.Vector3(acDir.y, -acDir.x, 0).normalize();
+    const n2Out = new THREE.Vector3(-acDir.y, acDir.x, 0).normalize();
     const n2In = n2Out.clone().negate();
 
-    // Incident ray direction coming INTO Q: from normal rotated -i1
-    const awayFromQ = n1Out.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), -effectiveI1 * DEG).normalize();
+    // Incident ray direction coming INTO Q from below normal (+i1 CCW from n1Out)
+    const awayFromQ = n1Out.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), effectiveI1 * DEG).normalize();
     const inDir = awayFromQ.clone().negate();
     const P = Q.clone().addScaledVector(awayFromQ, 3.0);
 
+    root.add(createLaserEmitter(P, Q, mode === 'thin' && whiteLight ? 0xffffff : 0xfacc15));
+
     // Normals at Q
-    addDashedSegment(root, Q.clone().addScaledVector(n1Out, 1.45), Q.clone().addScaledVector(n1In, 1.35), 0x94a3b8);
+    addDashedSegment(root, Q.clone().addScaledVector(n1Out, 1.45), Q.clone().addScaledVector(n1In, 1.35), 0xcbd5e1);
 
     // Incident ray PQ
     addArrowSegment(
       root,
       P,
       Q,
-      0.044,
-      mode === 'thin' && whiteLight ? 0xf8fafc : 0xfbbf24,
-      mode === 'thin' && whiteLight ? 0xe2e8f0 : 0xf59e0b,
-      0.42
+      0.046,
+      mode === 'thin' && whiteLight ? 0xf8fafc : 0xfacc15
     );
 
     // Arc for i1
-    addAngleArc(root, Q, n1Out, awayFromQ, 0.72, 0xfbbf24);
+    addAngleArc(root, Q, n1Out, awayFromQ, 0.72, 0xfacc15);
 
     // Thin prism dispersion fan vs single ray
     const rays =
@@ -648,7 +648,7 @@ export function OpticsPrismAnatomy3DLab({ activeTab = 'simulation' }) {
     rays.forEach((rayItem, idx) => {
       const tr = tracePrism2D(effectiveA, effectiveI1, rayItem.muVal, muEnv);
       if (tr.tir && tr.tirFace === 1) return;
-      const r1Dir = n1In.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), -tr.r1).normalize();
+      const r1Dir = n1In.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), tr.r1).normalize();
       const hit = intersectLineSegment2D(Q.x, Q.y, r1Dir.x, r1Dir.y, Apt.x, Apt.y, Cpt.x, Cpt.y);
 
       if (!hit) {
@@ -665,7 +665,7 @@ export function OpticsPrismAnatomy3DLab({ activeTab = 'simulation' }) {
       addArrowSegment(root, Q, R, mode === 'thin' && whiteLight ? 0.026 : 0.042, rayItem.color);
 
       if (idx === Math.floor(rays.length / 2)) {
-        addDashedSegment(root, R.clone().addScaledVector(n2Out, 1.45), R.clone().addScaledVector(n2In, 1.35), 0x94a3b8);
+        addDashedSegment(root, R.clone().addScaledVector(n2Out, 1.45), R.clone().addScaledVector(n2In, 1.35), 0xcbd5e1);
         addAngleArc(root, Q, n1In, r1Dir, 0.52, 0x38bdf8);
         addAngleArc(root, R, n2In, r1Dir.clone().negate(), 0.52, 0x38bdf8);
 
@@ -910,8 +910,8 @@ export function OpticsPrismAnatomy3DLab({ activeTab = 'simulation' }) {
 
       {/* Main 3D Stage */}
       <StickyCanvasShell title="3D প্রিজম, প্রধান ছেদ ও ন্যূনতম বিচ্যুতি ল্যাব">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10">
-          <div ref={mountRef} className="sim-canvas-stage h-[310px] w-full sm:h-[375px]" />
+        <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#07111f] shadow-lg">
+          <div ref={mountRef} className="sim-canvas-stage h-[335px] w-full sm:h-[400px]" />
           <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             <button
               type="button"

@@ -17,27 +17,32 @@ import { IndoorDrone3DLab } from './IndoorDrone3DLab';
 import { IndustrialChemistryLab } from './IndustrialChemistryLab';
 import { KinematicsExamHubLab } from './KinematicsExamHubLab';
 import { KinematicsSuvatLab } from './KinematicsSuvatLab';
-import { LensPrismLab } from './LensPrismLab';
 import { LogicGateLab } from './LogicGateLab';
 import { MagnetismLorentzLab } from './MagnetismLorentzLab';
 import { NewtonianLab } from './NewtonianLab';
 import { NuclearDecayLab } from './NuclearDecayLab';
 import { OhmsCircuitLab } from './OhmsCircuitLab';
 import { OpticsInterferenceLab } from './OpticsInterferenceLab';
-import {
-  OpticsExamHubLab,
-  OpticsEyeDefects3DLab,
-  OpticsInstruments3DLab,
-  OpticsRefraction3DLab,
-} from './optics/OpticsLabs';
+import { OpticsRefraction3DLab } from './optics/OpticsRefraction3DLab';
 import { OpticsReflection3DLab } from './optics/OpticsReflection3DLab';
+import { OpticsPlaneMirrorGeometry3DLab } from './optics/OpticsPlaneMirrorGeometry3DLab';
+import { OpticsSphericalMirror3DLab } from './optics/OpticsSphericalMirror3DLab';
 import { OpticsRefractionProofs3DLab } from './optics/OpticsRefractionProofs3DLab';
 import { OpticsFermat3DLab } from './optics/OpticsFermat3DLab';
 import { OpticsPrismAnatomy3DLab } from './optics/OpticsPrismAnatomy3DLab';
+import { OpticsPrismSpectrometer3DLab } from './optics/OpticsPrismSpectrometer3DLab';
 import { OpticsDispersion3DLab } from './optics/OpticsDispersion3DLab';
 import { OpticsDepthWindow3DLab } from './optics/OpticsDepthWindow3DLab';
 import { OpticsSphericalSurface3DLab } from './optics/OpticsSphericalSurface3DLab';
 import { OpticsThinLens3DLab } from './optics/OpticsThinLens3DLab';
+import { OpticsNewtonDisplacement3DLab } from './optics/OpticsNewtonDisplacement3DLab';
+import { OpticsAberration3DLab } from './optics/OpticsAberration3DLab';
+import { OpticsEyeDefects3DLab } from './optics/OpticsEyeDefects3DLab';
+import { OpticsInstruments3DLab } from './optics/OpticsInstruments3DLab';
+import { OpticsTerrestrialGalilean3DLab } from './optics/OpticsTerrestrialGalilean3DLab';
+import { OpticsCameraProjector3DLab } from './optics/OpticsCameraProjector3DLab';
+import { OpticsRainbowResolving3DLab } from './optics/OpticsRainbowResolving3DLab';
+import { OpticsExamHubLab } from './optics/OpticsExamHubLab';
 import { OrganicIsomerLab } from './OrganicIsomerLab';
 import { PendulumEnergyLab } from './PendulumEnergyLab';
 import { PeriodicTrendsLab } from './PeriodicTrendsLab';
@@ -111,8 +116,10 @@ export const customLabRegistry = {
   'relative-humidity-dewpoint': HumidityDewPointLab,
   'lorentz-magnetic-force': MagnetismLorentzLab,
   'faradays-law-induction': FaradayTransformerLab,
-  'prism-minimum-deviation': LensPrismLab,
+  'prism-minimum-deviation': OpticsPrismSpectrometer3DLab,
   'optics-reflection-laws': OpticsReflection3DLab,
+  'optics-plane-mirror-geometry': OpticsPlaneMirrorGeometry3DLab,
+  'optics-spherical-mirrors': OpticsSphericalMirror3DLab,
   'optics-refraction-proofs': OpticsRefractionProofs3DLab,
   'optics-fermat-principle': OpticsFermat3DLab,
   'optics-prism-anatomy': OpticsPrismAnatomy3DLab,
@@ -121,8 +128,13 @@ export const customLabRegistry = {
   'snells-law-refraction': OpticsRefraction3DLab,
   'optics-spherical-surface': OpticsSphericalSurface3DLab,
   'thin-lens-equation': OpticsThinLens3DLab,
+  'optics-newton-displacement': OpticsNewtonDisplacement3DLab,
+  'optics-aberration-achromatic': OpticsAberration3DLab,
   'optics-eye-defects': OpticsEyeDefects3DLab,
   'optics-instruments': OpticsInstruments3DLab,
+  'optics-terrestrial-galilean': OpticsTerrestrialGalilean3DLab,
+  'optics-camera-projector': OpticsCameraProjector3DLab,
+  'optics-rainbow-resolving': OpticsRainbowResolving3DLab,
   'optics-master-hub': OpticsExamHubLab,
   'radioactive-decay-law': NuclearDecayLab,
   'standard-solution-preparation': StandardSolutionLab,

@@ -237,9 +237,8 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
       powerPreference: 'default',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = false;
     const onContextLost = (e) => { e.preventDefault(); };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
@@ -254,15 +253,15 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
     const h = Math.max(240, container.clientHeight);
     renderer.setSize(w, h);
 
-    const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 90);
-    camera.position.set(0.3, 1.9, 10.6);
+    const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 90);
+    camera.position.set(0.2, 1.9, 11.8);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.minDistance = 4.0;
-    controls.maxDistance = 22.0;
-    controls.target.set(0.2, -0.1, 0);
+    controls.maxDistance = 24.0;
+    controls.target.set(0.1, -0.05, 0);
 
     const root = new THREE.Group();
     scene.add(root);
@@ -339,8 +338,8 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
       disposeObject(c);
     }
     const tracks = [];
-    const labelBg = isDark ? 'rgba(15,23,42,0.88)' : 'rgba(255,255,255,0.94)';
-    const labelCol = isDark ? '#f8fafc' : '#0f172a';
+    const labelBg = 'rgba(6,13,27,0.94)';
+    const labelCol = '#f8fafc';
 
     root.add(createOpticalBenchFloor(isDark, -2.35, 24));
 
@@ -363,7 +362,7 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
 
       // Tripod spherometer frame
       const brass = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.85 });
-      const steel = new THREE.MeshStandardMaterial({ color: isDark ? 0x94a3b8 : 0x475569, roughness: 0.3, metalness: 0.82 });
+      const steel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.85 });
       const legR = Math.min(2.1, sphD * 0.48);
       const plateY = 0.55;
       const tri = new THREE.Mesh(new THREE.CylinderGeometry(legR + 0.18, legR + 0.18, 0.12, 3), brass);
@@ -401,7 +400,7 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
       root.add(lR);
     } else if (mode === 'combination') {
       root.add(createRulerOpticalBench(isDark, -2.14, 12.6));
-      addDashedSegment(root, new THREE.Vector3(-6.2, 0, 0), new THREE.Vector3(6.2, 0, 0), isDark ? 0xe2e8f0 : 0x475569);
+      addDashedSegment(root, new THREE.Vector3(-6.2, 0, 0), new THREE.Vector3(6.2, 0, 0), 0xe2e8f0);
 
       const dVis = (sepDCm / 30) * 3.0;
       const x1 = -dVis / 2;
@@ -441,7 +440,7 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
     } else {
       // Positions mode & Lens-Maker underwater mode
       root.add(createRulerOpticalBench(isDark, -2.14, 12.6));
-      addDashedSegment(root, new THREE.Vector3(-6.2, 0, 0), new THREE.Vector3(6.2, 0, 0), isDark ? 0xe2e8f0 : 0x475569);
+      addDashedSegment(root, new THREE.Vector3(-6.2, 0, 0), new THREE.Vector3(6.2, 0, 0), 0xe2e8f0);
 
       if (mode === 'lens-maker' && muMed > 1.01) {
         const medPreset = MEDIUM_PRESETS.find((m) => Math.abs(m.mu - muMed) < 0.02) || MEDIUM_PRESETS[1];
@@ -689,8 +688,8 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
       </div>
 
       <StickyCanvasShell title="3D পাতলা লেন্স, লেন্স প্রস্তুতকারক ও সমবায় ল্যাব">
-        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10">
-          <div ref={mountRef} className="sim-canvas-stage h-[315px] w-full sm:h-[380px]" />
+        <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-[#07111f] shadow-lg">
+          <div ref={mountRef} className="sim-canvas-stage h-[340px] w-full sm:h-[405px]" />
           <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
             <button
               type="button"

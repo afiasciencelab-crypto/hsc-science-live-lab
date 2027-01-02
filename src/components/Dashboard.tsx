@@ -250,18 +250,18 @@ function SubjectBrowserView({
                   )}
                 </div>
 
-                {/* Top-center Illustrated SVG Icon */}
+                {/* Top-center Illustrated SVG Icon — enlarged to fill ~55–60% of upper card */}
                 <span
-                  className={`mt-2.5 flex h-13 w-13 items-center justify-center rounded-2xl border shadow-xs backdrop-blur-md transition-transform duration-150 group-hover:scale-105 sm:mt-3 sm:h-15 sm:w-15 ${pastel.iconWrap}`}
+                  className={`mt-2.5 flex h-24 w-24 items-center justify-center rounded-2xl border shadow-xs backdrop-blur-md transition-transform duration-150 group-hover:scale-105 sm:mt-3 sm:h-28 sm:w-28 sm:rounded-3xl ${pastel.iconWrap}`}
                 >
-                  <ChapterIcon chapterId={chapter.id} className="h-9 w-9 sm:h-11 sm:w-11" />
+                  <ChapterIcon chapterId={chapter.id} className="h-[76px] w-[76px] sm:h-[88px] sm:w-[88px]" />
                 </span>
 
                 {/* Bold Bengali Chapter Title */}
-                <h3 className="font-display mt-2.5 line-clamp-2 text-[13.5px] font-bold leading-snug text-slate-900 dark:text-white sm:text-[15px]">
+                <h3 className="font-display mt-3 line-clamp-2 text-[14.5px] font-bold leading-snug text-slate-900 dark:text-white sm:text-[16px]">
                   {chapter.title}
                 </h3>
-                <p className="mt-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
                   {toBengaliNumber(totalTopics)}টি পাঠ
                 </p>
               </div>

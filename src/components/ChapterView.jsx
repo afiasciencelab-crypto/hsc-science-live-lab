@@ -28,6 +28,7 @@ import {
 import { toBengaliNumber } from '../data/subjects';
 import { FormulaRenderer } from './FormulaRenderer';
 import { ProgressRing } from './ProgressRing';
+import { RichMathText } from './RichMathText';
 import { ChapterIcon, getChapterPastelTheme } from './SubjectChapterIcons';
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
@@ -426,7 +427,7 @@ export function ChapterView({
                       {prob.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[13px]">
-                      {prob.question}
+                      <RichMathText text={prob.question} />
                     </p>
                   </div>
                   <ChevronDown
@@ -444,7 +445,7 @@ export function ChapterView({
                         <p className="mb-1 font-bold text-slate-900 dark:text-white">দেওয়া আছে:</p>
                         {prob.givenLines.map((line, i) => (
                           <p key={i} className="leading-relaxed">
-                            • {line}
+                            • <RichMathText text={line} />
                           </p>
                         ))}
                       </div>
@@ -455,7 +456,7 @@ export function ChapterView({
                         <div key={sIdx} className="space-y-1.5">
                           {step.text && (
                             <p className="text-xs font-medium leading-relaxed text-slate-800 dark:text-slate-100 sm:text-[13px]">
-                              {step.text}
+                              <RichMathText text={step.text} />
                             </p>
                           )}
                           {(step.latex || step.html) && (
@@ -463,6 +464,7 @@ export function ChapterView({
                               <FormulaRenderer
                                 latex={step.latex}
                                 html={step.html}
+                                label=""
                                 display
                                 inline
                                 className="justify-center text-[13px] font-semibold text-slate-900 dark:text-white"
@@ -474,7 +476,7 @@ export function ChapterView({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300/70 bg-emerald-50/90 px-3 py-2 text-xs font-bold text-emerald-950 dark:border-emerald-400/30 dark:bg-emerald-950/45 dark:text-emerald-100">
-                      <span>উত্তর: {prob.answer}</span>
+                      <span>উত্তর: <RichMathText text={prob.answer} /></span>
                       {prob.topicId && (
                         <button
                           type="button"
@@ -520,7 +522,7 @@ export function ChapterView({
                   </span>
                   <p className="mt-2 text-xs font-medium leading-relaxed text-slate-900 dark:text-slate-100 sm:text-sm">
                     <strong className="font-bold text-amber-950 dark:text-amber-200">উদ্দীপক: </strong>
-                    {cq.stem}
+                    <RichMathText text={cq.stem} />
                   </p>
                 </div>
 
@@ -541,7 +543,7 @@ export function ChapterView({
                               <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-md bg-amber-500/15 text-[11px] font-bold text-amber-900 dark:text-amber-200">
                                 {part.label}
                               </span>
-                              {part.question}
+                              <RichMathText text={part.question} />
                             </p>
                             <p className="pl-6.5 text-[10.5px] font-semibold text-slate-600 dark:text-slate-400">
                               {part.type} · নম্বর {part.mark}
@@ -557,7 +559,7 @@ export function ChapterView({
                             <strong className="font-bold text-emerald-800 dark:text-emerald-300">
                               সমাধান:{' '}
                             </strong>
-                            {part.answer}
+                            <RichMathText text={part.answer} />
                           </div>
                         )}
                       </div>
@@ -620,7 +622,7 @@ export function ChapterView({
                   <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-md bg-sky-600/15 text-[11px] font-bold text-sky-900 dark:bg-sky-500/25 dark:text-sky-200">
                     {toBengaliNumber(qIdx + 1)}
                   </span>
-                  {q.question}
+                  <RichMathText text={q.question} />
                 </p>
 
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -654,7 +656,7 @@ export function ChapterView({
                           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-900/8 text-[11px] font-bold dark:bg-white/15">
                             {OPTION_LABELS[optIdx]}
                           </span>
-                          <span>{opt}</span>
+                          <span><RichMathText text={opt} /></span>
                         </span>
                         {answered && isRight && (
                           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
@@ -679,7 +681,7 @@ export function ChapterView({
                     )}
                     <p>
                       <strong className="font-bold">ব্যাখ্যা: </strong>
-                      {q.explanation}
+                      <RichMathText text={q.explanation} />
                     </p>
                   </div>
                 )}
@@ -747,9 +749,11 @@ export function ChapterView({
                   {Array.isArray(topic.variables) && topic.variables.length > 0 && (
                     <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
                       চলক:{' '}
-                      {topic.variables
-                        .map((v) => `${v.symbol} = ${v.name}${v.unit ? ` (${v.unit})` : ''}`)
-                        .join(' · ')}
+                      <RichMathText
+                        text={topic.variables
+                          .map((v) => `${v.symbol} = ${v.name}${v.unit ? ` (${v.unit})` : ''}`)
+                          .join(' · ')}
+                      />
                     </p>
                   )}
                 </div>

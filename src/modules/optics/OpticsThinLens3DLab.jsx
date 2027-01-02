@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   addArrowSegment,
@@ -609,12 +610,16 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
           {WORKED_EXAMPLES.map((ex) => (
             <div key={ex.title} className="glass-card rounded-2xl p-4 space-y-2">
               <div className="text-sm font-bold text-slate-900 dark:text-white">{ex.title}</div>
-              <p className="text-xs text-slate-700 dark:text-slate-200">{ex.problem}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-200">
+                <RichMathText text={ex.problem} />
+              </p>
               <FormulaRenderer latex={ex.latex} />
               <ul className="list-disc pl-5 text-xs space-y-1 text-slate-700 dark:text-slate-300">
-                {ex.steps.map((st) => <li key={st}>{st}</li>)}
+                {ex.steps.map((st) => <li key={st}><RichMathText text={st} /></li>)}
               </ul>
-              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: {ex.ans}</div>
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                উত্তর: <RichMathText text={ex.ans} />
+              </div>
             </div>
           ))}
         </div>
@@ -623,7 +628,9 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">কনসেপ্ট যাচাই কুইজ</h3>
           {LENS_MCQS.map((item, idx) => (
             <div key={item.q} className="rounded-xl border border-slate-200/70 p-3 dark:border-white/10 space-y-2">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. {item.q}</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                {idx + 1}. <RichMathText text={item.q} />
+              </p>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {item.opts.map((opt, oi) => {
                   const chosen = mcqPicks[idx] === oi;
@@ -641,7 +648,7 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
                           : 'border-slate-200 bg-white/75 text-slate-700 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200'
                       }`}
                     >
-                      {opt}
+                      <RichMathText text={opt} />
                     </button>
                   );
                 })}
@@ -649,7 +656,7 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
               {mcqPicks[idx] !== undefined && (
                 <p className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                   <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${mcqPicks[idx] === item.ans ? 'text-emerald-600' : 'text-amber-500'}`} />
-                  <span>{item.exp}</span>
+                  <span><RichMathText text={item.exp} /></span>
                 </p>
               )}
             </div>
@@ -718,7 +725,7 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
             <>
               <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">f₁ / f₂</div><div className="text-sm font-bold">{f1Cm} / {f2Cm} cm</div></div>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">ব্যবধান (d)</div><div className="text-sm font-bold">{sepDCm} cm</div></div>
-              <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">তুল্য ফোকাস (f_eq)</div><div className="text-sm font-bold">{Number.isFinite(fEqCm) ? `${fEqCm.toFixed(1)} cm` : '∞'}</div></div>
+              <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300"><RichMathText text="তুল্য ফোকাস (f_eq)" /></div><div className="text-sm font-bold">{Number.isFinite(fEqCm) ? `${fEqCm.toFixed(1)} cm` : '∞'}</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">তুল্য ক্ষমতা (P)</div><div className="text-sm font-bold">{pEq > 0 ? '+' : ''}{pEq.toFixed(2)} D</div></div>
             </>
           ) : mode === 'spherometer' ? (
@@ -771,8 +778,8 @@ export function OpticsThinLens3DLab({ activeTab = 'simulation' }) {
               ))}
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs font-bold">
-              <label>লেন্সের μ_L: {muLens.toFixed(2)}<input type="range" min={1.3} max={1.9} step={0.01} value={muLens} onChange={(e) => setMuLens(Number(e.target.value))} className="w-full accent-indigo-600" /></label>
-              <label>মাধ্যমের μ_m: {muMed.toFixed(2)}<input type="range" min={1.0} max={1.8} step={0.01} value={muMed} onChange={(e) => setMuMed(Number(e.target.value))} className="w-full accent-cyan-600" /></label>
+              <label><RichMathText text={`লেন্সের μ_L: ${muLens.toFixed(2)}`} /><input type="range" min={1.3} max={1.9} step={0.01} value={muLens} onChange={(e) => setMuLens(Number(e.target.value))} className="w-full accent-indigo-600" /></label>
+              <label><RichMathText text={`মাধ্যমের μ_m: ${muMed.toFixed(2)}`} /><input type="range" min={1.0} max={1.8} step={0.01} value={muMed} onChange={(e) => setMuMed(Number(e.target.value))} className="w-full accent-cyan-600" /></label>
               <label>বস্তুর দূরত্ব u: {uCm.toFixed(1)} cm<input type="range" min={10} max={85} step={1} value={uCm} onChange={(e) => setUCm(Number(e.target.value))} className="w-full accent-emerald-600" /></label>
             </div>
           </>

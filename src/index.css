@@ -73,7 +73,35 @@
   }
 }
 
-/* Fullscreen canvas sizing inside StickyCanvasShell */
+/* Fullscreen & Pinned (40-45% viewport) canvas sizing inside StickyCanvasShell */
+.sticky-canvas-pinned .sim-canvas-stage {
+  height: clamp(195px, 34dvh, 245px) !important;
+}
+
+@media (min-width: 640px) {
+  .sticky-canvas-pinned .sim-canvas-stage {
+    height: clamp(235px, 38dvh, 320px) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sticky-canvas-pinned .sim-canvas-stage {
+    height: clamp(275px, 42dvh, 370px) !important;
+  }
+}
+
+.sticky-canvas-pinned .sim-hud-grid,
+.sticky-canvas-pinned > .space-y-2 > .grid {
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+}
+
+.sticky-canvas-pinned .sim-hud-grid > div,
+.sticky-canvas-pinned > .space-y-2 > .grid > div {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+
 .sticky-canvas-fullscreen .sim-canvas-stage {
   height: 62vh !important;
   min-height: 290px !important;
@@ -90,6 +118,7 @@
 /* KaTeX textbook formula refinements for mobile & dark mode */
 .katex-display {
   margin: 0 !important;
+  padding: 2px 0;
   max-width: 100%;
   overflow: visible !important;
 }
@@ -97,7 +126,7 @@
 .katex {
   color: inherit;
   font-size: 1em;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .katex .text,

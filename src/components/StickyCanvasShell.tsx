@@ -54,14 +54,14 @@ export function StickyCanvasShell({
       window.dispatchEvent(new Event('resize'));
     });
     return () => window.cancelAnimationFrame(id);
-  }, [isFullscreen]);
+  }, [isFullscreen, isPinned]);
 
   return (
     <div
       className={
         isFullscreen
           ? 'sticky-canvas-fullscreen fixed inset-0 z-50 flex flex-col justify-start overflow-y-auto bg-slate-100/95 p-3 backdrop-blur-2xl dark:bg-slate-950/95 sm:p-5'
-          : `${isPinned ? 'sticky top-[48px] z-20 sm:top-[64px]' : 'relative z-10'} glass-card mb-2.5 rounded-2xl p-1.5 sm:p-2.5 ${className}`
+          : `${isPinned ? 'sticky-canvas-pinned sticky top-[48px] z-20 sm:top-[64px]' : 'relative z-10'} glass-card mb-2.5 rounded-2xl p-1.5 sm:p-2 ${className}`
       }
     >
       <div

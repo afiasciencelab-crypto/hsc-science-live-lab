@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   OPTICS_DARKROOM,
@@ -535,7 +536,7 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
       const mPlate = createSilveredMirror(0.16, 2.5, 1.8);
       mPlate.rotation.y = Math.PI / 2;
       mirrorGrp.add(mPlate);
-      const lMir = createLabelSprite(`দর্পণ বেগ v_m = ${vMirror.toFixed(1)} m/s`, { color: '#7dd3fc', border: 'rgba(56,189,248,0.82)', scale: 0.34 });
+      const lMir = createLabelSprite(`দর্পণ বেগ vₘ = ${vMirror.toFixed(1)} m/s`, { color: '#7dd3fc', border: 'rgba(56,189,248,0.82)', scale: 0.34 });
       lMir.position.set(0, 1.72, 0.15);
       mirrorGrp.add(lMir);
       root.add(mirrorGrp);
@@ -543,7 +544,7 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
       const objGrp = new THREE.Group();
       objGrp.position.set(-2.2, 0, 0);
       addArrowSegment(objGrp, new THREE.Vector3(0, -0.6, 0), new THREE.Vector3(0, 1.0, 0), 0.06, OPTICS_DARKROOM.emergent);
-      const lObj = createLabelSprite(`বস্তু (v_o = ${vObj.toFixed(1)} m/s)`, { color: '#86efac', border: 'rgba(74,222,128,0.82)', scale: 0.34 });
+      const lObj = createLabelSprite(`বস্তু (vₒ = ${vObj.toFixed(1)} m/s)`, { color: '#86efac', border: 'rgba(74,222,128,0.82)', scale: 0.34 });
       lObj.position.set(0, 1.4, 0.15);
       objGrp.add(lObj);
       root.add(objGrp);
@@ -551,7 +552,7 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
       const imgGrp = new THREE.Group();
       imgGrp.position.set(2.2, 0, 0);
       addDashedSegment(imgGrp, new THREE.Vector3(0, -0.6, 0), new THREE.Vector3(0, 1.0, 0), 0xa855f7, 0.13, 0.08, 0.9);
-      const lImg = createLabelSprite(`প্রতিবিম্ব বেগ v_i = ${vImage.toFixed(1)} m/s`, { color: '#fde047', border: 'rgba(250,204,21,0.84)', scale: 0.34 });
+      const lImg = createLabelSprite(`প্রতিবিম্ব বেগ vᵢ = ${vImage.toFixed(1)} m/s`, { color: '#fde047', border: 'rgba(250,204,21,0.84)', scale: 0.34 });
       lImg.position.set(0, 1.4, 0.15);
       imgGrp.add(lImg);
       root.add(imgGrp);
@@ -575,12 +576,12 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
           {WORKED_EXAMPLES.map((ex) => (
             <div key={ex.title} className="glass-card rounded-2xl p-4 space-y-2">
               <div className="text-sm font-bold text-slate-900 dark:text-white">{ex.title}</div>
-              <p className="text-xs text-slate-700 dark:text-slate-200">{ex.problem}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-200"><RichMathText text={ex.problem} /></p>
               <FormulaRenderer latex={ex.latex} />
               <ul className="list-disc pl-5 text-xs space-y-1 text-slate-700 dark:text-slate-300">
-                {ex.steps.map((st) => <li key={st}>{st}</li>)}
+                {ex.steps.map((st) => <li key={st}><RichMathText text={st} /></li>)}
               </ul>
-              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: {ex.ans}</div>
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: <RichMathText text={ex.ans} /></div>
             </div>
           ))}
         </div>
@@ -589,7 +590,7 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">কনসেপ্ট যাচাই কুইজ</h3>
           {PLANE_MIRROR_MCQS.map((item, idx) => (
             <div key={item.q} className="rounded-xl border border-slate-200/70 p-3 dark:border-white/10 space-y-2">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. {item.q}</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. <RichMathText text={item.q} /></p>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {item.opts.map((opt, oi) => {
                   const chosen = mcqPicks[idx] === oi;
@@ -607,7 +608,7 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
                           : 'border-slate-200 bg-white/75 text-slate-700 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200'
                       }`}
                     >
-                      {opt}
+                      <RichMathText text={opt} />
                     </button>
                   );
                 })}
@@ -615,7 +616,7 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
               {mcqPicks[idx] !== undefined && (
                 <p className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                   <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${mcqPicks[idx] === item.ans ? 'text-emerald-600' : 'text-amber-500'}`} />
-                  <span>{item.exp}</span>
+                  <span><RichMathText text={item.exp} /></span>
                 </p>
               )}
             </div>
@@ -706,9 +707,9 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
           )}
           {mode === 'mirror-velocity' && (
             <>
-              <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">বস্তুর বেগ (v_o)</div><div className="text-sm font-bold">{vObj.toFixed(1)} m/s</div></div>
-              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">দর্পণের বেগ (v_m)</div><div className="text-sm font-bold">{vMirror.toFixed(1)} m/s</div></div>
-              <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">বিম্বের বেগ (v_i)</div><div className="text-sm font-bold">{vImage.toFixed(1)} m/s</div></div>
+              <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300"><RichMathText text="বস্তুর বেগ (v_o)" /></div><div className="text-sm font-bold">{vObj.toFixed(1)} m/s</div></div>
+              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300"><RichMathText text="দর্পণের বেগ (v_m)" /></div><div className="text-sm font-bold">{vMirror.toFixed(1)} m/s</div></div>
+              <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300"><RichMathText text="বিম্বের বেগ (v_i)" /></div><div className="text-sm font-bold">{vImage.toFixed(1)} m/s</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">আপেক্ষিক বেগ</div><div className="text-sm font-bold">{Math.abs(vRelToObj).toFixed(1)} m/s</div></div>
             </>
           )}
@@ -753,10 +754,10 @@ export function OpticsPlaneMirrorGeometry3DLab({ activeTab = 'simulation' }) {
 
         {mode === 'mirror-velocity' && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs font-bold">
-            <label>বস্তুর বেগ v_o (+ডানে, −বামে): {vObj.toFixed(1)} m/s
+            <label><RichMathText text={`বস্তুর বেগ v_o (+ডানে, −বামে): ${vObj.toFixed(1)} m/s`} />
               <input type="range" min={-4} max={4} step={0.5} value={vObj} onChange={(e) => setVObj(Number(e.target.value))} className="w-full accent-emerald-600" />
             </label>
-            <label>দর্পণের বেগ v_m: {vMirror.toFixed(1)} m/s
+            <label><RichMathText text={`দর্পণের বেগ v_m: ${vMirror.toFixed(1)} m/s`} />
               <input type="range" min={-4} max={4} step={0.5} value={vMirror} onChange={(e) => setVMirror(Number(e.target.value))} className="w-full accent-sky-600" />
             </label>
           </div>

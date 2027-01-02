@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   DEG,
@@ -603,7 +604,7 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
         root.add(hs);
         spawnArrowTrack(root, tracks, [pStart, pEntry, pHyp, pBot, pEnd], C.emergent, { count: 2, scale: 0.96, speedFactor: 0.85 });
 
-        const lNote = createLabelSprite('৪৫° > θ_c (৪১.৮°) → ৯০° TIR বাঁক (পেরিস্কোপ)', { color: '#86efac', border: 'rgba(74,222,128,0.85)', scale: 0.36 });
+        const lNote = createLabelSprite('৪৫° > θc (৪১.৮°) → ৯০° TIR বাঁক (পেরিস্কোপ)', { color: '#86efac', border: 'rgba(74,222,128,0.85)', scale: 0.36 });
         lNote.position.set(1.8, 1.55, 0.2);
         root.add(lNote);
       } else if (tirSub === '180deg') {
@@ -668,7 +669,7 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
         }
         spawnArrowTrack(root, tracks, pts, C.incident, { count: 2, scale: 0.96, speedFactor: 0.8 });
 
-        const lDia = createLabelSprite('হীরা: μ = 2.42, θ_c = 24.4° (বহুবার TIR!)', { color: '#fef08a', border: 'rgba(250,204,21,0.85)', scale: 0.36 });
+        const lDia = createLabelSprite('হীরা: μ = 2.42, θc = 24.4° (বহুবার TIR!)', { color: '#fef08a', border: 'rgba(250,204,21,0.85)', scale: 0.36 });
         lDia.position.set(1.9, 1.65, 0.2);
         root.add(lDia);
       }
@@ -697,8 +698,8 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
                 {TIR_SUMMARY_TABLE.map((row) => (
                   <tr key={row.app}>
                     <td className="py-2 pr-2 font-bold">{row.app}</td>
-                    <td className="py-2 pr-2">{row.cond}</td>
-                    <td className="py-2 font-mono text-[11px]">{row.formula}</td>
+                    <td className="py-2 pr-2"><RichMathText text={row.cond} /></td>
+                    <td className="py-2 text-[11.5px]"><RichMathText text={row.formula} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -711,12 +712,12 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
           {WORKED_EXAMPLES.map((ex) => (
             <div key={ex.title} className="glass-card rounded-2xl p-4 space-y-2">
               <div className="text-sm font-bold text-slate-900 dark:text-white">{ex.title}</div>
-              <p className="text-xs text-slate-700 dark:text-slate-200">{ex.problem}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-200"><RichMathText text={ex.problem} /></p>
               <FormulaRenderer latex={ex.latex} />
               <ul className="list-disc pl-5 text-xs space-y-1 text-slate-700 dark:text-slate-300">
-                {ex.steps.map((st) => <li key={st}>{st}</li>)}
+                {ex.steps.map((st) => <li key={st}><RichMathText text={st} /></li>)}
               </ul>
-              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: {ex.ans}</div>
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: <RichMathText text={ex.ans} /></div>
             </div>
           ))}
         </div>
@@ -725,7 +726,7 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">কনসেপ্ট যাচাই কুইজ</h3>
           {TIR_MCQS.map((item, idx) => (
             <div key={item.q} className="rounded-xl border border-slate-200/70 p-3 dark:border-white/10 space-y-2">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. {item.q}</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. <RichMathText text={item.q} /></p>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {item.opts.map((opt, oi) => {
                   const chosen = mcqPicks[idx] === oi;
@@ -743,7 +744,7 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
                           : 'border-slate-200 bg-white/75 text-slate-700 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200'
                       }`}
                     >
-                      {opt}
+                      <RichMathText text={opt} />
                     </button>
                   );
                 })}
@@ -751,7 +752,7 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
               {mcqPicks[idx] !== undefined && (
                 <p className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                   <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${mcqPicks[idx] === item.ans ? 'text-emerald-600' : 'text-amber-500'}`} />
-                  <span>{item.exp}</span>
+                  <span><RichMathText text={item.exp} /></span>
                 </p>
               )}
             </div>
@@ -767,7 +768,7 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
       practical: 'ল্যাবরেটরিতে সমান্তরাল কাচ ফলকের চারপাশে পিন বসিয়ে আপতিত ও নির্গত রশ্মির মধ্যবর্তী পার্শ্ব সরণ d = t sin(i − r) / cos r এবং প্রতিসরাঙ্ক μ = sin i / sin r নির্ণয় করা হয়।',
       application: 'হাই-স্পিড ইন্টারনেট (FTTH সাবমেরিন অপটিক্যাল ফাইবার ক্যাবল), এন্ডোস্কোপি মেডিকেল ক্যামেরা, বাইনোকুলার ও সাবমেরিন পেরিস্কোপে পূর্ণ অভ্যন্তরীণ প্রতিফলন ব্যবহৃত হয়।',
     }[activeTab];
-    return <div className="glass-card rounded-2xl p-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{body}</div>;
+    return <div className="glass-card rounded-2xl p-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><RichMathText text={body} /></div>;
   }
 
   return (
@@ -820,13 +821,13 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
             <>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">আপতন কোণ (i)</div><div className="text-sm font-bold">{theta1}°</div></div>
               <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">প্রতিসরণ কোণ (r)</div><div className="text-sm font-bold">{isTirSnell ? 'TIR!' : `${rDeg.toFixed(1)}°`}</div></div>
-              <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">{slabMode ? 'পার্শ্ব সরণ (d)' : 'সংকট কোণ θ_c'}</div><div className="text-sm font-bold">{slabMode ? `${latShiftCm.toFixed(2)} cm` : critAngleSnell ? `${critAngleSnell.toFixed(1)}°` : '—'}</div></div>
+              <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300"><RichMathText text={slabMode ? 'পার্শ্ব সরণ (d)' : 'সংকট কোণ θ_c'} /></div><div className="text-sm font-bold">{slabMode ? `${latShiftCm.toFixed(2)} cm` : critAngleSnell ? `${critAngleSnell.toFixed(1)}°` : '—'}</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">মাধ্যম (μ₁ / μ₂)</div><div className="text-sm font-bold">{mu1.toFixed(2)} / {mu2.toFixed(2)}</div></div>
             </>
           )}
           {mode === 'optical-fiber' && (
             <>
-              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">সংকট কোণ (θ_c)</div><div className="text-sm font-bold">{fiberCritDeg.toFixed(1)}°</div></div>
+              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300"><RichMathText text="সংকট কোণ (θ_c)" /></div><div className="text-sm font-bold">{fiberCritDeg.toFixed(1)}°</div></div>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">সাংখ্যিক উন্মেষ (NA)</div><div className="text-sm font-bold">{fiberNA.toFixed(3)}</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">সর্বোচ্চ গ্রহণ কোণ</div><div className="text-sm font-bold">{fiberAcceptDeg.toFixed(1)}°</div></div>
               <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">সিগন্যাল অবস্থা</div><div className="text-sm font-bold">{isFiberGuided ? 'সুরক্ষিত (TIR)' : 'লিকেজ!'}</div></div>
@@ -842,7 +843,7 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
           {mode === 'tir-prism' && (
             <>
               <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">মাধ্যম</div><div className="text-sm font-bold">{tirSub === 'diamond' ? 'হীরা (μ = 2.42)' : 'ক্রাউন কাচ (μ = 1.50)'}</div></div>
-              <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">সংকট কোণ (θ_c)</div><div className="text-sm font-bold">{tirSub === 'diamond' ? '24.4°' : '41.8°'}</div></div>
+              <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300"><RichMathText text="সংকট কোণ (θ_c)" /></div><div className="text-sm font-bold">{tirSub === 'diamond' ? '24.4°' : '41.8°'}</div></div>
               <div className="col-span-2 rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">প্রতিফলন দক্ষতা</div><div className="text-sm font-bold">~১০০% (শূন্য শোষণ)</div></div>
             </>
           )}
@@ -873,7 +874,7 @@ export function OpticsRefraction3DLab({ activeTab = 'simulation' }) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs font-bold">
             <label>কোর μ₁: {muCore.toFixed(2)}<input type="range" min={1.45} max={1.75} step={0.01} value={muCore} onChange={(e) => setMuCore(Number(e.target.value))} className="w-full accent-sky-600" /></label>
             <label>ক্ল্যাডিং μ₂: {safeClad.toFixed(2)}<input type="range" min={1.30} max={1.65} step={0.01} value={safeClad} onChange={(e) => setMuClad(Number(e.target.value))} className="w-full accent-teal-600" /></label>
-            <label>প্রবেশ কোণ θ_in: {fiberAngle}°<input type="range" min={4} max={60} step={1} value={fiberAngle} onChange={(e) => setFiberAngle(Number(e.target.value))} className="w-full accent-amber-500" /></label>
+            <label><RichMathText text={`প্রবেশ কোণ θ_in: ${fiberAngle}°`} /><input type="range" min={4} max={60} step={1} value={fiberAngle} onChange={(e) => setFiberAngle(Number(e.target.value))} className="w-full accent-amber-500" /></label>
           </div>
         )}
 

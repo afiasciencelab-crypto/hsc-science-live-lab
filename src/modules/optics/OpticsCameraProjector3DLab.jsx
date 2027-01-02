@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   OPTICS_DARKROOM,
@@ -644,7 +645,7 @@ export function OpticsCameraProjector3DLab({ activeTab = 'simulation' }) {
       lSlide.position.set(slideX, -1.25, 0.15);
       root.add(lSlide);
 
-      const lProj = createLabelSprite(`প্রজেকশন লেন্স (f_p = ${projFocalCm} cm)`, { color: '#6ee7b7', border: 'rgba(52,211,153,0.8)', scale: 0.32 });
+      const lProj = createLabelSprite(`প্রজেকশন লেন্স (fₚ = ${projFocalCm} cm)`, { color: '#6ee7b7', border: 'rgba(52,211,153,0.8)', scale: 0.32 });
       lProj.position.set(projLensX, 1.68, 0.15);
       root.add(lProj);
 
@@ -833,14 +834,14 @@ export function OpticsCameraProjector3DLab({ activeTab = 'simulation' }) {
           {mode === 'eye-vs-camera' && (
             <>
               <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">বস্তুর দূরত্ব (u)</div><div className="text-sm font-bold">{objDistM.toFixed(2)} m</div></div>
-              <div className="rounded-xl bg-purple-500/10 p-2"><div className="text-[10.5px] text-purple-800 dark:text-purple-300">চক্ষু ফোকাস (f_eye)</div><div className="text-sm font-bold">{eyeFCm.toFixed(2)} cm</div></div>
+              <div className="rounded-xl bg-purple-500/10 p-2"><div className="text-[10.5px] text-purple-800 dark:text-purple-300"><RichMathText text="চক্ষু ফোকাস (f_eye)" /></div><div className="text-sm font-bold">{eyeFCm.toFixed(2)} cm</div></div>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">ক্যামেরা (v)</div><div className="text-sm font-bold">{vMm.toFixed(2)} mm</div></div>
               <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">ফোকাস কৌশল</div><div className="text-sm font-bold">চোখ f, ক্যামেরা v</div></div>
             </>
           )}
           {mode === 'projector' && (
             <>
-              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">ফোকাস (f_p)</div><div className="text-sm font-bold">{projFocalCm} cm</div></div>
+              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300"><RichMathText text="ফোকাস (f_p)" /></div><div className="text-sm font-bold">{projFocalCm} cm</div></div>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">স্লাইড দূরত্ব (u)</div><div className="text-sm font-bold">{projUCm.toFixed(1)} cm</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">পর্দার দূরত্ব (v)</div><div className="text-sm font-bold">{(projVCm / 100).toFixed(2)} m</div></div>
               <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">বিবর্ধন (সোজা)</div><div className="text-sm font-bold">{projMag.toFixed(1)}×</div></div>
@@ -866,10 +867,10 @@ export function OpticsCameraProjector3DLab({ activeTab = 'simulation' }) {
 
         {mode === 'projector' && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs font-bold">
-            <label>প্রজেকশন লেন্স ফোকাস f_p: {projFocalCm} cm
+            <label><RichMathText text={`প্রজেকশন লেন্স ফোকাস f_p: ${projFocalCm} cm`} />
               <input type="range" min={12} max={30} step={2} value={projFocalCm} onChange={(e) => setProjFocalCm(Number(e.target.value))} className="w-full accent-sky-600" />
             </label>
-            <label>স্লাইড-লেন্স দূরত্ব (u / f_p): {slideOffsetRatio.toFixed(2)}×
+            <label><RichMathText text={`স্লাইড-লেন্স দূরত্ব (u / f_p): ${slideOffsetRatio.toFixed(2)}×`} />
               <input type="range" min={1.06} max={1.55} step={0.02} value={slideOffsetRatio} onChange={(e) => setSlideOffsetRatio(Number(e.target.value))} className="w-full accent-emerald-600" />
             </label>
           </div>

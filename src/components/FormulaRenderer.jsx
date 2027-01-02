@@ -203,6 +203,9 @@ function htmlToLatex(input) {
   s = s.replace(/√\(([^()]+)\)/g, '\\sqrt{$1}');
   s = s.replace(/√([0-9a-zA-Z]+)/g, '\\sqrt{$1}');
 
+  // Normalize unbraced multi-letter subscripts like f_eq, H_min, d_far into braced LaTeX subscripts
+  s = s.replace(/([a-zA-Zα-ωΑ-Ω\\]+)_([a-zA-Z0-9]{2,})/g, (_, base, sub) => `${base}_{\\text{${sub}}}`);
+
   // Clean up whitespace
   s = s.replace(/\s+/g, ' ').trim();
   return s;
@@ -293,21 +296,21 @@ export function FormulaRenderer({
         <p className="mb-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">{label}</p>
       )}
 
-      <div className="formula-katex-responsive formula-scroll-area w-full max-w-full overflow-x-auto px-1 py-1">
+      <div className="formula-katex-responsive formula-scroll-area w-full max-w-full overflow-x-auto px-2 py-2.5">
         <div
           className={`mx-auto flex w-full max-w-full items-center justify-center text-[13px] font-medium text-slate-900 dark:text-white sm:text-base ${
             displayParts.length > 1 &&
             displayParts.some(
               (p) => p.length > 26 || p.startsWith('\\implies') || p.startsWith('\\iff')
             )
-              ? 'flex-col gap-y-2'
-              : 'flex-wrap gap-x-4 gap-y-2.5'
+              ? 'flex-col gap-y-3'
+              : 'flex-wrap gap-x-4 gap-y-3'
           }`}
         >
           {displayParts.map((part, idx) => (
             <div
               key={`line-${idx}`}
-              className="flex max-w-full flex-col items-center justify-center"
+              className="flex max-w-full flex-col items-center justify-center py-0.5"
             >
               <KatexLine expression={part} displayMode={useDisplayMode} />
             </div>

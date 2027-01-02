@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   OPTICS_DARKROOM,
@@ -343,7 +344,7 @@ export function OpticsAberration3DLab({ activeTab = 'simulation' }) {
 
       // Axial Chromatic Aberration span bracket!
       addArrowSegment(root, new THREE.Vector3(lensX + fv, -1.25, 0.15), new THREE.Vector3(lensX + fr, -1.25, 0.15), 0.026, 0xfb7185);
-      const lDelta = createLabelSprite(`অক্ষীয় বর্ণ অপেরণ (f_r − f_v) = ${(omegaCrown * f1Cm).toFixed(2)} cm`, {
+      const lDelta = createLabelSprite(`অক্ষীয় বর্ণ অপেরণ (fᵣ − fᵥ) = ${(omegaCrown * f1Cm).toFixed(2)} cm`, {
         color: '#fda4af',
         border: 'rgba(251,113,133,0.85)',
         scale: 0.34,
@@ -562,12 +563,12 @@ export function OpticsAberration3DLab({ activeTab = 'simulation' }) {
           {WORKED_EXAMPLES.map((ex) => (
             <div key={ex.title} className="glass-card rounded-2xl p-4 space-y-2">
               <div className="text-sm font-bold text-slate-900 dark:text-white">{ex.title}</div>
-              <p className="text-xs text-slate-700 dark:text-slate-200">{ex.problem}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-200"><RichMathText text={ex.problem} /></p>
               <FormulaRenderer latex={ex.latex} />
               <ul className="list-disc pl-5 text-xs space-y-1 text-slate-700 dark:text-slate-300">
-                {ex.steps.map((st) => <li key={st}>{st}</li>)}
+                {ex.steps.map((st) => <li key={st}><RichMathText text={st} /></li>)}
               </ul>
-              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: {ex.ans}</div>
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: <RichMathText text={ex.ans} /></div>
             </div>
           ))}
         </div>
@@ -576,7 +577,7 @@ export function OpticsAberration3DLab({ activeTab = 'simulation' }) {
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">কনসেপ্ট যাচাই কুইজ</h3>
           {ABERRATION_MCQS.map((item, idx) => (
             <div key={item.q} className="rounded-xl border border-slate-200/70 p-3 dark:border-white/10 space-y-2">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. {item.q}</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. <RichMathText text={item.q} /></p>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {item.opts.map((opt, oi) => {
                   const chosen = mcqPicks[idx] === oi;
@@ -594,7 +595,7 @@ export function OpticsAberration3DLab({ activeTab = 'simulation' }) {
                           : 'border-slate-200 bg-white/75 text-slate-700 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200'
                       }`}
                     >
-                      {opt}
+                      <RichMathText text={opt} />
                     </button>
                   );
                 })}
@@ -602,7 +603,7 @@ export function OpticsAberration3DLab({ activeTab = 'simulation' }) {
               {mcqPicks[idx] !== undefined && (
                 <p className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                   <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${mcqPicks[idx] === item.ans ? 'text-emerald-600' : 'text-amber-500'}`} />
-                  <span>{item.exp}</span>
+                  <span><RichMathText text={item.exp} /></span>
                 </p>
               )}
             </div>
@@ -669,9 +670,9 @@ export function OpticsAberration3DLab({ activeTab = 'simulation' }) {
         <div className="mt-2 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           {mode === 'chromatic' && (
             <>
-              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">গড় ফোকাস (f_y)</div><div className="text-sm font-bold">{f1Cm} cm</div></div>
+              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300"><RichMathText text="গড় ফোকাস (f_y)" /></div><div className="text-sm font-bold">{f1Cm} cm</div></div>
               <div className="rounded-xl bg-purple-500/10 p-2"><div className="text-[10.5px] text-purple-800 dark:text-purple-300">বিচ্ছুরণ ক্ষমতা (ω)</div><div className="text-sm font-bold">{omegaCrown.toFixed(3)}</div></div>
-              <div className="col-span-2 rounded-xl bg-rose-500/10 p-2"><div className="text-[10.5px] text-rose-800 dark:text-rose-300">অক্ষীয় বর্ণ অপেরণ (f_r − f_v)</div><div className="text-sm font-bold">{(omegaCrown * f1Cm).toFixed(2)} cm</div></div>
+              <div className="col-span-2 rounded-xl bg-rose-500/10 p-2"><div className="text-[10.5px] text-rose-800 dark:text-rose-300"><RichMathText text="অক্ষীয় বর্ণ অপেরণ (f_r − f_v)" /></div><div className="text-sm font-bold">{(omegaCrown * f1Cm).toFixed(2)} cm</div></div>
             </>
           )}
           {mode === 'achromatic-contact' && (
@@ -692,8 +693,8 @@ export function OpticsAberration3DLab({ activeTab = 'simulation' }) {
           )}
           {mode === 'spherical' && (
             <>
-              <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">উপাক্ষীয় রশ্মি</div><div className="text-sm font-bold">সঠিক ফোকাস F_p</div></div>
-              <div className="rounded-xl bg-rose-500/10 p-2"><div className="text-[10.5px] text-rose-800 dark:text-rose-300">প্রান্তীয় রশ্মি</div><div className="text-sm font-bold">{stopAperture ? 'ডায়াফ্রামে বন্ধ' : 'কাছে ফোকাস F_m'}</div></div>
+              <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">উপাক্ষীয় রশ্মি</div><div className="text-sm font-bold"><RichMathText text="সঠিক ফোকাস F_p" /></div></div>
+              <div className="rounded-xl bg-rose-500/10 p-2"><div className="text-[10.5px] text-rose-800 dark:text-rose-300">প্রান্তীয় রশ্মি</div><div className="text-sm font-bold"><RichMathText text={stopAperture ? 'ডায়াফ্রামে বন্ধ' : 'কাছে ফোকাস F_m'} /></div></div>
               <div className="col-span-2 rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">প্রতিবিম্বের মান</div><div className="text-sm font-bold">{stopAperture ? 'অত্যন্ত তীক্ষ্ণ ও স্পষ্ট' : 'গোলীয় অপেরণে ঝাপসা'}</div></div>
             </>
           )}
@@ -706,7 +707,7 @@ export function OpticsAberration3DLab({ activeTab = 'simulation' }) {
             <label>কাচের বিচ্ছুরণ ক্ষমতা ω: {omegaCrown.toFixed(3)}
               <input type="range" min={0.01} max={0.045} step={0.002} value={omegaCrown} onChange={(e) => setOmegaCrown(Number(e.target.value))} className="w-full accent-purple-600" />
             </label>
-            <label>লেন্সের গড় ফোকাস f_y: {f1Cm} cm
+            <label><RichMathText text={`লেন্সের গড় ফোকাস f_y: ${f1Cm} cm`} />
               <input type="range" min={10} max={45} step={1} value={f1Cm} onChange={(e) => setF1Cm(Number(e.target.value))} className="w-full accent-sky-600" />
             </label>
           </div>

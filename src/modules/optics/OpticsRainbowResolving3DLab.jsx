@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   OPTICS_DARKROOM,
@@ -632,12 +633,12 @@ export function OpticsRainbowResolving3DLab({ activeTab = 'simulation' }) {
           {WORKED_EXAMPLES.map((ex) => (
             <div key={ex.title} className="glass-card rounded-2xl p-4 space-y-2">
               <div className="text-sm font-bold text-slate-900 dark:text-white">{ex.title}</div>
-              <p className="text-xs text-slate-700 dark:text-slate-200">{ex.problem}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-200"><RichMathText text={ex.problem} /></p>
               <FormulaRenderer latex={ex.latex} />
               <ul className="list-disc pl-5 text-xs space-y-1 text-slate-700 dark:text-slate-300">
-                {ex.steps.map((st) => <li key={st}>{st}</li>)}
+                {ex.steps.map((st) => <li key={st}><RichMathText text={st} /></li>)}
               </ul>
-              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: {ex.ans}</div>
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: <RichMathText text={ex.ans} /></div>
             </div>
           ))}
         </div>
@@ -646,7 +647,7 @@ export function OpticsRainbowResolving3DLab({ activeTab = 'simulation' }) {
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">কনসেপ্ট যাচাই কুইজ</h3>
           {RAINBOW_MCQS.map((item, idx) => (
             <div key={item.q} className="rounded-xl border border-slate-200/70 p-3 dark:border-white/10 space-y-2">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. {item.q}</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. <RichMathText text={item.q} /></p>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {item.opts.map((opt, oi) => {
                   const chosen = mcqPicks[idx] === oi;
@@ -664,7 +665,7 @@ export function OpticsRainbowResolving3DLab({ activeTab = 'simulation' }) {
                           : 'border-slate-200 bg-white/75 text-slate-700 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200'
                       }`}
                     >
-                      {opt}
+                      <RichMathText text={opt} />
                     </button>
                   );
                 })}
@@ -672,7 +673,7 @@ export function OpticsRainbowResolving3DLab({ activeTab = 'simulation' }) {
               {mcqPicks[idx] !== undefined && (
                 <p className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                   <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${mcqPicks[idx] === item.ans ? 'text-emerald-600' : 'text-amber-500'}`} />
-                  <span>{item.exp}</span>
+                  <span><RichMathText text={item.exp} /></span>
                 </p>
               )}
             </div>
@@ -755,7 +756,7 @@ export function OpticsRainbowResolving3DLab({ activeTab = 'simulation' }) {
           )}
           {mode === 'rayleigh-scattering' && (
             <>
-              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">নীল বনাম লাল (I_b/I_r)</div><div className="text-sm font-bold">{rayleighRatio.toFixed(2)}×</div></div>
+              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300"><RichMathText text="নীল বনাম লাল (I_b/I_r)" /></div><div className="text-sm font-bold">{rayleighRatio.toFixed(2)}×</div></div>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">বায়ুমণ্ডলীয় পথ</div><div className="text-sm font-bold">{atmosphereDensity.toFixed(1)}×</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">দিনের আকাশ</div><div className="text-sm font-bold">নীল</div></div>
               <div className="rounded-xl bg-rose-500/10 p-2"><div className="text-[10.5px] text-rose-800 dark:text-rose-300">সূর্যাস্তের দিগন্ত</div><div className="text-sm font-bold">লাল-কমলা</div></div>
@@ -763,7 +764,7 @@ export function OpticsRainbowResolving3DLab({ activeTab = 'simulation' }) {
           )}
           {mode === 'resolving-power' && (
             <>
-              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">র‍্যালে সীমা (θ_min)</div><div className="text-sm font-bold">{thetaMinMicroRad.toFixed(2)} μrad</div></div>
+              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300"><RichMathText text="র‍্যালে সীমা (θ_min)" /></div><div className="text-sm font-bold">{thetaMinMicroRad.toFixed(2)} μrad</div></div>
               <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">বিশ্লেষণ ক্ষমতা (RP)</div><div className="text-sm font-bold">{(resolvingPower / 1000).toFixed(0)}k rad⁻¹</div></div>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">নক্ষত্র ব্যবধান</div><div className="text-sm font-bold">{currentSepMicroRad.toFixed(2)} μrad</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">অবস্থা</div><div className="text-sm font-bold">{sepFactor < 0.95 ? 'অস্পষ্ট' : 'বিশ্লেষিত'}</div></div>
@@ -777,7 +778,7 @@ export function OpticsRainbowResolving3DLab({ activeTab = 'simulation' }) {
           <div className="flex items-center justify-between text-xs font-bold">
             <span>এয়ারি ডিস্ক (Airy Disk) তীব্রতা ও র‍্যালে শর্ত লেখচিত্র</span>
             <span className={`rounded-md px-2 py-0.5 ${sepFactor < 0.95 ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}`}>
-              θ / θ_min = {sepFactor.toFixed(2)}
+              <RichMathText text={`θ / θ_min = ${sepFactor.toFixed(2)}`} />
             </span>
           </div>
           <svg viewBox={`0 0 ${airySvg.W} ${airySvg.H}`} className="w-full rounded-xl bg-slate-900/95">
@@ -816,7 +817,7 @@ export function OpticsRainbowResolving3DLab({ activeTab = 'simulation' }) {
             <label>তরঙ্গদৈর্ঘ্য λ: {lambdaNm} nm
               <input type="range" min={400} max={680} step={10} value={lambdaNm} onChange={(e) => setLambdaNm(Number(e.target.value))} className="w-full accent-purple-600" />
             </label>
-            <label>কৌণিক ব্যবধান (θ / θ_min): {sepFactor.toFixed(2)}×
+            <label><RichMathText text={`কৌণিক ব্যবধান (θ / θ_min): ${sepFactor.toFixed(2)}×`} />
               <input type="range" min={0.45} max={2.0} step={0.05} value={sepFactor} onChange={(e) => setSepFactor(Number(e.target.value))} className="w-full accent-emerald-600" />
             </label>
           </div>

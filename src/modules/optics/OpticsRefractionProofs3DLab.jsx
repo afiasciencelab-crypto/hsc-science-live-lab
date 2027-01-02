@@ -183,7 +183,7 @@ export function OpticsRefractionProofs3DLab({ activeTab = 'simulation' }) {
       addAngleArc(root, O, new THREE.Vector3(0, 1, 0), A.clone().normalize(), 0.78, C.incident);
       addAngleArc(root, O, new THREE.Vector3(0, -1, 0), B.clone().normalize(), 0.78, C.reflected);
 
-      const l1 = createLabelSprite('ₐμ_b × _bμₐ = 1', { bg: 'rgba(12,74,110,0.94)', border: 'rgba(56,189,248,0.95)', color: '#e0f2fe', scale: 0.4 });
+      const l1 = createLabelSprite('ₐμb × bμₐ = 1 (প্রত্যাবর্তিতা)', { bg: 'rgba(12,74,110,0.94)', border: 'rgba(56,189,248,0.95)', color: '#e0f2fe', scale: 0.4 });
       l1.position.set(2.1, 2.0, 0.25);
       root.add(l1);
       const lN = createLabelSprite('অভিলম্ব (N)', { border: 'rgba(203,213,225,0.8)', color: '#f8fafc', scale: 0.35 });

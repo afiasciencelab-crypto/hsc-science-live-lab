@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   OPTICS_DARKROOM,
@@ -431,7 +432,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
       lO.position.set(objLensX, 1.98, 0.15);
       root.add(lO);
 
-      const lE = createLabelSprite(`অবতল অভিনেত্র (f_e = −${galFeAbsCm.toFixed(1)} cm)`, {
+      const lE = createLabelSprite(`অবতল অভিনেত্র (fₑ = −${galFeAbsCm.toFixed(1)} cm)`, {
         color: '#f0abfc',
         border: 'rgba(232,121,249,0.82)',
         scale: 0.35,
@@ -540,7 +541,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
       lEr.position.set(erectLensX, 1.78, 0.15);
       root.add(lEr);
 
-      const lE = createLabelSprite(`অভিনেত্র (f_e = ${terrFeCm} cm)`, { color: '#6ee7b7', border: 'rgba(52,211,153,0.8)', scale: 0.32 });
+      const lE = createLabelSprite(`অভিনেত্র (fₑ = ${terrFeCm} cm)`, { color: '#6ee7b7', border: 'rgba(52,211,153,0.8)', scale: 0.32 });
       lE.position.set(eyeLensX, 1.65, 0.15);
       root.add(lE);
 
@@ -719,7 +720,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
 
       // Eyepiece behind the central aperture
       root.add(createProfileLens3D(eyeLensX, 0, 0.58, 0.16, 0x22d3ee, 0x10b981, isSoftwareGl, true));
-      const lEye = createLabelSprite(`অভিনেত্র (f_e = ${cassFeCm.toFixed(1)} cm)`, {
+      const lEye = createLabelSprite(`অভিনেত্র (fₑ = ${cassFeCm.toFixed(1)} cm)`, {
         color: '#6ee7b7',
         border: 'rgba(52,211,153,0.82)',
         scale: 0.33,
@@ -802,9 +803,9 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
                 {TELESCOPE_COMPARE.map((row) => (
                   <tr key={row.name}>
                     <td className="py-2 pr-2 font-bold">{row.name}</td>
-                    <td className="py-2 pr-2">{row.optics}</td>
+                    <td className="py-2 pr-2"><RichMathText text={row.optics} /></td>
                     <td className="py-2 pr-2">{row.image}</td>
-                    <td className="py-2 pr-2 font-mono text-[11px]">{row.length}</td>
+                    <td className="py-2 pr-2 text-[11.5px]"><RichMathText text={row.length} /></td>
                     <td className="py-2">{row.use}</td>
                   </tr>
                 ))}
@@ -818,12 +819,12 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
           {WORKED_EXAMPLES.map((ex) => (
             <div key={ex.title} className="glass-card rounded-2xl p-4 space-y-2">
               <div className="text-sm font-bold text-slate-900 dark:text-white">{ex.title}</div>
-              <p className="text-xs text-slate-700 dark:text-slate-200">{ex.problem}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-200"><RichMathText text={ex.problem} /></p>
               <FormulaRenderer latex={ex.latex} />
               <ul className="list-disc pl-5 text-xs space-y-1 text-slate-700 dark:text-slate-300">
-                {ex.steps.map((st) => <li key={st}>{st}</li>)}
+                {ex.steps.map((st) => <li key={st}><RichMathText text={st} /></li>)}
               </ul>
-              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: {ex.ans}</div>
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: <RichMathText text={ex.ans} /></div>
             </div>
           ))}
         </div>
@@ -832,7 +833,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">কনসেপ্ট যাচাই কুইজ</h3>
           {TELESCOPE_MCQS.map((item, idx) => (
             <div key={item.q} className="rounded-xl border border-slate-200/70 p-3 dark:border-white/10 space-y-2">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. {item.q}</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. <RichMathText text={item.q} /></p>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {item.opts.map((opt, oi) => {
                   const chosen = mcqPicks[idx] === oi;
@@ -850,7 +851,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
                           : 'border-slate-200 bg-white/75 text-slate-700 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200'
                       }`}
                     >
-                      {opt}
+                      <RichMathText text={opt} />
                     </button>
                   );
                 })}
@@ -858,7 +859,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
               {mcqPicks[idx] !== undefined && (
                 <p className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                   <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${mcqPicks[idx] === item.ans ? 'text-emerald-600' : 'text-amber-500'}`} />
-                  <span>{item.exp}</span>
+                  <span><RichMathText text={item.exp} /></span>
                 </p>
               )}
             </div>
@@ -926,7 +927,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
           {mode === 'galilean' && (
             <>
               <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">অভিলক্ষ্য (f₀)</div><div className="text-sm font-bold">{galFoCm} cm</div></div>
-              <div className="rounded-xl bg-fuchsia-500/10 p-2"><div className="text-[10.5px] text-fuchsia-800 dark:text-fuchsia-300">অভিনেত্র (f_e)</div><div className="text-sm font-bold">−{galFeAbsCm.toFixed(1)} cm</div></div>
+              <div className="rounded-xl bg-fuchsia-500/10 p-2"><div className="text-[10.5px] text-fuchsia-800 dark:text-fuchsia-300"><RichMathText text="অভিনেত্র (f_e)" /></div><div className="text-sm font-bold">−{galFeAbsCm.toFixed(1)} cm</div></div>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">নলের দৈর্ঘ্য (L)</div><div className="text-sm font-bold">{galLengthCm.toFixed(1)} cm</div></div>
               <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">বিবর্ধন (সোজা)</div><div className="text-sm font-bold">+{galMag.toFixed(1)}×</div></div>
             </>
@@ -941,7 +942,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
           )}
           {mode === 'cassegrain' && (
             <>
-              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">তুল্য ফোকাস (F_eff)</div><div className="text-sm font-bold">{cassEffFoCm.toFixed(0)} cm</div></div>
+              <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300"><RichMathText text="তুল্য ফোকাস (F_eff)" /></div><div className="text-sm font-bold">{cassEffFoCm.toFixed(0)} cm</div></div>
               <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">ভৌত নল (~L)</div><div className="text-sm font-bold">{cassPhysicalLenCm.toFixed(0)} cm</div></div>
               <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">কৌণিক বিবর্ধন</div><div className="text-sm font-bold">{cassMag.toFixed(0)}×</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">অপেরণ</div><div className="text-sm font-bold">বর্ণ-বিচ্যুতি মুক্ত</div></div>
@@ -965,7 +966,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
             <label>উত্তল অভিলক্ষ্য f₀: {galFoCm} cm
               <input type="range" min={40} max={140} step={5} value={galFoCm} onChange={(e) => setGalFoCm(Number(e.target.value))} className="w-full accent-sky-600" />
             </label>
-            <label>অবতল অভিনেত্র |f_e|: {galFeAbsCm.toFixed(1)} cm
+            <label><RichMathText text={`অবতল অভিনেত্র |f_e|: ${galFeAbsCm.toFixed(1)} cm`} />
               <input type="range" min={2.0} max={10.0} step={0.5} value={galFeAbsCm} onChange={(e) => setGalFeAbsCm(Number(e.target.value))} className="w-full accent-fuchsia-600" />
             </label>
           </div>
@@ -979,7 +980,7 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
             <label>অভিলম্ব লেন্স f: {terrErectFCm.toFixed(1)} cm
               <input type="range" min={3.0} max={10.0} step={0.5} value={terrErectFCm} onChange={(e) => setTerrErectFCm(Number(e.target.value))} className="w-full accent-amber-500" />
             </label>
-            <label>অভিনেত্র f_e: {terrFeCm.toFixed(1)} cm
+            <label><RichMathText text={`অভিনেত্র f_e: ${terrFeCm.toFixed(1)} cm`} />
               <input type="range" min={1.5} max={8.0} step={0.5} value={terrFeCm} onChange={(e) => setTerrFeCm(Number(e.target.value))} className="w-full accent-emerald-600" />
             </label>
           </div>
@@ -990,10 +991,10 @@ export function OpticsTerrestrialGalilean3DLab({ activeTab = 'simulation' }) {
             <label>প্রধান দর্পণ f₀: {cassFoCm} cm
               <input type="range" min={60} max={200} step={10} value={cassFoCm} onChange={(e) => setCassFoCm(Number(e.target.value))} className="w-full accent-sky-600" />
             </label>
-            <label>গৌণ দর্পণ গুণক (m_s): {cassSecFactor.toFixed(1)}×
+            <label><RichMathText text={`গৌণ দর্পণ গুণক (m_s): ${cassSecFactor.toFixed(1)}×`} />
               <input type="range" min={2.0} max={5.0} step={0.5} value={cassSecFactor} onChange={(e) => setCassSecFactor(Number(e.target.value))} className="w-full accent-amber-500" />
             </label>
-            <label>অভিনেত্র f_e: {cassFeCm.toFixed(1)} cm
+            <label><RichMathText text={`অভিনেত্র f_e: ${cassFeCm.toFixed(1)} cm`} />
               <input type="range" min={1.5} max={6.0} step={0.5} value={cassFeCm} onChange={(e) => setCassFeCm(Number(e.target.value))} className="w-full accent-emerald-600" />
             </label>
           </div>

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   OPTICS_DARKROOM,
@@ -125,7 +126,7 @@ const PRISM_MCQS = [
     q: 'μ = 1.50 কাচ প্রিজমকে μ = 1.50 প্রতিসরাঙ্কের তরলে ডুবিয়ে আলো ফেললে বিচ্যুতি কোণ δ কত হবে?',
     opts: ['60°', '30°', '0° (রশ্মি সোজা চলে যাবে)', '90°'],
     ans: 2,
-    exp: 'উভয় মাধ্যমের প্রতিসরাঙ্ক সমান (_mμ_g = 1) হলে কোনো প্রতিসরণ ঘটবে না এবং δ = 0° হবে।',
+    exp: 'উভয় মাধ্যমের প্রতিসরাঙ্ক সমান (${}_m\\mu_g = 1$) হলে কোনো প্রতিসরণ ঘটবে না এবং δ = 0° হবে।',
   },
 ];
 
@@ -653,7 +654,7 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
         mode === 'hollow-liquid'
           ? `ফাঁপা প্রিজম (${liquidPreset.label})`
           : mode === 'immersed-prism'
-            ? `নিমজ্জিত প্রিজম (_mμ_g = ${activeMuRel.toFixed(2)})`
+            ? `নিমজ্জিত প্রিজম (μᵣₑₗ = ${activeMuRel.toFixed(2)})`
             : `কাচ প্রিজম (A = ${prismAngle}°, μ = ${glassPreset.mu})`;
       const lPrism = createLabelSprite(prismTitle, {
         color: '#7dd3fc',
@@ -689,12 +690,12 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
           {WORKED_EXAMPLES.map((ex) => (
             <div key={ex.title} className="glass-card rounded-2xl p-4 space-y-2">
               <div className="text-sm font-bold text-slate-900 dark:text-white">{ex.title}</div>
-              <p className="text-xs text-slate-700 dark:text-slate-200">{ex.problem}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-200"><RichMathText text={ex.problem} /></p>
               <FormulaRenderer latex={ex.latex} />
               <ul className="list-disc pl-5 text-xs space-y-1 text-slate-700 dark:text-slate-300">
-                {ex.steps.map((st) => <li key={st}>{st}</li>)}
+                {ex.steps.map((st) => <li key={st}><RichMathText text={st} /></li>)}
               </ul>
-              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: {ex.ans}</div>
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">উত্তর: <RichMathText text={ex.ans} /></div>
             </div>
           ))}
         </div>
@@ -703,7 +704,7 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">কনসেপ্ট যাচাই কুইজ</h3>
           {PRISM_MCQS.map((item, idx) => (
             <div key={item.q} className="rounded-xl border border-slate-200/70 p-3 dark:border-white/10 space-y-2">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. {item.q}</p>
+              <p className="text-xs font-semibold text-slate-900 dark:text-white">{idx + 1}. <RichMathText text={item.q} /></p>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {item.opts.map((opt, oi) => {
                   const chosen = mcqPicks[idx] === oi;
@@ -721,7 +722,7 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
                           : 'border-slate-200 bg-white/75 text-slate-700 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200'
                       }`}
                     >
-                      {opt}
+                      <RichMathText text={opt} />
                     </button>
                   );
                 })}
@@ -729,7 +730,7 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
               {mcqPicks[idx] !== undefined && (
                 <p className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                   <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${mcqPicks[idx] === item.ans ? 'text-emerald-600' : 'text-amber-500'}`} />
-                  <span>{item.exp}</span>
+                  <span><RichMathText text={item.exp} /></span>
                 </p>
               )}
             </div>
@@ -745,7 +746,7 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
       practical: 'ল্যাবরেটরিতে স্পেকট্রোমিটারকে প্রথমে শুস্টার (Schuster) পদ্ধতিতে সমান্তরাল রশ্মির জন্য ফোকাস করা হয়। এরপর কলিমেটর থেকে সোডিয়াম D-রেখা (৫৮৯ nm) প্রিজমের শীর্ষ ধারে ফেলে দুই পাশের প্রতিফলন পাঠ θ₁ ও θ₂ নিয়ে A = (θ₂ − θ₁)/2 বের করা হয়। শেষে প্রিজম টেবিল ঘুরিয়ে দূরবীক্ষণে সর্বনিম্ন বিচ্যুতি δ_m মেপে কাচ বা ফাঁপা প্রিজমে ভরা তরলের প্রতিসরাঙ্ক নির্ণয় করা হয়।',
       application: 'রসায়ন ও ওষুধ শিল্পে তরলের বিশুদ্ধতা পরীক্ষা (রিফ্র্যাক্টোমেট্রি), প্রিজম স্পেকট্রোস্কোপির মাধ্যমে মৌলের বর্ণালি বিশ্লেষণ এবং বাইনোকুলার ও পেরিস্কোপের নির্ভুল প্রিজম তৈরিতে এই পরিমাপ অপরিহার্য।',
     }[activeTab];
-    return <div className="glass-card rounded-2xl p-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200">{body}</div>;
+    return <div className="glass-card rounded-2xl p-4 text-sm leading-relaxed text-slate-700 dark:text-slate-200"><RichMathText text={body} /></div>;
   }
 
   const isAtMin = trace.valid && Math.abs(incDeg - iMinExact) <= 1.5;
@@ -798,7 +799,7 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
         <div className="mt-2 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">আপেক্ষিক প্রতিসরাঙ্ক</div><div className="text-sm font-bold">{activeMuRel.toFixed(3)}</div></div>
           <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">বিচ্যুতি কোণ (δ)</div><div className="text-sm font-bold">{trace.valid ? `${trace.deltaDeg.toFixed(1)}°` : 'TIR'}</div></div>
-          <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">ন্যূনতম বিচ্যুতি (δ_m)</div><div className="text-sm font-bold">{Number.isFinite(deltaMinExact) ? `${deltaMinExact.toFixed(1)}°` : '—'}</div></div>
+          <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300"><RichMathText text="ন্যূনতম বিচ্যুতি (δ_m)" /></div><div className="text-sm font-bold">{Number.isFinite(deltaMinExact) ? `${deltaMinExact.toFixed(1)}°` : '—'}</div></div>
           <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">ভার্নিয়ার পাঠ</div><div className="text-sm font-bold">{formatDegMin(specReadingDeg)}</div></div>
         </div>
       </StickyCanvasShell>
@@ -864,7 +865,7 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
               ধাপ ১: প্রিজম কোণ পরিমাপ (২A পদ্ধতি)
             </button>
             <button type="button" onClick={() => setSpecStep('deviation')} className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ${specStep === 'deviation' ? 'bg-emerald-600 text-white' : 'glass-pill'}`}>
-              ধাপ ২: ন্যূনতম বিচ্যুতি পরিমাপ (δ_m)
+              <RichMathText text="ধাপ ২: ন্যূনতম বিচ্যুতি পরিমাপ (δ_m)" />
             </button>
           </div>
         )}
@@ -929,7 +930,7 @@ export function OpticsPrismSpectrometer3DLab({ activeTab = 'simulation' }) {
             onClick={() => setIncDeg(Number(iMinExact.toFixed(1)))}
             className="rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-amber-500 transition"
           >
-            ন্যূনতম বিচ্যুতিতে (i_m = {iMinExact.toFixed(1)}°) সেট করুন
+            <RichMathText text={`ন্যূনতম বিচ্যুতিতে (i_m = ${iMinExact.toFixed(1)}°) সেট করুন`} />
           </button>
           <button
             type="button"

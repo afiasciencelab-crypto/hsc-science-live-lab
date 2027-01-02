@@ -10,6 +10,7 @@ import {
   Search,
 } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   OPTICS_CH6_CQS,
@@ -233,16 +234,16 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
             </div>
 
             <p className="text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
-              {activeMath.statement}
+              <RichMathText text={activeMath.statement} />
             </p>
             <FormulaRenderer latex={activeMath.formula} />
             <ul className="list-disc pl-5 text-xs space-y-1 text-slate-700 dark:text-slate-200">
               {activeMath.steps.map((st) => (
-                <li key={st}>{st}</li>
+                <li key={st}><RichMathText text={st} /></li>
               ))}
             </ul>
             <div className="rounded-xl bg-emerald-500/10 px-3 py-2 text-sm font-bold text-emerald-700 dark:text-emerald-300">
-              উত্তর: {activeMath.answer}
+              উত্তর: <RichMathText text={activeMath.answer} />
             </div>
           </div>
         </div>
@@ -290,7 +291,7 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
                 <div key={item.id} className="glass-card rounded-2xl p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <p className="flex-1 text-sm font-semibold text-slate-900 dark:text-white">
-                      {origIdx + 1}. {item.q}
+                      {origIdx + 1}. <RichMathText text={item.q} />
                     </p>
                     <button
                       type="button"
@@ -319,7 +320,7 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
                               : 'border-slate-200 bg-white/75 text-slate-700 hover:border-sky-400 dark:border-white/10 dark:bg-slate-800/70 dark:text-slate-200'
                           }`}
                         >
-                          {opt}
+                          <RichMathText text={opt} />
                         </button>
                       );
                     })}
@@ -338,7 +339,7 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
                           picks[item.id] === item.ans ? 'text-emerald-600' : 'text-amber-500'
                         }`}
                       />
-                      <span>{item.exp}</span>
+                      <span><RichMathText text={item.exp} /></span>
                     </p>
                   )}
                 </div>
@@ -384,7 +385,7 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
                 </div>
 
                 <p className="text-sm font-medium text-slate-900 dark:text-white leading-relaxed">
-                  {cq.stem}
+                  <RichMathText text={cq.stem} />
                 </p>
 
                 {show3d && (
@@ -402,12 +403,12 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
                       className="rounded-xl border border-slate-200/70 p-2.5 text-xs dark:border-white/10"
                     >
                       <div className="font-bold text-slate-900 dark:text-white">
-                        {pt.label}) {pt.question}{' '}
+                        {pt.label}) <RichMathText text={pt.question} />{' '}
                         <span className="text-slate-500">({pt.mark} · {pt.type})</span>
                       </div>
                       {showAns && (
                         <p className="mt-1 text-slate-700 dark:text-slate-300 leading-relaxed">
-                          {pt.answer}
+                          <RichMathText text={pt.answer} />
                         </p>
                       )}
                     </div>
@@ -446,7 +447,7 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
       )}
 
       {/* ========================================================= */}
-      {/* 5. ১৪টি জ্ঞান ও অনুধাবন প্রশ্নোত্তর                       */}
+      {/* 5. ২০টি জ্ঞান ও অনুধাবন প্রশ্নোত্তর                       */}
       {/* ========================================================= */}
       {section === 'knowledge' && (
         <div className="space-y-2.5">
@@ -467,7 +468,9 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
           {filteredKnowledge.map((it) => (
             <div key={it.q} className="glass-card rounded-2xl p-3.5 text-xs space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-slate-900 dark:text-white">{it.q}</span>
+                <span className="font-bold text-slate-900 dark:text-white">
+                  <RichMathText text={it.q} />
+                </span>
                 <span
                   className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${
                     it.type === 'জ্ঞানমূলক'
@@ -478,7 +481,9 @@ export function OpticsExamHubLab({ activeTab = 'simulation' }) {
                   {it.type}
                 </span>
               </div>
-              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{it.a}</p>
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                <RichMathText text={it.a} />
+              </p>
             </div>
           ))}
         </div>

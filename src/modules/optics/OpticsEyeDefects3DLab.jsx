@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CheckCircle2, Eye, Glasses, Pause, Play, RotateCcw } from 'lucide-react';
 import { FormulaRenderer } from '../../components/FormulaRenderer';
+import { RichMathText } from '../../components/RichMathText';
 import { StickyCanvasShell } from '../../components/StickyCanvasShell';
 import {
   OPTICS_DARKROOM,
@@ -955,7 +956,7 @@ export function OpticsEyeDefects3DLab({ activeTab = 'simulation' }) {
                     <td className="py-2 pr-2 font-bold">{row.name}</td>
                     <td className="py-2 pr-2">{row.cause}</td>
                     <td className="py-2 pr-2">{row.lens}</td>
-                    <td className="py-2 font-mono text-[11px]">{row.formula}</td>
+                    <td className="py-2 text-[11.5px]"><RichMathText text={row.formula} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -1075,7 +1076,7 @@ export function OpticsEyeDefects3DLab({ activeTab = 'simulation' }) {
         <div className="mt-2 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           {mode === 'myopia' && (
             <>
-              <div className="rounded-xl bg-purple-500/10 p-2"><div className="text-[10.5px] text-purple-800 dark:text-purple-300">দূরবিন্দু (d_far)</div><div className="text-sm font-bold">{myopiaFarCm} cm</div></div>
+              <div className="rounded-xl bg-purple-500/10 p-2"><div className="text-[10.5px] text-purple-800 dark:text-purple-300"><RichMathText text="দূরবিন্দু (d_far)" /></div><div className="text-sm font-bold">{myopiaFarCm} cm</div></div>
               <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">প্রয়োজনীয় ফোকাস</div><div className="text-sm font-bold">{-(myopiaFarCm - lensGapCm)} cm</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">চশমার ক্ষমতা (P)</div><div className="text-sm font-bold">{myopiaPower.toFixed(2)} D</div></div>
               <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">ফোকাস অবস্থান</div><div className="text-sm font-bold">{withGlasses ? 'রেটিনায় (স্পষ্ট)' : 'রেটিনার আগে'}</div></div>
@@ -1083,7 +1084,7 @@ export function OpticsEyeDefects3DLab({ activeTab = 'simulation' }) {
           )}
           {mode === 'hyperopia' && (
             <>
-              <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300">নিকটবিন্দু (d_near)</div><div className="text-sm font-bold">{hyperNearCm} cm</div></div>
+              <div className="rounded-xl bg-amber-500/10 p-2"><div className="text-[10.5px] text-amber-800 dark:text-amber-300"><RichMathText text="নিকটবিন্দু (d_near)" /></div><div className="text-sm font-bold">{hyperNearCm} cm</div></div>
               <div className="rounded-xl bg-sky-500/10 p-2"><div className="text-[10.5px] text-sky-800 dark:text-sky-300">পড়ার দূরত্ব (D)</div><div className="text-sm font-bold">{desiredNearCm} cm</div></div>
               <div className="rounded-xl bg-indigo-500/10 p-2"><div className="text-[10.5px] text-indigo-800 dark:text-indigo-300">উত্তল চশমার ক্ষমতা</div><div className="text-sm font-bold">+{hyperPower.toFixed(2)} D</div></div>
               <div className="rounded-xl bg-emerald-500/10 p-2"><div className="text-[10.5px] text-emerald-800 dark:text-emerald-300">ফোকাস অবস্থান</div><div className="text-sm font-bold">{withGlasses ? 'রেটিনায় (স্পষ্ট)' : 'রেটিনার পেছনে'}</div></div>
@@ -1141,7 +1142,7 @@ export function OpticsEyeDefects3DLab({ activeTab = 'simulation' }) {
 
         {mode === 'myopia' && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs font-bold">
-            <label>চোখের দূরবিন্দু d_far: {myopiaFarCm} cm
+            <label><RichMathText text={`চোখের দূরবিন্দু d_far: ${myopiaFarCm} cm`} />
               <input type="range" min={40} max={350} step={5} value={myopiaFarCm} onChange={(e) => setMyopiaFarCm(Number(e.target.value))} className="w-full accent-purple-600" />
             </label>
             <label>চশমা–চোখ ব্যবধান x: {lensGapCm.toFixed(1)} cm
@@ -1152,7 +1153,7 @@ export function OpticsEyeDefects3DLab({ activeTab = 'simulation' }) {
 
         {mode === 'hyperopia' && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs font-bold">
-            <label>চোখের নিকটবিন্দু d_near: {hyperNearCm} cm
+            <label><RichMathText text={`চোখের নিকটবিন্দু d_near: ${hyperNearCm} cm`} />
               <input type="range" min={40} max={250} step={5} value={hyperNearCm} onChange={(e) => setHyperNearCm(Number(e.target.value))} className="w-full accent-amber-500" />
             </label>
             <label>পড়ার লক্ষ্য দূরত্ব D: {desiredNearCm} cm
@@ -1183,10 +1184,10 @@ export function OpticsEyeDefects3DLab({ activeTab = 'simulation' }) {
 
         {mode === 'presbyopia' && presbySub === 'bifocal' && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs font-bold">
-            <label>দূরবিন্দু d_far: {presbyFarCm} cm
+            <label><RichMathText text={`দূরবিন্দু d_far: ${presbyFarCm} cm`} />
               <input type="range" min={60} max={350} step={10} value={presbyFarCm} onChange={(e) => setPresbyFarCm(Number(e.target.value))} className="w-full accent-purple-600" />
             </label>
-            <label>নিকটবিন্দু d_near: {presbyNearCm} cm
+            <label><RichMathText text={`নিকটবিন্দু d_near: ${presbyNearCm} cm`} />
               <input type="range" min={40} max={180} step={5} value={presbyNearCm} onChange={(e) => setPresbyNearCm(Number(e.target.value))} className="w-full accent-amber-500" />
             </label>
           </div>

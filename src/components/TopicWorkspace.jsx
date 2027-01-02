@@ -17,6 +17,7 @@ import { useProgress } from '../context/ProgressContext';
 import { SUBJECTS, toBengaliNumber } from '../data/subjects';
 import { customLabRegistry } from '../modules/labRegistry';
 import { FormulaRenderer } from './FormulaRenderer';
+import { RichMathText } from './RichMathText';
 import { UniversalSandbox } from './UniversalSandbox';
 
 // Ordered strictly by student understanding flow:
@@ -184,7 +185,7 @@ export function TopicWorkspace({
         <div className="glass-card space-y-2 rounded-2xl p-3">
           {topic.shortDesc && (
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
-              {topic.shortDesc}
+              <RichMathText text={topic.shortDesc} />
             </p>
           )}
           <FormulaRenderer latex={topic.formulaLatex} html={topic.formulaHtml} />
@@ -229,7 +230,7 @@ export function TopicWorkspace({
             </p>
             {topic.shortDesc && (
               <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-100">
-                {topic.shortDesc}
+                <RichMathText text={topic.shortDesc} />
               </p>
             )}
             <FormulaRenderer latex={topic.formulaLatex} html={topic.formulaHtml} />
@@ -237,7 +238,7 @@ export function TopicWorkspace({
         )}
 
         {/* Active Tab Content — Maximum clean viewport for live labs! */}
-        <div role="tabpanel" className="p-2 sm:p-3.5">
+        <div role="tabpanel" className={`p-2 sm:p-3.5 ${isSimTab ? 'pb-20 sm:pb-10' : ''}`}>
           {CustomLabComponent ? (
             <CustomLabComponent topic={topic} activeTab={activeTab} />
           ) : (

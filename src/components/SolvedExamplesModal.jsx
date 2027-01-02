@@ -12,6 +12,7 @@ import { toBengaliNumber } from '../data/subjects';
 import { getTopicById } from '../data/syllabusData';
 import { evaluateTopicFormula } from '../utils/formulaEvaluator';
 import { FormulaRenderer } from './FormulaRenderer';
+import { RichMathText } from './RichMathText';
 
 /**
  * Crisp labeled textbook SVG diagrams for key geometry/physics/chemistry problems.
@@ -435,7 +436,7 @@ export function SolvedExamplesModal({
                     {/* Question Box */}
                     <div className="mt-2.5 rounded-xl border-l-4 border-indigo-600 bg-slate-50 px-3.5 py-2.5 text-sm font-medium leading-relaxed text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                       <span className="font-bold text-indigo-700 dark:text-indigo-300">প্রশ্ন: </span>
-                      {ex.question}
+                      <RichMathText text={ex.question} />
                     </div>
 
                     {/* Optional Labeled Diagram */}
@@ -454,7 +455,7 @@ export function SolvedExamplesModal({
                           </p>
                           <ul className="space-y-0.5 text-sm font-normal text-slate-800 dark:text-slate-200">
                             {ex.givenLines.map((line) => (
-                              <li key={line}>{line}</li>
+                              <li key={line}><RichMathText text={line} /></li>
                             ))}
                           </ul>
                         </div>
@@ -465,7 +466,7 @@ export function SolvedExamplesModal({
                           <div key={sIdx} className="space-y-1.5">
                             {step.text && (
                               <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                                {step.text}
+                                <RichMathText text={step.text} />
                               </p>
                             )}
                             {step.latex && (
@@ -485,7 +486,7 @@ export function SolvedExamplesModal({
                           className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300"
                           aria-hidden="true"
                         />
-                        <span>∴ উত্তর: {ex.answer}</span>
+                        <span>∴ উত্তর: <RichMathText text={ex.answer} /></span>
                       </div>
                     </div>
 
